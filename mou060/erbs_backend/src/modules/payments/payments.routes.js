@@ -2,27 +2,36 @@ import express from "express";
 import { authenticate, authorize } from "../../middleware/auth.js";
 import { validateRequest } from "../../middleware/validateRequest.js";
 import {
+  createPaymentIntent,
   getAdminPaymentHistory,
   getPaymentHistory,
-  payRental,
+  getRentalPaymentStatus,
 } from "./payments.controller.js";
 import {
   adminPaymentsQuerySchema,
   paymentHistoryQuerySchema,
+  paymentIntentRequestSchema,
   paymentRentalIdParamsSchema,
-  paymentRequestSchema,
 } from "./payments.schemas.js";
 
 export function createPaymentsRouter() {
   const router = express.Router();
+
+  router.get(
+    "/:rentalId/status",
+    authenticate,
+    validateRequest({ params: paymentRentalIdParamsSchema }),
+    getRentalPaymentStatus,
+  );
+
   router.use(authenticate, authorize("CUSTOMER"));
   router.post(
-    "/:rentalId/pay",
+    "/:rentalId/intent",
     validateRequest({
       params: paymentRentalIdParamsSchema,
-      body: paymentRequestSchema,
+      body: paymentIntentRequestSchema,
     }),
-    payRental,
+    createPaymentIntent,
   );
   router.get(
     "/history",

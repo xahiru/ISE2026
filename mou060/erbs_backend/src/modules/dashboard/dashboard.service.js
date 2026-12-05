@@ -17,20 +17,18 @@ function formatAmount(amount) {
 
 export async function getDashboardStats() {
   const [
-    totalUsers,
-    customers,
-    admins,
+    userRows,
     totalStations,
     bicycleRows,
     rentalRows,
     paymentRows,
-    paidAmount,
   ] = await prisma.$transaction(
     (tx) =>
       Promise.all([
-        tx.user.count(),
-        tx.user.count({ where: { role: "CUSTOMER" } }),
-        tx.user.count({ where: { role: "ADMIN" } }),
+        tx.user.groupBy({
+          by: ["role"],
+          _count: { _all: true },
+        }),
         tx.station.count(),
         tx.bicycle.groupBy({
           by: ["status"],
@@ -43,24 +41,28 @@ export async function getDashboardStats() {
         tx.payment.groupBy({
           by: ["paymentStatus"],
           _count: { _all: true },
-        }),
-        tx.payment.aggregate({
-          where: { paymentStatus: "PAID" },
           _sum: { amount: true },
         }),
       ]),
-    { isolationLevel: "RepeatableRead" },
+    { isolationLevel: "RepeatableRead", timeout: 15_000 },
   );
 
+  const usersByRole = countBy(userRows, "role");
   const bicyclesByStatus = countBy(bicycleRows, "status");
   const rentalsByStatus = countBy(rentalRows, "status");
   const paymentsByStatus = countBy(paymentRows, "paymentStatus");
+  const paymentGroupsByStatus = Object.fromEntries(
+    paymentRows.map((row) => [row.paymentStatus, row]),
+  );
 
   return {
     users: {
-      total: totalUsers,
-      customers,
-      admins,
+      total: Object.values(usersByRole).reduce(
+        (total, count) => total + count,
+        0,
+      ),
+      customers: usersByRole.CUSTOMER ?? 0,
+      admins: usersByRole.ADMIN ?? 0,
     },
     stations: {
       total: totalStations,
@@ -92,7 +94,7 @@ export async function getDashboardStats() {
       pending: paymentsByStatus.PENDING ?? 0,
       paid: paymentsByStatus.PAID ?? 0,
       failed: paymentsByStatus.FAILED ?? 0,
-      paidAmount: formatAmount(paidAmount._sum.amount),
+      paidAmount: formatAmount(paymentGroupsByStatus.PAID?._sum.amount),
     },
   };
 }

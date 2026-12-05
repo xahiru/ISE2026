@@ -38,16 +38,56 @@ const envSchema = z.object({
         .map((origin) => origin.trim())
         .filter(Boolean),
     ),
+  STRIPE_SECRET_KEY: z
+    .string()
+    .min(1)
+    .refine(
+      (value) => value.startsWith("sk_test_"),
+      "STRIPE_SECRET_KEY must be a Stripe Test Mode secret key",
+    )
+    .refine(
+      (value) => !value.includes("replace_with"),
+      "STRIPE_SECRET_KEY must be configured with a real test key",
+    ),
+  STRIPE_PUBLISHABLE_KEY: z
+    .string()
+    .min(1)
+    .refine(
+      (value) => value.startsWith("pk_test_"),
+      "STRIPE_PUBLISHABLE_KEY must be a Stripe Test Mode publishable key",
+    )
+    .refine(
+      (value) => !value.includes("replace_with"),
+      "STRIPE_PUBLISHABLE_KEY must be configured with a real test key",
+    ),
+  STRIPE_WEBHOOK_SECRET: z
+    .string()
+    .min(1)
+    .refine(
+      (value) => value.startsWith("whsec_"),
+      "STRIPE_WEBHOOK_SECRET must be a Stripe webhook signing secret",
+    )
+    .refine(
+      (value) => !value.includes("replace_with"),
+      "STRIPE_WEBHOOK_SECRET must be configured with a real signing secret",
+    ),
+  STRIPE_CURRENCY: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z]{3}$/, "STRIPE_CURRENCY must be a 3-letter ISO 4217 code")
+    .transform((value) => value.toLowerCase()),
 });
 
-const result = envSchema.safeParse(process.env);
+export function parseEnvironment(environment) {
+  const result = envSchema.safeParse(environment);
+  if (!result.success) {
+    const details = result.error.issues
+      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+      .join("; ");
 
-if (!result.success) {
-  const details = result.error.issues
-    .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-    .join("; ");
-
-  throw new Error(`Invalid environment configuration: ${details}`);
+    throw new Error(`Invalid environment configuration: ${details}`);
+  }
+  return result.data;
 }
 
-export const env = result.data;
+export const env = parseEnvironment(process.env);

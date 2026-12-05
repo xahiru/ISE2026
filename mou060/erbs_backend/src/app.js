@@ -29,6 +29,7 @@ import {
   createAdminPaymentsRouter,
   createPaymentsRouter,
 } from "./modules/payments/payments.routes.js";
+import { handleStripeWebhook } from "./modules/payments/payments.controller.js";
 import { createAdminDashboardRouter } from "./modules/dashboard/dashboard.routes.js";
 
 export function createApp() {
@@ -46,6 +47,11 @@ export function createApp() {
         callback(null, false);
       },
     }),
+  );
+  app.post(
+    "/api/v1/webhooks/stripe",
+    express.raw({ type: "application/json", limit: "100kb" }),
+    handleStripeWebhook,
   );
   app.use(express.json({ limit: "100kb" }));
 

@@ -5,7 +5,7 @@ const { prismaMock } = vi.hoisted(() => ({
   prismaMock: {
     user: {
       findUnique: vi.fn(),
-      count: vi.fn(),
+      groupBy: vi.fn(),
     },
     station: {
       count: vi.fn(),
@@ -18,7 +18,6 @@ const { prismaMock } = vi.hoisted(() => ({
     },
     payment: {
       groupBy: vi.fn(),
-      aggregate: vi.fn(),
     },
     $transaction: vi.fn(),
   },
@@ -74,11 +73,10 @@ beforeEach(() => {
     email: "dashboard@example.com",
     role: where.id === ADMIN_ID ? "ADMIN" : "CUSTOMER",
   }));
-  prismaMock.user.count.mockImplementation(async ({ where } = {}) => {
-    if (where?.role === "CUSTOMER") return 7;
-    if (where?.role === "ADMIN") return 2;
-    return 9;
-  });
+  prismaMock.user.groupBy.mockResolvedValue([
+    { role: "CUSTOMER", _count: { _all: 7 } },
+    { role: "ADMIN", _count: { _all: 2 } },
+  ]);
   prismaMock.station.count.mockResolvedValue(4);
   prismaMock.bicycle.groupBy.mockResolvedValue([
     { status: "AVAILABLE", _count: { _all: 8 } },
@@ -92,13 +90,10 @@ beforeEach(() => {
     { status: "CANCELLED", _count: { _all: 1 } },
   ]);
   prismaMock.payment.groupBy.mockResolvedValue([
-    { paymentStatus: "PENDING", _count: { _all: 2 } },
-    { paymentStatus: "PAID", _count: { _all: 10 } },
-    { paymentStatus: "FAILED", _count: { _all: 1 } },
+    { paymentStatus: "PENDING", _count: { _all: 2 }, _sum: { amount: "10.00" } },
+    { paymentStatus: "PAID", _count: { _all: 10 }, _sum: { amount: "246.75" } },
+    { paymentStatus: "FAILED", _count: { _all: 1 }, _sum: { amount: "5.00" } },
   ]);
-  prismaMock.payment.aggregate.mockResolvedValue({
-    _sum: { amount: "246.75" },
-  });
 });
 
 describe("admin dashboard statistics", () => {
@@ -140,10 +135,15 @@ describe("admin dashboard statistics", () => {
     });
     expect(prismaMock.$transaction).toHaveBeenCalledWith(
       expect.any(Function),
-      { isolationLevel: "RepeatableRead" },
+      { isolationLevel: "RepeatableRead", timeout: 15_000 },
     );
-    expect(prismaMock.payment.aggregate).toHaveBeenCalledWith({
-      where: { paymentStatus: "PAID" },
+    expect(prismaMock.user.groupBy).toHaveBeenCalledWith({
+      by: ["role"],
+      _count: { _all: true },
+    });
+    expect(prismaMock.payment.groupBy).toHaveBeenCalledWith({
+      by: ["paymentStatus"],
+      _count: { _all: true },
       _sum: { amount: true },
     });
     expect(response.text).not.toContain("passwordHash");
@@ -151,12 +151,11 @@ describe("admin dashboard statistics", () => {
   });
 
   it("returns zero counts and a zero paid total for an empty database", async () => {
-    prismaMock.user.count.mockResolvedValue(0);
+    prismaMock.user.groupBy.mockResolvedValue([]);
     prismaMock.station.count.mockResolvedValue(0);
     prismaMock.bicycle.groupBy.mockResolvedValue([]);
     prismaMock.rental.groupBy.mockResolvedValue([]);
     prismaMock.payment.groupBy.mockResolvedValue([]);
-    prismaMock.payment.aggregate.mockResolvedValue({ _sum: { amount: null } });
 
     const response = await request(app)
       .get("/api/v1/admin/dashboard/stats")

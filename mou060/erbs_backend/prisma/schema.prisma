@@ -30,10 +30,12 @@ enum PaymentStatus {
   PENDING
   PAID
   FAILED
+  CANCELLED
 }
 
 enum PaymentMethod {
   SIMULATED
+  STRIPE
 }
 
 model User {
@@ -101,18 +103,30 @@ model Rental {
 }
 
 model Payment {
-  id            String        @id @default(uuid()) @db.Uuid
-  rentalId      String        @db.Uuid
-  rental        Rental        @relation(fields: [rentalId], references: [id], onDelete: Restrict)
-  amount        Decimal       @db.Decimal(10, 2)
-  paymentMethod PaymentMethod @default(SIMULATED)
-  paymentStatus PaymentStatus @default(PENDING)
-  paidAt        DateTime?     @db.Timestamptz(3)
-  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+  id                    String        @id @default(uuid()) @db.Uuid
+  rentalId              String        @db.Uuid
+  rental                Rental        @relation(fields: [rentalId], references: [id], onDelete: Restrict)
+  amount                Decimal       @db.Decimal(10, 2)
+  paymentMethod         PaymentMethod @default(SIMULATED)
+  paymentStatus         PaymentStatus @default(PENDING)
+  currency              String        @default("cny") @db.Char(3)
+  stripePaymentIntentId String?       @unique @db.VarChar(255)
+  paidAt                DateTime?     @db.Timestamptz(3)
+  createdAt             DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime      @updatedAt @db.Timestamptz(3)
 
   @@index([rentalId, createdAt])
   @@index([paymentStatus, createdAt])
+}
+
+model StripeWebhookEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  stripeEventId String   @unique @db.VarChar(255)
+  eventType     String   @db.VarChar(100)
+  processedAt   DateTime @default(now()) @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
 }
 
 model Pricing {

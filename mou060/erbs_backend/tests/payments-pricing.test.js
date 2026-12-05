@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 
-const { prismaMock } = vi.hoisted(() => ({
+const { prismaMock, stripeMock } = vi.hoisted(() => ({
   prismaMock: {
     user: {
       findUnique: vi.fn(),
@@ -25,15 +25,31 @@ const { prismaMock } = vi.hoisted(() => ({
       findUnique: vi.fn(),
       findMany: vi.fn(),
       count: vi.fn(),
+      update: vi.fn(),
       updateMany: vi.fn(),
       create: vi.fn(),
     },
     $transaction: vi.fn(),
   },
+  stripeMock: {
+    constructWebhookEvent: vi.fn(),
+    createPaymentIntent: vi.fn(),
+    retrievePaymentIntent: vi.fn(),
+  },
 }));
 
 vi.mock("../src/config/database.js", () => ({
   prisma: prismaMock,
+}));
+
+vi.mock("../src/config/stripe.js", () => ({
+  constructStripeWebhookEvent: stripeMock.constructWebhookEvent,
+  createStripePaymentIntent: stripeMock.createPaymentIntent,
+  retrieveStripePaymentIntent: stripeMock.retrievePaymentIntent,
+  stripeClientSettings: {
+    publishableKey: "pk_test_unit_test_key",
+    currency: "cny",
+  },
 }));
 
 process.env.NODE_ENV = "test";
@@ -101,8 +117,10 @@ function makePayment(overrides = {}) {
     id: "b52244a0-964a-4efb-82a2-8943af9b0174",
     rentalId: RENTAL_ID,
     amount: "4.10",
-    paymentMethod: "SIMULATED",
+    currency: "cny",
+    paymentMethod: "STRIPE",
     paymentStatus: "PENDING",
+    stripePaymentIntentId: null,
     paidAt: null,
     createdAt: new Date("2026-01-01T10:30:00.000Z"),
     rental: {
@@ -151,17 +169,40 @@ beforeEach(() => {
   }));
 
   prismaMock.rental.findUnique.mockResolvedValue(makeRental());
-  prismaMock.payment.findFirst.mockResolvedValue(makePayment());
+  prismaMock.payment.findFirst.mockImplementation(async ({ where }) =>
+    where.paymentStatus === "PAID" ? null : makePayment(),
+  );
   prismaMock.payment.findUnique.mockResolvedValue(
     makePayment({ paymentStatus: "PAID", paidAt: new Date() }),
   );
   prismaMock.payment.findMany.mockResolvedValue([makePayment()]);
   prismaMock.payment.count.mockResolvedValue(1);
   prismaMock.payment.updateMany.mockResolvedValue({ count: 1 });
+  prismaMock.payment.update.mockImplementation(async ({ data }) => ({
+    ...makePayment(),
+    ...data,
+  }));
   prismaMock.payment.create.mockImplementation(async ({ data }) => ({
     ...makePayment(),
     ...data,
   }));
+  stripeMock.createPaymentIntent.mockImplementation(async (params) => ({
+    id: "pi_test_payment_intent",
+    client_secret: "pi_test_payment_intent_secret",
+    amount: params.amount,
+    currency: params.currency,
+    metadata: params.metadata,
+  }));
+  stripeMock.retrievePaymentIntent.mockResolvedValue({
+    id: "pi_test_payment_intent",
+    client_secret: "pi_test_payment_intent_secret",
+    amount: 410,
+    currency: "cny",
+    metadata: {
+      ebrs_payment_id: makePayment().id,
+      ebrs_rental_id: RENTAL_ID,
+    },
+  });
 });
 
 describe("pricing APIs", () => {
@@ -275,102 +316,175 @@ describe("pricing APIs", () => {
   });
 });
 
-describe("simulated payments", () => {
-  it("marks the pending attempt paid with a server timestamp", async () => {
+describe("Stripe payment APIs", () => {
+  it("creates a PaymentIntent from the stored completed-rental fee", async () => {
     const response = await request(app)
-      .post(`/api/v1/payments/${RENTAL_ID}/pay`)
+      .post(`/api/v1/payments/${RENTAL_ID}/intent`)
       .set("Authorization", `Bearer ${customerToken}`)
       .send();
 
     expect(response.status).toBe(200);
-    expect(response.body.data.payment.paymentStatus).toBe("PAID");
-    expect(response.body.data.payment.paidAt).toBeTruthy();
+    expect(response.body.data).toMatchObject({
+      paymentId: makePayment().id,
+      clientSecret: "pi_test_payment_intent_secret",
+      publishableKey: "pk_test_unit_test_key",
+      amount: 4.1,
+      currency: "cny",
+      status: "PENDING",
+    });
+    expect(stripeMock.createPaymentIntent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amount: 410,
+        currency: "cny",
+        automatic_payment_methods: { enabled: true },
+        metadata: {
+          ebrs_payment_id: makePayment().id,
+          ebrs_rental_id: RENTAL_ID,
+        },
+      }),
+      { idempotencyKey: `ebrs-payment-${makePayment().id}` },
+    );
     expect(prismaMock.payment.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
           id: makePayment().id,
           paymentStatus: "PENDING",
+          stripePaymentIntentId: null,
         },
-        data: expect.objectContaining({
-          paymentStatus: "PAID",
-          paidAt: expect.any(Date),
-        }),
+        data: { stripePaymentIntentId: "pi_test_payment_intent" },
       }),
     );
+    expect(response.text).not.toContain("sk_test");
   });
 
-  it("supports deterministic failure in test mode without changing rental or bicycle state", async () => {
-    prismaMock.payment.updateMany.mockImplementation(async ({ data }) => ({
-      count: data.paymentStatus === "FAILED" ? 1 : 0,
-    }));
-    prismaMock.payment.findUnique.mockResolvedValue(
-      makePayment({ paymentStatus: "FAILED" }),
-    );
-
+  it("rejects client-supplied amounts and payment statuses", async () => {
     const response = await request(app)
-      .post(`/api/v1/payments/${RENTAL_ID}/pay`)
+      .post(`/api/v1/payments/${RENTAL_ID}/intent`)
       .set("Authorization", `Bearer ${customerToken}`)
-      .send({ simulateFailure: true });
+      .send({ amount: 1, paymentStatus: "PAID" });
 
-    expect(response.status).toBe(200);
-    expect(response.body.data.payment.paymentStatus).toBe("FAILED");
-    expect(response.body.data.payment.paidAt).toBeNull();
-    expect(prismaMock.payment.updateMany.mock.calls[0][0].data).toMatchObject({
-      paymentStatus: "FAILED",
-      paidAt: null,
-    });
-    expect(prismaMock.rental.findUnique).toHaveBeenCalledOnce();
-    expect(prismaMock.rental.update).not.toHaveBeenCalled();
-    expect(prismaMock.rental.updateMany).not.toHaveBeenCalled();
-    expect(prismaMock.bicycle.update).not.toHaveBeenCalled();
-    expect(prismaMock.bicycle.updateMany).not.toHaveBeenCalled();
+    expect(response.status).toBe(400);
+    expect(prismaMock.$transaction).not.toHaveBeenCalled();
+    expect(stripeMock.createPaymentIntent).not.toHaveBeenCalled();
   });
 
-  it("rejects simulated failures in production", async () => {
-    const { env } = await import("../src/config/env.js");
-    const originalNodeEnv = env.NODE_ENV;
-    env.NODE_ENV = "production";
+  it("requires customer authentication to create a PaymentIntent", async () => {
+    const unauthenticated = await request(app)
+      .post(`/api/v1/payments/${RENTAL_ID}/intent`)
+      .send({});
+    const adminRequest = await request(app)
+      .post(`/api/v1/payments/${RENTAL_ID}/intent`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({});
 
-    try {
-      const response = await request(app)
-        .post(`/api/v1/payments/${RENTAL_ID}/pay`)
-        .set("Authorization", `Bearer ${customerToken}`)
-        .send({ simulateFailure: true });
-
-      expect(response.status).toBe(400);
-      expect(response.body.error.code).toBe("SIMULATION_OPTION_DISABLED");
-      expect(prismaMock.$transaction).not.toHaveBeenCalled();
-    } finally {
-      env.NODE_ENV = originalNodeEnv;
-    }
+    expect(unauthenticated.status).toBe(401);
+    expect(adminRequest.status).toBe(403);
+    expect(prismaMock.$transaction).not.toHaveBeenCalled();
+    expect(stripeMock.createPaymentIntent).not.toHaveBeenCalled();
   });
 
-  it("creates a new payment attempt when retrying after a failure", async () => {
-    prismaMock.payment.findFirst.mockResolvedValue(
-      makePayment({ paymentStatus: "FAILED" }),
+  it("reuses a persisted PaymentIntent on repeated requests", async () => {
+    prismaMock.payment.findFirst.mockImplementation(async ({ where }) =>
+      where.paymentStatus === "PAID"
+        ? null
+        : makePayment({
+            stripePaymentIntentId: "pi_test_payment_intent",
+          }),
     );
 
+    const first = await request(app)
+      .post(`/api/v1/payments/${RENTAL_ID}/intent`)
+      .set("Authorization", `Bearer ${customerToken}`)
+      .send();
+    const second = await request(app)
+      .post(`/api/v1/payments/${RENTAL_ID}/intent`)
+      .set("Authorization", `Bearer ${customerToken}`)
+      .send();
+
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(second.body.data.clientSecret).toBe(first.body.data.clientSecret);
+    expect(stripeMock.createPaymentIntent).not.toHaveBeenCalled();
+    expect(stripeMock.retrievePaymentIntent).toHaveBeenCalledTimes(2);
+  });
+
+  it("creates a pending attempt when none is already pending or paid", async () => {
+    prismaMock.payment.findFirst.mockResolvedValue(null);
+
     const response = await request(app)
-      .post(`/api/v1/payments/${RENTAL_ID}/pay`)
+      .post(`/api/v1/payments/${RENTAL_ID}/intent`)
       .set("Authorization", `Bearer ${customerToken}`)
       .send();
 
     expect(response.status).toBe(200);
     expect(prismaMock.payment.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({
+        data: {
           rentalId: RENTAL_ID,
           amount: "4.10",
-          paymentStatus: "PAID",
-        }),
+          currency: "cny",
+          paymentMethod: "STRIPE",
+          paymentStatus: "PENDING",
+        },
       }),
     );
   });
 
-  it("rejects another customer's payment and active rentals", async () => {
-    prismaMock.rental.findUnique.mockResolvedValue(makeRental());
+  it("creates a new payment attempt after the previous attempt failed", async () => {
+    const failedAttempt = makePayment({
+      paymentStatus: "FAILED",
+      stripePaymentIntentId: "pi_previously_failed",
+    });
+    prismaMock.payment.findFirst.mockImplementation(async ({ where }) =>
+      [failedAttempt].find(
+        (attempt) => attempt.paymentStatus === where.paymentStatus,
+      ) ?? null,
+    );
+    prismaMock.payment.create.mockImplementation(async ({ data }) => ({
+      ...makePayment({ id: "4b47904f-a96b-4638-846b-f66b2b2949d4" }),
+      ...data,
+    }));
+
+    const response = await request(app)
+      .post(`/api/v1/payments/${RENTAL_ID}/intent`)
+      .set("Authorization", `Bearer ${customerToken}`)
+      .send();
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.paymentId).not.toBe(failedAttempt.id);
+    expect(prismaMock.payment.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: {
+          rentalId: RENTAL_ID,
+          amount: "4.10",
+          currency: "cny",
+          paymentMethod: "STRIPE",
+          paymentStatus: "PENDING",
+        },
+      }),
+    );
+    expect(stripeMock.retrievePaymentIntent).not.toHaveBeenCalled();
+  });
+
+  it.each(["0.00", "1000000.00", "4.101"])(
+    "rejects a fee Stripe cannot charge: %s",
+    async (totalFee) => {
+      prismaMock.rental.findUnique.mockResolvedValue(makeRental({ totalFee }));
+
+      const response = await request(app)
+        .post(`/api/v1/payments/${RENTAL_ID}/intent`)
+        .set("Authorization", `Bearer ${customerToken}`)
+        .send();
+
+      expect(response.status).toBe(422);
+      expect(response.body.error.code).toBe("INVALID_PAYMENT_AMOUNT");
+      expect(stripeMock.createPaymentIntent).not.toHaveBeenCalled();
+    },
+  );
+
+  it("rejects another customer's rental and rentals that are still active", async () => {
     const notOwner = await request(app)
-      .post(`/api/v1/payments/${RENTAL_ID}/pay`)
+      .post(`/api/v1/payments/${RENTAL_ID}/intent`)
       .set("Authorization", `Bearer ${otherCustomerToken}`)
       .send();
 
@@ -378,39 +492,65 @@ describe("simulated payments", () => {
       makeRental({ status: "ACTIVE" }),
     );
     const activeRental = await request(app)
-      .post(`/api/v1/payments/${RENTAL_ID}/pay`)
+      .post(`/api/v1/payments/${RENTAL_ID}/intent`)
       .set("Authorization", `Bearer ${customerToken}`)
       .send();
 
     expect(notOwner.status).toBe(403);
     expect(activeRental.status).toBe(409);
-    expect(prismaMock.payment.updateMany).not.toHaveBeenCalled();
-    expect(prismaMock.payment.create).not.toHaveBeenCalled();
+    expect(stripeMock.createPaymentIntent).not.toHaveBeenCalled();
   });
 
-  it("does not allow paying a rental that is already paid", async () => {
-    prismaMock.payment.findFirst.mockResolvedValue(
-      makePayment({ paymentStatus: "PAID" }),
+  it("prevents a second payment intent for an already-paid rental", async () => {
+    prismaMock.payment.findFirst.mockImplementation(async ({ where }) =>
+      where.paymentStatus === "PAID"
+        ? makePayment({ paymentStatus: "PAID" })
+        : makePayment(),
     );
 
     const response = await request(app)
-      .post(`/api/v1/payments/${RENTAL_ID}/pay`)
+      .post(`/api/v1/payments/${RENTAL_ID}/intent`)
       .set("Authorization", `Bearer ${customerToken}`)
       .send();
 
     expect(response.status).toBe(409);
-    expect(prismaMock.payment.create).not.toHaveBeenCalled();
+    expect(response.body.error.code).toBe("RENTAL_ALREADY_PAID");
+    expect(stripeMock.createPaymentIntent).not.toHaveBeenCalled();
   });
 
-  it("lists owner payment history and restricts admin listings", async () => {
+  it("returns payment status only to the owner or an administrator", async () => {
+    const ownerStatus = await request(app)
+      .get(`/api/v1/payments/${RENTAL_ID}/status`)
+      .set("Authorization", `Bearer ${customerToken}`);
+    const adminStatus = await request(app)
+      .get(`/api/v1/payments/${RENTAL_ID}/status`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    const otherStatus = await request(app)
+      .get(`/api/v1/payments/${RENTAL_ID}/status`)
+      .set("Authorization", `Bearer ${otherCustomerToken}`);
+
+    expect(ownerStatus.status).toBe(200);
+    expect(ownerStatus.body.data.payment).toMatchObject({
+      paymentId: makePayment().id,
+      rentalId: RENTAL_ID,
+      amount: 4.1,
+      currency: "cny",
+      paymentStatus: "PENDING",
+    });
+    expect(ownerStatus.text).not.toContain("stripePaymentIntentId");
+    expect(adminStatus.status).toBe(200);
+    expect(otherStatus.status).toBe(403);
+  });
+
+  it("returns owner payment history with currency and rental reference", async () => {
     const history = await request(app)
-      .get("/api/v1/payments/history?page=2&limit=5")
+      .get("/api/v1/payments/history?page=2&limit=5&paymentStatus=CANCELLED")
       .set("Authorization", `Bearer ${customerToken}`);
     const forbidden = await request(app)
       .get("/api/v1/admin/payments")
       .set("Authorization", `Bearer ${customerToken}`);
     const adminList = await request(app)
-      .get("/api/v1/admin/payments?page=2&limit=5&paymentStatus=FAILED")
+      .get("/api/v1/admin/payments?page=2&limit=5&paymentStatus=CANCELLED")
       .set("Authorization", `Bearer ${adminToken}`);
 
     expect(history.status).toBe(200);
@@ -419,16 +559,32 @@ describe("simulated payments", () => {
       limit: 5,
       total: 1,
     });
-    expect(history.body.data.payments[0].rentalId).toBeUndefined();
+    expect(history.body.data.payments[0]).toMatchObject({
+      rentalId: RENTAL_ID,
+      amount: 4.1,
+      currency: "cny",
+      paymentStatus: "PENDING",
+    });
     expect(history.text).not.toContain("must-not-be-returned");
+    expect(history.text).not.toContain("pi_test_payment_intent_secret");
     expect(forbidden.status).toBe(403);
     expect(adminList.status).toBe(200);
     expect(prismaMock.payment.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { paymentStatus: "FAILED" },
+        where: { paymentStatus: "CANCELLED" },
         skip: 5,
         take: 5,
       }),
     );
+  });
+
+  it("removes the simulated payment endpoint", async () => {
+    const response = await request(app)
+      .post(`/api/v1/payments/${RENTAL_ID}/pay`)
+      .set("Authorization", `Bearer ${customerToken}`)
+      .send({ simulateFailure: true });
+
+    expect(response.status).toBe(404);
+    expect(stripeMock.createPaymentIntent).not.toHaveBeenCalled();
   });
 });
