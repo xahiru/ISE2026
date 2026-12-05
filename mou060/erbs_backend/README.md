@@ -43,6 +43,7 @@ http://localhost:5000/api/v1/health
 
 - `npm run dev` - Start the development server with Nodemon auto-restart.
 - `npm start` - Start the server.
+- `npm run build` - Check the server entry point for JavaScript syntax errors.
 - `npm test` - Run automated tests.
 - `npm run test:watch` - Run tests in watch mode.
 - `npm run prisma:generate` - Generate Prisma Client.
@@ -65,3 +66,9 @@ The server validates required environment variables at startup.
 - `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`: Local seed administrator values; never commit real credentials.
 
 The seed creates or updates the administrator, a development station, a sample bicycle, and an initial pricing record. It hashes the administrator password and stores only a hash for the generated bicycle QR token. The QR token itself is never printed. Pricing records are retained as history; PostgreSQL enforces a single active pricing row. Partial unique indexes in the initial migration enforce at most one active rental per customer and bicycle.
+
+## Authentication
+
+Customer registration is available at `POST /api/v1/auth/register`; public registration always assigns the `CUSTOMER` role. Login is available at `POST /api/v1/auth/login`. Both return a signed bearer token and a safe user projection without the password hash. Send the token in the `Authorization: Bearer <token>` header to access `GET /api/v1/auth/me` and `POST /api/v1/auth/logout`.
+
+Access tokens use HS256 and the configured `JWT_EXPIRES_IN` lifetime. Login is limited to 10 attempts per IP address per 15-minute window. Logout is stateless: the endpoint does not revoke a token; the client must discard it, and it remains usable until expiration.

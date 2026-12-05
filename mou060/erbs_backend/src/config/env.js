@@ -11,7 +11,10 @@ const envSchema = z.object({
       (value) => !value.includes("replace-with"),
       "JWT_SECRET must be replaced with a real secret",
     ),
-  JWT_EXPIRES_IN: z.string().min(1).default("1d"),
+  JWT_EXPIRES_IN: z
+    .string()
+    .regex(/^[1-9]\d*(s|m|h|d|w)$/, "JWT_EXPIRES_IN must be a positive duration such as 1d")
+    .default("1d"),
   DATABASE_URL: z
     .string()
     .url()
