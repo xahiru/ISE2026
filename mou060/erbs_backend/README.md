@@ -30,7 +30,7 @@
 
 ## Scripts
 
-- `npm run dev` - Start with Node watch mode.
+- `npm run dev` - Start the development server with Nodemon auto-restart.
 - `npm start` - Start the server.
 - `npm test` - Run automated tests.
 - `npm run test:watch` - Run tests in watch mode.
