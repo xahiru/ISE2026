@@ -6,6 +6,10 @@ process.env.PORT = "5000";
 process.env.JWT_SECRET =
   "test-secret-that-is-long-enough-for-foundation-verification";
 process.env.JWT_EXPIRES_IN = "1d";
+process.env.DATABASE_URL =
+  "postgresql://test:test@localhost:5432/ebrs_test?schema=public";
+process.env.DIRECT_URL =
+  "postgresql://test:test@localhost:5432/ebrs_test?schema=public";
 process.env.CLIENT_ORIGINS = "http://localhost:3000";
 
 let createApp;

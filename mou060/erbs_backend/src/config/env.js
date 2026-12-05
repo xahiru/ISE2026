@@ -12,6 +12,20 @@ const envSchema = z.object({
       "JWT_SECRET must be replaced with a real secret",
     ),
   JWT_EXPIRES_IN: z.string().min(1).default("1d"),
+  DATABASE_URL: z
+    .string()
+    .url()
+    .refine(
+      (value) => value.startsWith("postgresql://") || value.startsWith("postgres://"),
+      "DATABASE_URL must use the PostgreSQL protocol",
+    ),
+  DIRECT_URL: z
+    .string()
+    .url()
+    .refine(
+      (value) => value.startsWith("postgresql://") || value.startsWith("postgres://"),
+      "DIRECT_URL must use the PostgreSQL protocol",
+    ),
   CLIENT_ORIGINS: z
     .string()
     .min(1)
