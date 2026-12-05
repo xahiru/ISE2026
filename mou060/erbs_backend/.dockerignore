@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+node_modules
+coverage
+tests
+*.log
+README.md
+tasks.md
+EBRS_Backend_AI_Agent_Brief.md

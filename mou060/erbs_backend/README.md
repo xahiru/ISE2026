@@ -33,6 +33,20 @@ Verify the health endpoint:
 http://localhost:5000/api/v1/health
 ```
 
+## Run with Docker
+
+Docker Desktop and its Linux container engine must be running. Configure the backend `.env` with the Neon pooled `DATABASE_URL`, direct `DIRECT_URL`, and the required application secrets. The Compose service uses that Neon database; it does not start a local PostgreSQL container. The configured Neon database must already have the committed migrations applied. The container starts the API using the pooled URL; migrations are deliberately not run at startup because Prisma migrations require the direct URL.
+
+From `mou060\erbs_backend` in PowerShell:
+
+```powershell
+docker compose up --build -d
+docker compose ps
+docker compose logs -f api
+```
+
+Once the container is healthy, check `http://localhost:5000/api/v1/health`. To stop it, press `Ctrl+C` if following logs, then run `docker compose down`. Set `DOCKER_PORT` in the shell or Compose `.env` to use a different host port; the app continues listening on port `5000` inside the container. When the schema changes, run `npm run prisma:deploy` from an environment that can reach the Neon direct endpoint before restarting the container.
+
 ## Troubleshooting
 
 - `P1001` with `localhost:5432`: Prisma is still using a local PostgreSQL URL, but no local database server is running. Set `DATABASE_URL` and `DIRECT_URL` in the backend `.env` to the Neon pooled and direct URLs respectively, then retry `npm run prisma:deploy`.
@@ -72,3 +86,17 @@ The seed creates or updates the administrator, a development station, a sample b
 Customer registration is available at `POST /api/v1/auth/register`; public registration always assigns the `CUSTOMER` role. Login is available at `POST /api/v1/auth/login`. Both return a signed bearer token and a safe user projection without the password hash. Send the token in the `Authorization: Bearer <token>` header to access `GET /api/v1/auth/me` and `POST /api/v1/auth/logout`.
 
 Access tokens use HS256 and the configured `JWT_EXPIRES_IN` lifetime. Login is limited to 10 attempts per IP address per 15-minute window. Logout is stateless: the endpoint does not revoke a token; the client must discard it, and it remains usable until expiration.
+
+## Users, stations, and bicycles
+
+Authenticated users can read and update their own name and email at `/api/v1/users/me`. Administrators can list and view users and update only name/email; roles cannot be changed through these API endpoints.
+
+Authenticated clients can list and view stations and bicycles. List endpoints accept `page` (default `1`) and `limit` (default `20`, maximum `100`). Bicycle filters include `status`, `stationId`, `minBattery`, and `search`; the available-bicycles list is always restricted to `AVAILABLE`.
+
+Only administrators can create or update stations and bicycles. Deleting a station is rejected while bicycles are assigned to it. Deleting a bicycle retires it instead of removing rental history, and retirement is rejected while a rental is active. Creating a bicycle returns its new raw QR token once; `POST /api/v1/admin/bicycles/:id/qr-token` rotates it and also returns the raw value once. Only the SHA-256 token hash is stored, and ordinary bicycle responses omit QR material.
+
+## Rentals
+
+Customers submit either the raw 43-character base64url QR token or `ebrs://bicycle/<token>` to `POST /api/v1/rentals/scan` for a non-mutating preview. `POST /api/v1/rentals/start` rechecks availability and the customer's active rental inside a serializable transaction; rental ownership always comes from the JWT. Customers can read their active rental/history and end only their own active rental. Administrators can list and inspect rentals.
+
+Rental start snapshots the active pricing values. On return, partial minutes round up (with a minimum of one billable minute). The usage fee is calculated with integer arithmetic and rounded half-up to cents; when configured, `maximumDailyFee` caps usage charges per 24-hour billing day, and the unlock fee is charged once. Completion, making the bicycle available, and creating a pending payment attempt occur in one transaction. Payment behavior is implemented in Phase 6.
