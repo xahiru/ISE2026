@@ -99,4 +99,12 @@ Only administrators can create or update stations and bicycles. Deleting a stati
 
 Customers submit either the raw 43-character base64url QR token or `ebrs://bicycle/<token>` to `POST /api/v1/rentals/scan` for a non-mutating preview. `POST /api/v1/rentals/start` rechecks availability and the customer's active rental inside a serializable transaction; rental ownership always comes from the JWT. Customers can read their active rental/history and end only their own active rental. Administrators can list and inspect rentals.
 
-Rental start snapshots the active pricing values. On return, partial minutes round up (with a minimum of one billable minute). The usage fee is calculated with integer arithmetic and rounded half-up to cents; when configured, `maximumDailyFee` caps usage charges per 24-hour billing day, and the unlock fee is charged once. Completion, making the bicycle available, and creating a pending payment attempt occur in one transaction. Payment behavior is implemented in Phase 6.
+Rental start snapshots the active pricing values. On return, partial minutes round up (with a minimum of one billable minute). The usage fee is calculated with integer arithmetic and rounded half-up to cents; when configured, `maximumDailyFee` caps usage charges per 24-hour billing day, and the unlock fee is charged once. Completion, making the bicycle available, and creating a pending payment attempt occur in one transaction.
+
+## Pricing and simulated payments
+
+Authenticated clients can read the active pricing at `GET /api/v1/pricing`. Administrators update pricing with `PATCH /api/v1/admin/pricing`, supplying `unlockFee`, `pricePerMinute`, and `maximumDailyFee` (which may be `null`). Every update creates a new active pricing record and retires, but does not delete, the previous record; existing rentals keep the pricing snapshot captured when they started.
+
+After a rental is completed, its owner can call `POST /api/v1/payments/:rentalId/pay`. The simulation deterministically marks the attempt `PAID` by default. In `NODE_ENV=test` only, `{ "simulateFailure": true }` makes that attempt `FAILED`; the option is rejected in production. The first call settles the pending attempt created when the rental ended. A retry after a failed attempt creates a new payment record. Payment status is independent of rental and bicycle status; this simulator does not process real money.
+
+Customers can read their own paginated `GET /api/v1/payments/history`; administrators can inspect paginated payment records at `GET /api/v1/admin/payments`, optionally filtering by `paymentStatus`, `rentalId`, or `userId`.

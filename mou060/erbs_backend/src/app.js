@@ -21,6 +21,14 @@ import {
   createAdminRentalsRouter,
   createRentalsRouter,
 } from "./modules/rentals/rentals.routes.js";
+import {
+  createAdminPricingRouter,
+  createPricingRouter,
+} from "./modules/pricing/pricing.routes.js";
+import {
+  createAdminPaymentsRouter,
+  createPaymentsRouter,
+} from "./modules/payments/payments.routes.js";
 
 export function createApp() {
   const app = express();
@@ -55,6 +63,10 @@ export function createApp() {
   app.use("/api/v1/admin/bicycles", createAdminBicyclesRouter());
   app.use("/api/v1/rentals", createRentalsRouter());
   app.use("/api/v1/admin/rentals", createAdminRentalsRouter());
+  app.use("/api/v1/pricing", createPricingRouter());
+  app.use("/api/v1/admin/pricing", createAdminPricingRouter());
+  app.use("/api/v1/payments", createPaymentsRouter());
+  app.use("/api/v1/admin/payments", createAdminPaymentsRouter());
   app.use(notFoundHandler);
   app.use(errorHandler);
 
