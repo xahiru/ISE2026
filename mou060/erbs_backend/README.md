@@ -108,3 +108,7 @@ Authenticated clients can read the active pricing at `GET /api/v1/pricing`. Admi
 After a rental is completed, its owner can call `POST /api/v1/payments/:rentalId/pay`. The simulation deterministically marks the attempt `PAID` by default. In `NODE_ENV=test` only, `{ "simulateFailure": true }` makes that attempt `FAILED`; the option is rejected in production. The first call settles the pending attempt created when the rental ended. A retry after a failed attempt creates a new payment record. Payment status is independent of rental and bicycle status; this simulator does not process real money.
 
 Customers can read their own paginated `GET /api/v1/payments/history`; administrators can inspect paginated payment records at `GET /api/v1/admin/payments`, optionally filtering by `paymentStatus`, `rentalId`, or `userId`.
+
+## Admin dashboard
+
+Administrators can read database-backed statistics at `GET /api/v1/admin/dashboard/stats`. The response includes user totals by role, total stations, bicycle and rental totals by status, payment totals by status, and `paidAmount` as a two-decimal string. Paid amount includes only payment attempts with `PAID` status; pending and failed amounts are excluded. The statistics are read together in a repeatable-read transaction.

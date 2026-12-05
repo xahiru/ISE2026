@@ -410,7 +410,7 @@ describe("simulated payments", () => {
       .get("/api/v1/admin/payments")
       .set("Authorization", `Bearer ${customerToken}`);
     const adminList = await request(app)
-      .get("/api/v1/admin/payments?paymentStatus=FAILED")
+      .get("/api/v1/admin/payments?page=2&limit=5&paymentStatus=FAILED")
       .set("Authorization", `Bearer ${adminToken}`);
 
     expect(history.status).toBe(200);
@@ -426,6 +426,8 @@ describe("simulated payments", () => {
     expect(prismaMock.payment.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { paymentStatus: "FAILED" },
+        skip: 5,
+        take: 5,
       }),
     );
   });

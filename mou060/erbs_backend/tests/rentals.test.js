@@ -411,11 +411,33 @@ describe("rental end and admin monitoring", () => {
     const customerResponse = await request(app)
       .get("/api/v1/admin/rentals")
       .set("Authorization", `Bearer ${customerToken}`);
+    const adminList = await request(app)
+      .get(
+        `/api/v1/admin/rentals?page=2&limit=5&status=COMPLETED&userId=${CUSTOMER_ID}&bicycleId=${BICYCLE_ID}`,
+      )
+      .set("Authorization", `Bearer ${adminToken}`);
     const adminResponse = await request(app)
       .get(`/api/v1/admin/rentals/${RENTAL_ID}`)
       .set("Authorization", `Bearer ${adminToken}`);
 
     expect(customerResponse.status).toBe(403);
+    expect(adminList.status).toBe(200);
+    expect(adminList.body.data.pagination).toMatchObject({
+      page: 2,
+      limit: 5,
+      total: 1,
+    });
+    expect(prismaMock.rental.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          status: "COMPLETED",
+          userId: CUSTOMER_ID,
+          bicycleId: BICYCLE_ID,
+        },
+        skip: 5,
+        take: 5,
+      }),
+    );
     expect(adminResponse.status).toBe(200);
     expect(adminResponse.text).not.toContain(QR_TOKEN_HASH);
   });

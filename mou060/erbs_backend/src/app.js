@@ -29,6 +29,7 @@ import {
   createAdminPaymentsRouter,
   createPaymentsRouter,
 } from "./modules/payments/payments.routes.js";
+import { createAdminDashboardRouter } from "./modules/dashboard/dashboard.routes.js";
 
 export function createApp() {
   const app = express();
@@ -67,6 +68,7 @@ export function createApp() {
   app.use("/api/v1/admin/pricing", createAdminPricingRouter());
   app.use("/api/v1/payments", createPaymentsRouter());
   app.use("/api/v1/admin/payments", createAdminPaymentsRouter());
+  app.use("/api/v1/admin/dashboard", createAdminDashboardRouter());
   app.use(notFoundHandler);
   app.use(errorHandler);
 

@@ -207,6 +207,13 @@ describe("user resource APIs", () => {
       limit: 1,
       total: 1,
     });
+    expect(prismaMock.user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { role: "CUSTOMER" },
+        skip: 1,
+        take: 1,
+      }),
+    );
     expect(list.body.data.users[0].passwordHash).toBeUndefined();
     expect(detail.status).toBe(200);
     expect(detail.body.data.user.passwordHash).toBeUndefined();
