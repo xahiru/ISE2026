@@ -7,6 +7,7 @@ import { createQrToken } from "../../utils/qrToken.js";
 const bicycleSelect = {
   id: true,
   bicycleCode: true,
+  bicycleType: true,
   batteryLevel: true,
   status: true,
   stationId: true,
@@ -24,6 +25,7 @@ function toBicycle(bicycle) {
   return {
     id: bicycle.id,
     bicycleCode: bicycle.bicycleCode,
+    bicycleType: bicycle.bicycleType,
     batteryLevel: bicycle.batteryLevel,
     status: bicycle.status,
     stationId: bicycle.stationId,

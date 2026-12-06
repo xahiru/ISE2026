@@ -20,6 +20,13 @@ enum BicycleStatus {
   RETIRED
 }
 
+enum BicycleType {
+  classic
+  city
+  premium
+  compact
+}
+
 enum RentalStatus {
   ACTIVE
   COMPLETED
@@ -67,6 +74,7 @@ model Station {
 model Bicycle {
   id           String        @id @default(uuid()) @db.Uuid
   bicycleCode  String        @unique @db.VarChar(32)
+  bicycleType  BicycleType   @default(classic)
   qrTokenHash  String        @unique @db.Char(64)
   batteryLevel Int
   status       BicycleStatus @default(AVAILABLE)

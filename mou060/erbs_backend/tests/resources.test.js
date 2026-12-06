@@ -85,6 +85,7 @@ function makeBicycle(overrides = {}) {
   return {
     id: BICYCLE_ID,
     bicycleCode: "EB-001",
+    bicycleType: "classic",
     batteryLevel: 85,
     status: "AVAILABLE",
     stationId: STATION_ID,
@@ -320,6 +321,7 @@ describe("bicycle resource APIs", () => {
       .set("Authorization", `Bearer ${adminToken}`)
       .send({
         bicycleCode: " eb-002 ",
+        bicycleType: "premium",
         batteryLevel: 90,
         stationId: STATION_ID,
       });
@@ -329,8 +331,10 @@ describe("bicycle resource APIs", () => {
     expect(token).toEqual(expect.any(String));
     expect(token.length).toBeGreaterThanOrEqual(40);
     expect(created.body.data.bicycle.qrTokenHash).toBeUndefined();
+    expect(created.body.data.bicycle.bicycleType).toBe("premium");
     const createArgs = prismaMock.bicycle.create.mock.calls[0][0];
     expect(createArgs.data.bicycleCode).toBe("EB-002");
+    expect(createArgs.data.bicycleType).toBe("premium");
     expect(createArgs.data.qrTokenHash).toBe(
       createHash("sha256").update(token).digest("hex"),
     );
@@ -356,13 +360,14 @@ describe("bicycle resource APIs", () => {
     const updated = await request(app)
       .patch(`/api/v1/admin/bicycles/${BICYCLE_ID}`)
       .set("Authorization", `Bearer ${adminToken}`)
-      .send({ batteryLevel: 70 });
+      .send({ batteryLevel: 70, bicycleType: "city" });
     const retired = await request(app)
       .delete(`/api/v1/admin/bicycles/${BICYCLE_ID}`)
       .set("Authorization", `Bearer ${adminToken}`);
 
     expect(forbidden.status).toBe(403);
     expect(updated.status).toBe(200);
+    expect(updated.body.data.bicycle.bicycleType).toBe("city");
     expect(retired.status).toBe(200);
     expect(prismaMock.bicycle.update).toHaveBeenLastCalledWith(
       expect.objectContaining({ data: { status: "RETIRED" } }),
@@ -391,5 +396,20 @@ describe("bicycle resource APIs", () => {
 
     expect(response.status).toBe(400);
     expect(prismaMock.bicycle.findMany).not.toHaveBeenCalled();
+  });
+
+  it("rejects bicycle types outside the supported set", async () => {
+    const response = await request(app)
+      .post("/api/v1/admin/bicycles")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        bicycleCode: "EB-004",
+        bicycleType: "mountain",
+        batteryLevel: 75,
+        stationId: STATION_ID,
+      });
+
+    expect(response.status).toBe(400);
+    expect(prismaMock.bicycle.create).not.toHaveBeenCalled();
   });
 });
