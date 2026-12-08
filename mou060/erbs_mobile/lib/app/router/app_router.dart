@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,10 +6,15 @@ import '../../features/authentication/presentation/providers/auth_session_provid
 import '../../features/bicycles/presentation/pages/bicycle_catalog_page.dart';
 import '../../features/bicycles/presentation/pages/bicycle_detail_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/payments/presentation/payment_history_page.dart';
+import '../../features/rentals/domain/rental.dart';
+import '../../features/rentals/presentation/pages/active_rental_page.dart';
+import '../../features/rentals/presentation/pages/qr_scanner_page.dart';
+import '../../features/rentals/presentation/pages/rental_completed_page.dart';
+import '../../features/rentals/presentation/pages/rental_preview_page.dart';
 import '../../features/stations/presentation/pages/station_detail_page.dart';
 import '../../features/stations/presentation/pages/stations_page.dart';
 import '../../shared/widgets/customer_navigation_shell.dart';
-import '../../shared/widgets/customer_tab_page.dart';
 import '../../shared/widgets/profile_tab_page.dart';
 import 'app_routes.dart';
 
@@ -70,6 +74,44 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             StationDetailPage(stationId: state.pathParameters['id']!),
       ),
+      GoRoute(
+        path: AppRoutes.rentalPreview,
+        builder: (context, state) {
+          final args = state.extra;
+          if (args is RentalPreviewRouteArgs) {
+            return RentalPreviewPage(
+              preview: args.preview,
+              qrCode: args.qrCode,
+            );
+          }
+          return const RentalFlowNoticePage(
+            title: 'Scan a bicycle',
+            message: 'Scan a bicycle QR code to review its rental details.',
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.activeRental,
+        builder: (context, state) {
+          final initialRental = state.extra;
+          return ActiveRentalPage(
+            initialRental: initialRental is Rental ? initialRental : null,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.rentalCompleted,
+        builder: (context, state) {
+          final result = state.extra;
+          if (result is RentalEndResult) {
+            return RentalCompletedPage(result: result);
+          }
+          return const RentalFlowNoticePage(
+            title: 'Rental summary unavailable',
+            message: 'Return to Home to check your current rental status.',
+          );
+        },
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             CustomerNavigationShell(navigationShell: navigationShell),
@@ -94,11 +136,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.scan,
-                builder: (context, state) => const CustomerTabPage(
-                  title: 'Scan',
-                  message: 'QR scanning is being prepared.',
-                  icon: Icons.qr_code_scanner,
-                ),
+                builder: (context, state) => const QrScannerPage(),
               ),
             ],
           ),
@@ -106,11 +144,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.history,
-                builder: (context, state) => const CustomerTabPage(
-                  title: 'History',
-                  message: 'Rental history is being prepared.',
-                  icon: Icons.history,
-                ),
+                builder: (context, state) => const PaymentHistoryPage(),
               ),
             ],
           ),

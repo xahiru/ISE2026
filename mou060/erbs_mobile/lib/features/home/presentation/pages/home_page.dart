@@ -7,6 +7,8 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/ebrs_primary_button.dart';
 import '../../../authentication/presentation/providers/auth_session_provider.dart';
 import '../../../bicycles/presentation/providers/catalog_providers.dart';
+import '../../../rentals/domain/rental.dart';
+import '../../../rentals/presentation/providers/rental_providers.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -17,6 +19,7 @@ class HomePage extends ConsumerWidget {
     const stationQuery = StationCatalogQuery(page: 1, limit: 4);
     final bicycles = ref.watch(availableBicyclesProvider(bicycleQuery));
     final stations = ref.watch(stationsProvider(stationQuery));
+    final activeRental = ref.watch(activeRentalProvider);
     final session = ref.watch(authSessionProvider);
     final firstName = (session.user?.name ?? '').trim().split(' ').first;
 
@@ -26,9 +29,11 @@ class HomePage extends ConsumerWidget {
           onRefresh: () async {
             ref.invalidate(availableBicyclesProvider(bicycleQuery));
             ref.invalidate(stationsProvider(stationQuery));
+            ref.invalidate(activeRentalProvider);
             await Future.wait([
               ref.read(availableBicyclesProvider(bicycleQuery).future),
               ref.read(stationsProvider(stationQuery).future),
+              ref.read(activeRentalProvider.future),
             ]);
           },
           child: ListView(
@@ -122,6 +127,28 @@ class HomePage extends ConsumerWidget {
                       Text('Scan QR to ride'),
                     ],
                   ),
+                ),
+              ),
+              activeRental.when(
+                data: (rental) => rental == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          EbrsSpacing.page,
+                          0,
+                          EbrsSpacing.page,
+                          EbrsSpacing.lg,
+                        ),
+                        child: _ActiveRentalCard(
+                          rental: rental,
+                          onTap: () =>
+                              context.go(AppRoutes.activeRental, extra: rental),
+                        ),
+                      ),
+                loading: () => const SizedBox.shrink(),
+                error: (error, stack) => _SectionError(
+                  message: 'Could not check your active rental.',
+                  onRetry: () => ref.invalidate(activeRentalProvider),
                 ),
               ),
               _sectionHeader(
@@ -245,6 +272,30 @@ class HomePage extends ConsumerWidget {
           ),
           TextButton(onPressed: onSeeAll, child: const Text('See all')),
         ],
+      ),
+    );
+  }
+}
+
+class _ActiveRentalCard extends StatelessWidget {
+  const _ActiveRentalCard({required this.rental, required this.onTap});
+
+  final Rental rental;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: EbrsColors.purpleTint,
+      child: ListTile(
+        leading: const CircleAvatar(
+          backgroundColor: EbrsColors.white,
+          child: Icon(Icons.pedal_bike, color: EbrsColors.primaryPurple),
+        ),
+        title: Text('Active ride · ${rental.bicycleCode}'),
+        subtitle: Text(rental.stationName ?? 'Station not provided'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
       ),
     );
   }

@@ -1,78 +1,127 @@
-batch_id: "P3"
-completed_tasks: ["T019", "T020", "T021", "T022", "T023", "T024"]
+batch_id: "P4"
+completed_tasks: ["T025", "T026", "T027", "T028", "T029", "T030", "T031"]
 blocked_tasks: []
+required_endpoints:
+  - method: "POST"
+    path: "/rentals/scan"
+    source: "docs/api_contract.md"
+    status: "implemented"
+  - method: "POST"
+    path: "/rentals/start"
+    source: "docs/api_contract.md"
+    status: "implemented"
+  - method: "GET"
+    path: "/rentals/active"
+    source: "docs/api_contract.md"
+    status: "implemented"
+  - method: "GET"
+    path: "/rentals/history"
+    source: "docs/api_contract.md"
+    status: "implemented"
+  - method: "POST"
+    path: "/rentals/:id/end"
+    source: "docs/api_contract.md"
+    status: "implemented"
 files_changed:
-  T019:
-    - file: "lib/features/bicycles/domain/bicycle.dart"
+  T025:
+    - file: "android/app/src/main/AndroidManifest.xml"
+      change_type: "modified"
+      description: "Declared optional camera hardware and camera permission"
+    - file: "ios/Runner/Info.plist"
+      change_type: "modified"
+      description: "Added the camera-use explanation for iOS permission prompts"
+    - file: "lib/features/rentals/presentation/pages/qr_scanner_page.dart"
       change_type: "created"
-      description: "Added verified bicycle models"
-    - file: "lib/features/stations/domain/station.dart"
+      description: "Added full-screen QR scanner, torch control, and camera error states"
+  T026:
+    - file: "lib/features/rentals/domain/rental_qr_code.dart"
       change_type: "created"
-      description: "Added verified station model"
-    - file: "lib/features/bicycles/data/catalog_remote_data_source.dart"
+      description: "Validates only QR tokens and URI forms accepted by the backend"
+    - file: "lib/features/rentals/data/rental_remote_data_source.dart"
       change_type: "created"
-      description: "Implemented bicycle and station API data source"
-  T020:
-    - file: "lib/features/bicycles/presentation/pages/bicycle_catalog_page.dart"
+      description: "Added documented rental API requests and response mapping"
+  T027:
+    - file: "lib/features/rentals/presentation/pages/rental_preview_page.dart"
       change_type: "created"
-      description: "Added available bicycle browsing, filters, search, and states"
-    - file: "lib/features/bicycles/presentation/pages/bicycle_detail_page.dart"
+      description: "Shows backend bicycle/pricing details and requires explicit confirmation"
+  T028:
+    - file: "lib/features/rentals/domain/rental_workflow.dart"
       change_type: "created"
-      description: "Added backend-backed bicycle details"
-  T021:
-    - file: "lib/features/stations/presentation/pages/stations_page.dart"
+      description: "Adds start/end reconciliation for uncertain API outcomes"
+  T029:
+    - file: "lib/features/rentals/presentation/pages/active_rental_page.dart"
       change_type: "created"
-      description: "Added station search and list"
-    - file: "lib/features/stations/presentation/pages/station_detail_page.dart"
-      change_type: "created"
-      description: "Added station details and available bicycle list"
-  T022:
+      description: "Displays backend start time, estimated elapsed time, and resume refresh"
     - file: "lib/features/home/presentation/pages/home_page.dart"
-      change_type: "created"
-      description: "Added backend-backed Home visual reference"
-  T023:
-    - file: "lib/app/router/app_router.dart"
       change_type: "modified"
-      description: "Added catalog, station, and bicycle routes"
-  T024:
-    - file: "test/features/catalog_remote_data_source_test.dart"
+      description: "Provides a backend-backed entry to an existing active rental"
+  T030:
+    - file: "lib/features/rentals/presentation/pages/rental_completed_page.dart"
       change_type: "created"
-      description: "Added bicycle and station response mapping tests"
-    - file: "test/widget_test.dart"
-      change_type: "modified"
-      description: "Updated customer-shell navigation tests"
+      description: "Displays the backend final fee separately from payment status"
+  T031:
+    - file: "test/features/rental_qr_code_test.dart"
+      change_type: "created"
+      description: "Covers supported and rejected QR token formats"
+    - file: "test/features/rental_remote_data_source_test.dart"
+      change_type: "created"
+      description: "Covers rental API paths, request shape, and response mapping"
+    - file: "test/features/rental_workflow_test.dart"
+      change_type: "created"
+      description: "Covers duplicate-safe error reconciliation for start and end"
+    - file: "test/features/rental_preview_page_test.dart"
+      change_type: "created"
+      description: "Verifies explicit start confirmation and duplicate-tap protection"
+    - file: "test/features/active_rental_page_test.dart"
+      change_type: "created"
+      description: "Verifies active-rental refresh when the app resumes"
 upstream_artifacts_consumed:
-  T019:
-    - artifact: "docs/api_contract.md"
-      used_for: "Bicycle and station fields, routes, pagination, and filters"
-  T020:
-    - artifact: "screensHtml/3._bicycle_details/code.html"
-      used_for: "Bicycle detail visual structure"
-  T022:
-    - artifact: "screensHtml/2._home/Pastel Beijing Bicycle Rental App.png"
-      used_for: "Pink EBRS Home composition"
+  T025:
+    - artifact: "screensHtml/4._qr_scanner/code.html"
+      used_for: "Full-screen scanner layout, torch and scan-frame appearance"
+  T026:
+    - artifact: "docs/api_contract.md#Rentals"
+      used_for: "Supported QR formats, preview and rental endpoint contracts"
+  T027:
+    - artifact: "screensHtml/5._rental_confirmation/code.html"
+      used_for: "Bicycle card, pricing breakdown and explicit start action"
+  T029:
+    - artifact: "screensHtml/6._active_rental/code.html"
+      used_for: "Active status, elapsed-time display and end-rental flow"
 evidence_mapping:
-  T019:
-    - upstream: "docs/api_contract.md#Bicycles"
-      output: "lib/features/bicycles/data/catalog_remote_data_source.dart"
-      evidence: "catalog response mapping tests pass"
-  T022:
-    - upstream: "screensHtml/2._home/Pastel Beijing Bicycle Rental App.png"
-      output: "lib/features/home/presentation/pages/home_page.dart"
-      evidence: "widget tests pass"
+  T026:
+    - upstream: "docs/api_contract.md#Rentals"
+      output: "lib/features/rentals/data/rental_remote_data_source.dart"
+      evidence: "API request/response contract tests pass"
+  T028:
+    - upstream: "docs/api_contract.md#Rentals"
+      output: "lib/features/rentals/domain/rental_workflow.dart"
+      evidence: "Uncertain start/end outcomes reconcile against active rental and history"
+  T031:
+    - upstream: "tasks.md#Phase-4"
+      output: "test/features/"
+      evidence: "Full Flutter suite, analyze and Android debug build pass"
 traceability:
-  - requirement: "Home, bicycle, and station catalog"
-    plan_item: "Phase-3"
-    task: "T019-T024"
-    files: ["lib/features/bicycles/", "lib/features/stations/", "lib/features/home/", "test/features/catalog_remote_data_source_test.dart"]
+  - requirement: "QR scanning and rental lifecycle"
+    plan_item: "Phase-4"
+    task: "T025-T031"
+    files:
+      - "lib/features/rentals/"
+      - "lib/app/router/"
+      - "test/features/"
     status: "completed"
 protocol_violation: false
 errors: []
 warnings: []
 test_results:
-  T019-T024:
+  T025-T031:
     command: "flutter test"
-    passed: 16
+    passed: 28
     failed: 0
     skipped: 0
     failures: []
+validation:
+  flutter_analyze: "passed"
+  android_debug_build: "passed"
+  notes:
+    - "APK built but not installed or launched."

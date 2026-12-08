@@ -25,7 +25,10 @@ In VS Code, use **Flutter: Change SDK** from the Command Palette and select
 The API base URL is supplied at compile time with `API_BASE_URL`. It must point
 to the `/api/v1` prefix and contains no credentials.
 
-- Android emulator: the default is `http://10.0.2.2:5000/api/v1`.
+- Android emulator: the default is `http://127.0.0.1:5000/api/v1`, with
+  `adb reverse tcp:5000 tcp:5000` forwarding to the Docker host. Debug builds
+  permit cleartext HTTP for this local connection; release builds should use
+  HTTPS.
 - Physical device: use the development computer's host-reachable LAN address.
 - Production: supply the deployed HTTPS API URL.
 

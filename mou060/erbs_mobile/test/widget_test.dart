@@ -4,6 +4,7 @@ import 'package:erbs_mobile/features/authentication/domain/customer_user.dart';
 import 'package:erbs_mobile/features/authentication/presentation/providers/auth_session_provider.dart';
 import 'package:erbs_mobile/features/bicycles/domain/bicycle.dart';
 import 'package:erbs_mobile/features/bicycles/domain/catalog_repository.dart';
+import 'package:erbs_mobile/features/rentals/presentation/providers/rental_providers.dart';
 import 'package:erbs_mobile/features/stations/domain/station.dart';
 import 'package:erbs_mobile/shared/models/pagination.dart';
 import 'package:flutter/material.dart';
@@ -37,6 +38,7 @@ void main() {
         overrides: [
           authSessionProvider.overrideWith(_AuthenticatedSessionNotifier.new),
           catalogRepositoryProvider.overrideWithValue(_FakeCatalogRepository()),
+          activeRentalProvider.overrideWith((ref) async => null),
         ],
         child: const EbrsApp(),
       ),
