@@ -16,10 +16,11 @@ class BicycleCatalogPage extends ConsumerStatefulWidget {
 class _BicycleCatalogPageState extends ConsumerState<BicycleCatalogPage> {
   final _searchController = TextEditingController();
   int _minBattery = 0;
+  int _page = 1;
 
   BicycleCatalogQuery get _query => BicycleCatalogQuery(
-    page: 1,
-    limit: 100,
+    page: _page,
+    limit: 20,
     minBattery: _minBattery == 0 ? null : _minBattery,
     search: _searchController.text,
   );
@@ -46,7 +47,7 @@ class _BicycleCatalogPageState extends ConsumerState<BicycleCatalogPage> {
                 labelText: 'Search by bicycle code',
                 prefixIcon: Icon(Icons.search),
               ),
-              onSubmitted: (_) => setState(() {}),
+              onSubmitted: (_) => setState(() => _page = 1),
             ),
           ),
           Padding(
@@ -59,7 +60,10 @@ class _BicycleCatalogPageState extends ConsumerState<BicycleCatalogPage> {
               ],
               selected: {_minBattery},
               onSelectionChanged: (value) {
-                setState(() => _minBattery = value.first);
+                setState(() {
+                  _minBattery = value.first;
+                  _page = 1;
+                });
               },
             ),
           ),
@@ -93,10 +97,48 @@ class _BicycleCatalogPageState extends ConsumerState<BicycleCatalogPage> {
                       EbrsSpacing.page,
                       EbrsSpacing.xl,
                     ),
-                    itemCount: page.items.length,
+                    itemCount:
+                        page.items.length +
+                        (page.pagination.totalPages > 1 ? 1 : 0),
                     separatorBuilder: (_, _) =>
                         const SizedBox(height: EbrsSpacing.md),
                     itemBuilder: (context, index) {
+                      if (index == page.items.length) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: EbrsSpacing.md,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              IconButton(
+                                tooltip: 'Previous page',
+                                onPressed: page.pagination.page > 1
+                                    ? () => setState(
+                                        () => _page = page.pagination.page - 1,
+                                      )
+                                    : null,
+                                icon: const Icon(Icons.chevron_left),
+                              ),
+                              Text(
+                                'Page ${page.pagination.page} '
+                                'of ${page.pagination.totalPages}',
+                              ),
+                              IconButton(
+                                tooltip: 'Next page',
+                                onPressed:
+                                    page.pagination.page <
+                                        page.pagination.totalPages
+                                    ? () => setState(
+                                        () => _page = page.pagination.page + 1,
+                                      )
+                                    : null,
+                                icon: const Icon(Icons.chevron_right),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
                       final bicycle = page.items[index];
                       return Card(
                         child: InkWell(

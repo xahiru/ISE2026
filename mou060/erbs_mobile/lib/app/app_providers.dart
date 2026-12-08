@@ -4,6 +4,7 @@ import '../core/network/api_client.dart';
 import '../core/storage/token_storage.dart';
 import '../features/authentication/data/auth_remote_data_source.dart';
 import '../features/authentication/domain/auth_repository.dart';
+import '../features/authentication/presentation/providers/auth_session_provider.dart';
 import '../features/bicycles/data/catalog_remote_data_source.dart';
 import '../features/bicycles/domain/catalog_repository.dart';
 import '../features/rentals/data/rental_remote_data_source.dart';
@@ -23,7 +24,11 @@ final apiClientProvider = Provider<ApiClient>((ref) {
     config: config,
     tokenStorage: tokenStorage,
     onUnauthorized: () async {
-      await tokenStorage.deleteToken();
+      try {
+        await tokenStorage.deleteToken();
+      } finally {
+        ref.read(authSessionProvider.notifier).markUnauthenticated();
+      }
     },
   );
   ref.onDispose(client.close);

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/ebrs_primary_button.dart';
 import '../providers/catalog_providers.dart';
@@ -90,19 +92,11 @@ class BicycleDetailPage extends ConsumerWidget {
             const SizedBox(height: EbrsSpacing.xl),
             EbrsPrimaryButton(
               onPressed: item.status == 'AVAILABLE'
-                  ? () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'QR rental confirmation will be available in the next phase.',
-                          ),
-                        ),
-                      );
-                    }
+                  ? () => context.go(AppRoutes.scan)
                   : null,
               child: Text(
                 item.status == 'AVAILABLE'
-                    ? 'Rent this bicycle'
+                    ? 'Scan QR to rent'
                     : 'Currently unavailable',
               ),
             ),

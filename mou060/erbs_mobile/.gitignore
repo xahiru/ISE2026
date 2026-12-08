@@ -47,10 +47,6 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-/docs
+# Ignore all Markdown documentation files.
+*.md
 /screensHtml
-api documentation.md
-EBRS_Flutter_AI_Agent_Brief.md
-tasks.md
-tasks.md
-/test

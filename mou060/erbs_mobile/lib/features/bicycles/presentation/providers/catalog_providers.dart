@@ -19,6 +19,19 @@ class BicycleCatalogQuery {
   final String? stationId;
   final int? minBattery;
   final String? search;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BicycleCatalogQuery &&
+          page == other.page &&
+          limit == other.limit &&
+          stationId == other.stationId &&
+          minBattery == other.minBattery &&
+          search == other.search;
+
+  @override
+  int get hashCode => Object.hash(page, limit, stationId, minBattery, search);
 }
 
 final availableBicyclesProvider = FutureProvider.autoDispose
@@ -47,6 +60,17 @@ class StationCatalogQuery {
   final int page;
   final int limit;
   final String? name;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StationCatalogQuery &&
+          page == other.page &&
+          limit == other.limit &&
+          name == other.name;
+
+  @override
+  int get hashCode => Object.hash(page, limit, name);
 }
 
 final stationsProvider = FutureProvider.autoDispose

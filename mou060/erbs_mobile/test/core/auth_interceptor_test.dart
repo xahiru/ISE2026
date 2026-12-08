@@ -23,12 +23,17 @@ void main() {
     final adapter = _TestAdapter(statusCode: 401);
     final storage = _MemoryTokenStorage('expired-token');
     var unauthorizedCount = 0;
+    var sessionAuthenticated = true;
     final dio = _createDio(
       adapter: adapter,
       tokenStorage: storage,
       onUnauthorized: () async {
         unauthorizedCount++;
-        await storage.deleteToken();
+        try {
+          await storage.deleteToken();
+        } finally {
+          sessionAuthenticated = false;
+        }
       },
     );
 
@@ -39,6 +44,7 @@ void main() {
 
     expect(unauthorizedCount, 1);
     expect(storage.token, isNull);
+    expect(sessionAuthenticated, isFalse);
     dio.close(force: true);
   });
 }
