@@ -52,3 +52,5 @@ app.*.map.json
 api documentation.md
 EBRS_Flutter_AI_Agent_Brief.md
 tasks.md
+tasks.md
+/test

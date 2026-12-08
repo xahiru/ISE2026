@@ -1,6 +1,23 @@
 # erbs_mobile
 
-EBRS customer mobile application built with Flutter.
+EBRS customer mobile application built with Flutter. Customers can browse
+bicycles and stations, scan to start a rental, view rental/payment history, and
+manage their name and sign-in session. Administrative functions belong to the
+separate web dashboard.
+
+## Requirements and features
+
+- Flutter 3.47.5 and Dart 3.13.4 (the versions used for this project).
+- Android Studio/Android SDK for Android development; Xcode and macOS are
+  required for iOS builds.
+- Customer authentication uses the documented JWT API. There is no refresh
+  token endpoint.
+- Rental fees, rental status, payment status, and profile values are read from
+  the backend. The app does not estimate final rental fees.
+- Profile editing currently changes the customer's name only. The API has no
+  password-change or avatar-upload endpoint.
+- Stripe is configured for test-mode Payment Sheet. The app never contains
+  Stripe secret keys; successful payment status is confirmed by the backend.
 
 ## Local development on Windows
 
@@ -45,8 +62,10 @@ secrets, or other credentials in `--dart-define`.
 ## Validation
 
 ```powershell
-dart format .
+dart format --set-exit-if-changed lib test
 flutter analyze
 flutter test
-flutter build apk --debug
 ```
+
+These checks do not install or launch the app. Build a platform package only
+when you specifically need one for manual device testing.

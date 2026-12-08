@@ -70,6 +70,58 @@ void main() {
     expect(active?.totalFee, isNull);
   });
 
+  test('requests paginated rental history with the selected status', () async {
+    final adapter = _JsonAdapter({
+      'success': true,
+      'data': {
+        'rentals': [
+          {
+            'id': 'rental-1',
+            'bicycle': {
+              'id': 'bike-1',
+              'bicycleCode': 'EB-1024',
+              'station': {'id': 'station-1', 'name': 'Central Park'},
+            },
+            'startTime': '2026-12-08T05:00:00.000Z',
+            'endTime': '2026-12-08T05:15:00.000Z',
+            'durationMinutes': 15,
+            'totalFee': 9.5,
+            'status': 'COMPLETED',
+            'payments': [
+              {
+                'id': 'payment-1',
+                'amount': 9.5,
+                'paymentMethod': 'STRIPE',
+                'paymentStatus': 'PENDING',
+                'paidAt': null,
+                'createdAt': '2026-12-08T05:15:00.000Z',
+              },
+            ],
+          },
+        ],
+        'pagination': {'page': 2, 'limit': 1, 'total': 3, 'totalPages': 3},
+      },
+    });
+    final repository = _repository(adapter);
+
+    final history = await repository.getRentalHistory(
+      page: 2,
+      limit: 1,
+      status: 'COMPLETED',
+    );
+
+    expect(adapter.request?.method, 'GET');
+    expect(adapter.request?.path, '/rentals/history');
+    expect(adapter.request?.queryParameters, {
+      'page': 2,
+      'limit': 1,
+      'status': 'COMPLETED',
+    });
+    expect(history.pagination.totalPages, 3);
+    expect(history.rentals.single.totalFee, 9.5);
+    expect(history.rentals.single.payments.single.paymentStatus, 'PENDING');
+  });
+
   test('keeps the backend final fee separate from payment status', () async {
     final adapter = _JsonAdapter({
       'success': true,

@@ -261,7 +261,7 @@ class _RentalCompletedPageState extends ConsumerState<RentalCompletedPage>
               child: const Text('Back to Home'),
             ),
             OutlinedButton(
-              onPressed: () => context.go(AppRoutes.history),
+              onPressed: () => context.go(AppRoutes.paymentHistory),
               child: const Text('View payment history'),
             ),
           ],

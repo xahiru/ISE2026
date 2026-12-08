@@ -6,6 +6,8 @@ abstract final class AppRoutes {
   static const stations = '/stations';
   static const scan = '/scan';
   static const history = '/history';
+  static const paymentHistory = '/payments/history';
+  static String rentalHistoryDetail(String id) => '/history/$id';
   static const profile = '/profile';
   static const bicycles = '/bicycles';
   static const rentalPreview = '/rentals/preview';

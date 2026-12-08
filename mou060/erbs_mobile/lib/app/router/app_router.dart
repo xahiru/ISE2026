@@ -7,15 +7,17 @@ import '../../features/bicycles/presentation/pages/bicycle_catalog_page.dart';
 import '../../features/bicycles/presentation/pages/bicycle_detail_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/payments/presentation/payment_history_page.dart';
+import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/rentals/domain/rental.dart';
 import '../../features/rentals/presentation/pages/active_rental_page.dart';
 import '../../features/rentals/presentation/pages/qr_scanner_page.dart';
 import '../../features/rentals/presentation/pages/rental_completed_page.dart';
+import '../../features/rentals/presentation/pages/rental_history_detail_page.dart';
+import '../../features/rentals/presentation/pages/rental_history_page.dart';
 import '../../features/rentals/presentation/pages/rental_preview_page.dart';
 import '../../features/stations/presentation/pages/station_detail_page.dart';
 import '../../features/stations/presentation/pages/stations_page.dart';
 import '../../shared/widgets/customer_navigation_shell.dart';
-import '../../shared/widgets/profile_tab_page.dart';
 import 'app_routes.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -112,6 +114,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
+      GoRoute(
+        path: '/history/:id',
+        builder: (context, state) {
+          final rental = state.extra;
+          return RentalHistoryDetailPage(
+            rental: rental is Rental ? rental : null,
+          );
+        },
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             CustomerNavigationShell(navigationShell: navigationShell),
@@ -144,6 +155,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.history,
+                builder: (context, state) => const RentalHistoryScreen(),
+              ),
+              GoRoute(
+                path: AppRoutes.paymentHistory,
                 builder: (context, state) => const PaymentHistoryPage(),
               ),
             ],
@@ -152,7 +167,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) => const ProfileTabPage(),
+                builder: (context, state) => const ProfilePage(),
               ),
             ],
           ),

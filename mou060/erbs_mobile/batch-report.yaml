@@ -1,127 +1,153 @@
-batch_id: "P4"
-completed_tasks: ["T025", "T026", "T027", "T028", "T029", "T030", "T031"]
+batch_id: "P6"
+completed_tasks: ["T038", "T039", "T040", "T041", "T042", "T043"]
 blocked_tasks: []
 required_endpoints:
-  - method: "POST"
-    path: "/rentals/scan"
-    source: "docs/api_contract.md"
-    status: "implemented"
-  - method: "POST"
-    path: "/rentals/start"
+  - method: "GET"
+    path: "/api/v1/rentals/history"
     source: "docs/api_contract.md"
     status: "implemented"
   - method: "GET"
-    path: "/rentals/active"
+    path: "/api/v1/users/me"
     source: "docs/api_contract.md"
     status: "implemented"
-  - method: "GET"
-    path: "/rentals/history"
-    source: "docs/api_contract.md"
-    status: "implemented"
-  - method: "POST"
-    path: "/rentals/:id/end"
+  - method: "PATCH"
+    path: "/api/v1/users/me"
     source: "docs/api_contract.md"
     status: "implemented"
 files_changed:
-  T025:
-    - file: "android/app/src/main/AndroidManifest.xml"
+  T038:
+    - file: "lib/features/rentals/presentation/pages/rental_history_page.dart"
+      change_type: "created"
+      description: "Adds backend-filtered, paginated rental history with loading, empty, retry, and refresh states"
+    - file: "lib/features/rentals/presentation/pages/rental_history_detail_page.dart"
+      change_type: "created"
+      description: "Shows backend rental details and payment status separately"
+    - file: "lib/app/router/app_router.dart"
       change_type: "modified"
-      description: "Declared optional camera hardware and camera permission"
-    - file: "ios/Runner/Info.plist"
+      description: "Wires rental history tab and rental detail route"
+    - file: "lib/app/router/app_routes.dart"
       change_type: "modified"
-      description: "Added the camera-use explanation for iOS permission prompts"
-    - file: "lib/features/rentals/presentation/pages/qr_scanner_page.dart"
-      change_type: "created"
-      description: "Added full-screen QR scanner, torch control, and camera error states"
-  T026:
-    - file: "lib/features/rentals/domain/rental_qr_code.dart"
-      change_type: "created"
-      description: "Validates only QR tokens and URI forms accepted by the backend"
-    - file: "lib/features/rentals/data/rental_remote_data_source.dart"
-      change_type: "created"
-      description: "Added documented rental API requests and response mapping"
-  T027:
-    - file: "lib/features/rentals/presentation/pages/rental_preview_page.dart"
-      change_type: "created"
-      description: "Shows backend bicycle/pricing details and requires explicit confirmation"
-  T028:
-    - file: "lib/features/rentals/domain/rental_workflow.dart"
-      change_type: "created"
-      description: "Adds start/end reconciliation for uncertain API outcomes"
-  T029:
-    - file: "lib/features/rentals/presentation/pages/active_rental_page.dart"
-      change_type: "created"
-      description: "Displays backend start time, estimated elapsed time, and resume refresh"
-    - file: "lib/features/home/presentation/pages/home_page.dart"
-      change_type: "modified"
-      description: "Provides a backend-backed entry to an existing active rental"
-  T030:
-    - file: "lib/features/rentals/presentation/pages/rental_completed_page.dart"
-      change_type: "created"
-      description: "Displays the backend final fee separately from payment status"
-  T031:
-    - file: "test/features/rental_qr_code_test.dart"
-      change_type: "created"
-      description: "Covers supported and rejected QR token formats"
+      description: "Adds a route helper for rental details"
     - file: "test/features/rental_remote_data_source_test.dart"
+      change_type: "modified"
+      description: "Verifies documented rental history pagination, filter, response fields, and endpoint"
+    - file: "test/features/rental_history_page_test.dart"
       change_type: "created"
-      description: "Covers rental API paths, request shape, and response mapping"
-    - file: "test/features/rental_workflow_test.dart"
+      description: "Covers status filters, empty state, and independent rental/payment statuses"
+  T039:
+    - file: "lib/features/profile/domain/customer_profile.dart"
       change_type: "created"
-      description: "Covers duplicate-safe error reconciliation for start and end"
-    - file: "test/features/rental_preview_page_test.dart"
+      description: "Models only fields returned by the customer profile API"
+    - file: "lib/features/profile/domain/profile_repository.dart"
       change_type: "created"
-      description: "Verifies explicit start confirmation and duplicate-tap protection"
-    - file: "test/features/active_rental_page_test.dart"
+      description: "Defines profile reads and documented name updates"
+    - file: "lib/features/profile/data/profile_remote_data_source.dart"
       change_type: "created"
-      description: "Verifies active-rental refresh when the app resumes"
+      description: "Implements GET and name-only PATCH to the documented customer profile endpoint"
+    - file: "lib/features/profile/presentation/providers/profile_providers.dart"
+      change_type: "created"
+      description: "Provides the profile repository and API-backed profile state"
+    - file: "lib/features/profile/presentation/pages/profile_page.dart"
+      change_type: "created"
+      description: "Adds the designed profile, validated name editor, registration/account details, and confirmed logout"
+    - file: "lib/app/router/app_router.dart"
+      change_type: "modified"
+      description: "Routes the Profile tab to the API-backed profile feature"
+    - file: "test/features/profile_remote_data_source_test.dart"
+      change_type: "created"
+      description: "Verifies profile GET and name-only PATCH request contracts"
+    - file: "test/features/profile_page_test.dart"
+      change_type: "created"
+      description: "Verifies profile rendering and saving a customer name"
+  T040:
+    - file: "lib/features/rentals/presentation/pages/rental_history_page.dart"
+      change_type: "created"
+      description: "Uses responsive wrapping, semantic card labels, readable text, and labeled status chips"
+    - file: "lib/features/profile/presentation/pages/profile_page.dart"
+      change_type: "created"
+      description: "Uses scroll-safe, constrained layout, accessible controls, validation, and no fabricated avatar data"
+    - file: "test/widget_test.dart"
+      change_type: "modified"
+      description: "Verifies customer navigation reaches rental history and profile"
+  T041:
+    - file: "README.md"
+      change_type: "modified"
+      description: "Documents the Flutter/Dart versions, customer scope, profile limits, Stripe test mode, and validation commands"
+  T042:
+    - file: "test/features/profile_page_test.dart"
+      change_type: "created"
+      description: "Added focused behavior tests; full Flutter suite, formatter check, and analyzer pass"
+  T043:
+    - file: "tasks.md"
+      change_type: "modified"
+      description: "Marks Phase 6 tasks complete and records the user-requested package-build omission"
+    - file: "batch-report.yaml"
+      change_type: "modified"
+      description: "Records Phase 6 implementation, tests, limitations, and validation evidence"
+    - file: "checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Records Phase 6 task completion and validation traceability"
 upstream_artifacts_consumed:
-  T025:
-    - artifact: "screensHtml/4._qr_scanner/code.html"
-      used_for: "Full-screen scanner layout, torch and scan-frame appearance"
-  T026:
+  T038:
     - artifact: "docs/api_contract.md#Rentals"
-      used_for: "Supported QR formats, preview and rental endpoint contracts"
-  T027:
-    - artifact: "screensHtml/5._rental_confirmation/code.html"
-      used_for: "Bicycle card, pricing breakdown and explicit start action"
-  T029:
-    - artifact: "screensHtml/6._active_rental/code.html"
-      used_for: "Active status, elapsed-time display and end-rental flow"
+      used_for: "History response shape, status filters, pagination, timestamps, final fees, and embedded payment fields"
+    - artifact: "screensHtml/8._rental_history/code.html"
+      used_for: "History header, count, card layout, hierarchy, and status presentation"
+  T039:
+    - artifact: "docs/api_contract.md#Customer-profile"
+      used_for: "Documented customer fields and supported name/email update operations"
+    - artifact: "screensHtml/9._profile_management/code.html"
+      used_for: "Profile sections, name editing, email display, account details, and confirmed sign-out"
+  T040:
+    - artifact: "screensHtml/ebrs_design_system.md"
+      used_for: "Brand colors, spacing, cards, status contrast, target sizes, and mobile-first layout"
 evidence_mapping:
-  T026:
+  T038:
     - upstream: "docs/api_contract.md#Rentals"
-      output: "lib/features/rentals/data/rental_remote_data_source.dart"
-      evidence: "API request/response contract tests pass"
-  T028:
-    - upstream: "docs/api_contract.md#Rentals"
-      output: "lib/features/rentals/domain/rental_workflow.dart"
-      evidence: "Uncertain start/end outcomes reconcile against active rental and history"
-  T031:
-    - upstream: "tasks.md#Phase-4"
-      output: "test/features/"
-      evidence: "Full Flutter suite, analyze and Android debug build pass"
+      output: "lib/features/rentals/"
+      evidence: "Rental-history request contract and filter/pagination behavior are covered by tests"
+  T039:
+    - upstream: "docs/api_contract.md#Customer-profile"
+      output: "lib/features/profile/"
+      evidence: "GET and name-only PATCH contracts and profile editing are covered by tests"
+  T040:
+    - upstream: "screensHtml/ebrs_design_system.md"
+      output: "lib/features/rentals/presentation/pages/rental_history_page.dart"
+      evidence: "Responsive flow, semantic interactions, wrap-safe statuses, and touch controls implemented"
+  T041:
+    - upstream: "tasks.md#Phase-6"
+      output: "README.md"
+      evidence: "Local setup, API configuration, limits, and test/analyze commands documented"
+  T042:
+    - upstream: "tasks.md#Phase-6"
+      output: "test/"
+      evidence: "Flutter test suite and static analyzer pass; format check is clean"
 traceability:
-  - requirement: "QR scanning and rental lifecycle"
-    plan_item: "Phase-4"
-    task: "T025-T031"
+  - requirement: "Customer rental history, profile, accessibility, and handoff"
+    plan_item: "Phase-6"
+    task: "T038-T043"
     files:
       - "lib/features/rentals/"
+      - "lib/features/profile/"
       - "lib/app/router/"
-      - "test/features/"
+      - "test/"
+      - "README.md"
     status: "completed"
 protocol_violation: false
 errors: []
-warnings: []
+warnings:
+  - severity: "INFO"
+    message: "No Android/iOS package build or live backend request was run, per user instruction. Runtime behavior remains for the user to test."
 test_results:
-  T025-T031:
+  T038-T043:
     command: "flutter test"
-    passed: 28
+    passed: 39
     failed: 0
     skipped: 0
     failures: []
 validation:
   flutter_analyze: "passed"
-  android_debug_build: "passed"
-  notes:
-    - "APK built but not installed or launched."
+  dart_format_check: "passed; all changed Dart files formatted"
+  flutter_tests: "passed; 39 tests"
+  android_build: "not run; explicitly excluded by user"
+  ios_build: "not run; explicitly excluded by user"
