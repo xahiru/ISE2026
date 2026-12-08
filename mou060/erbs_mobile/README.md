@@ -1,17 +1,49 @@
 # erbs_mobile
 
-A new Flutter project.
+EBRS customer mobile application built with Flutter.
 
-## Getting Started
+## Local development on Windows
 
-This project is a starting point for a Flutter application.
+Install Flutter at `C:\flutter` and the Android SDK at `C:\Android\Sdk`, then
+open this project folder in VS Code. Add `C:\flutter\bin` and
+`C:\Android\Sdk\platform-tools` to your Windows `PATH` if they are not already
+available.
 
-A few resources to get you started if this is your first Flutter project:
+```powershell
+flutter --version
+dart --version
+adb devices
+flutter pub get
+flutter run -d emulator-5554
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+In VS Code, use **Flutter: Change SDK** from the Command Palette and select
+`C:\flutter` if the Dart analyzer does not automatically find the SDK.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## API base URL configuration
+
+The API base URL is supplied at compile time with `API_BASE_URL`. It must point
+to the `/api/v1` prefix and contains no credentials.
+
+- Android emulator: the default is `http://10.0.2.2:5000/api/v1`.
+- Physical device: use the development computer's host-reachable LAN address.
+- Production: supply the deployed HTTPS API URL.
+
+For example, on a physical device:
+
+```powershell
+flutter run -d DEVICE_ID --dart-define="API_BASE_URL=http://192.168.1.25:5000/api/v1"
+```
+
+Replace `DEVICE_ID` with the ID from `adb devices` and the example LAN address
+with the development computer's actual address. Do not put JWTs, Stripe
+secrets, or other credentials in `--dart-define`.
+
+## Validation
+
+```powershell
+dart format .
+flutter analyze
+flutter test
+flutter build apk --debug
+```

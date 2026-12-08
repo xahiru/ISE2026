@@ -1,0 +1,15 @@
+abstract final class AppRoutes {
+  static const splash = '/splash';
+  static const signIn = '/login';
+  static const register = '/register';
+  static const home = '/home';
+  static const stations = '/stations';
+  static const scan = '/scan';
+  static const history = '/history';
+  static const profile = '/profile';
+  static const bicycles = '/bicycles';
+
+  static String bicycleDetail(String id) => '/bicycles/$id';
+
+  static String stationDetail(String id) => '/stations/$id';
+}
