@@ -1,0 +1,23 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102645">
+  <meta name="description" content="SathiPay is a simulated Nepali digital wallet built as an academic project. Your Money. Your Sathi.">
+  <title>{% block title %}SathiPay · Your Money. Your Sathi.{% endblock %}</title>
+
+  <link rel="icon" type="image/svg+xml" href="{% static 'brand-mark.svg' %}">
+  <link rel="preload" href="{% static 'fonts/Manrope-Variable.ttf' %}" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="{% static 'fonts/DMSans-Variable.ttf' %}" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  {% include "partials/icon_sprite.html" %}
+
+  {% block body %}{% endblock %}
+</body>
+</html>

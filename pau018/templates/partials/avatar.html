@@ -1,0 +1,2 @@
+{% load sathipay %}
+<span class="avatar avatar--{{ size|default:'md' }}{% if person.id|divisibleby:2 %} avatar--cyan{% endif %}{% if class_name %} {{ class_name }}{% endif %}" aria-hidden="true">{{ person.get_full_name|default:person.username|initials }}</span>

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}404 · SathiPay{% endblock %}
+{% block body_class %}error-page{% endblock %}
+{% block body %}
+  {% include "errors/error.html" with error_code="404" error_title="This page took a wrong turn." error_message="The screen you asked for does not exist. Head back to the wallet and we will point you in the right direction." %}
+{% endblock %}

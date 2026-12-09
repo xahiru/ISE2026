@@ -1,0 +1,98 @@
+{% extends "layouts/app.html" %}
+{% load sathipay %}
+
+{% block title %}QR pay · SathiPay{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">QR concept</p>
+    <h1 class="page-title">One code. A safer demo.</h1>
+    <p class="page-subtitle">Share your demo identity or simulate a scan to start a transfer.</p>
+  </div>
+</header>
+
+<div class="qr-layout">
+  <section class="qr-card">
+    <div class="qr-card__top">
+      <div>
+        <p class="eyebrow">Your demo QR</p>
+        <h2 class="panel-title">Scan to identify</h2>
+      </div>
+      <span class="soft-badge">Not live</span>
+    </div>
+
+    <div class="qr-frame">
+      <span class="qr-corner qr-corner--tl" aria-hidden="true"></span>
+      <span class="qr-corner qr-corner--tr" aria-hidden="true"></span>
+      <span class="qr-corner qr-corner--bl" aria-hidden="true"></span>
+      <span class="qr-corner qr-corner--br" aria-hidden="true"></span>
+      <img src="{{ qr_data_uri }}" width="260" height="260" alt="Simulated QR code for {{ request.user.get_full_name }}, wallet {{ request.user.wallet.wallet_id }}">
+    </div>
+
+    <div class="qr-person">
+      {% include "partials/avatar.html" with person=request.user size="md" %}
+      <div>
+        <strong>{{ request.user.get_full_name }}</strong>
+        <span>{{ request.user.username|phone }} · {{ request.user.wallet.wallet_id }}</span>
+      </div>
+    </div>
+
+    <code class="qr-payload">{{ qr_payload }}</code>
+    <p class="qr-card__caption">
+      This QR contains a demo wallet identifier only. It is not a payment link and does not contact a bank.
+    </p>
+  </section>
+
+  <aside class="qr-side">
+    <section class="panel scan-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Demo scanner</p>
+          <h2 class="panel-title">Simulate a scan</h2>
+        </div>
+        <span class="scan-panel__icon"><svg class="icon"><use href="#icon-scan"></use></svg></span>
+      </div>
+      <p class="scan-panel__intro">
+        A real app would read a QR with the camera. Here, choose a demo customer to open
+        the transfer form with their phone prefilled.
+      </p>
+
+      {% if contacts %}
+        <div class="scan-contacts">
+          {% for contact in contacts %}
+            <a class="scan-contact" href="{% url 'send_money' %}?to={{ contact.username|urlencode }}&amp;via=qr">
+              {% include "partials/avatar.html" with person=contact size="sm" %}
+              <span class="scan-contact__copy">
+                <strong>{{ contact.get_full_name }}</strong>
+                <small>{{ contact.username|phone }} · {{ contact.wallet.wallet_id }}</small>
+              </span>
+              <span class="scan-contact__action">
+                Simulate
+                <svg class="icon icon--sm"><use href="#icon-arrow-right"></use></svg>
+              </span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state empty-state--compact">
+          <span class="empty-state__icon"><svg class="icon"><use href="#icon-user"></use></svg></span>
+          <h3>No other demo customers</h3>
+          <p>Create a second demo account to try QR payments.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="qr-safety">
+      <span class="qr-safety__icon"><svg class="icon"><use href="#icon-shield"></use></svg></span>
+      <div>
+        <h2>Nothing happens automatically.</h2>
+        <p>
+          A scan only opens a prefilled form. You still enter the amount and confirm.
+          No camera, payment gateway, or live QR service is connected.
+        </p>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

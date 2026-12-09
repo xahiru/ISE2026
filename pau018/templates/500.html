@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}500 · SathiPay{% endblock %}
+{% block body_class %}error-page{% endblock %}
+{% block body %}
+  {% include "errors/error.html" with error_code="500" error_title="Something did not add up." error_message="The wallet hit an unexpected problem. No simulated balance change was completed. Please try again." %}
+{% endblock %}

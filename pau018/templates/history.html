@@ -1,0 +1,89 @@
+{% extends "layouts/app.html" %}
+{% load sathipay %}
+
+{% block title %}Transaction history · SathiPay{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">Activity</p>
+    <h1 class="page-title">Every movement, in one place.</h1>
+    <p class="page-subtitle">Top-ups and transfers from your shared SathiPay ledger.</p>
+  </div>
+  <div class="page-heading__actions">
+    <a class="btn btn--secondary" href="{% url 'add_funds' %}">
+      <svg class="icon"><use href="#icon-plus"></use></svg>
+      Add funds
+    </a>
+    <a class="btn btn--primary" href="{% url 'send_money' %}">
+      <svg class="icon"><use href="#icon-send"></use></svg>
+      Send money
+    </a>
+  </div>
+</header>
+
+<section class="history-summary">
+  <div class="history-summary__balance">
+    <span>Current available balance</span>
+    <strong>NPR {{ request.user.wallet.balance_paisa|npr }}</strong>
+  </div>
+  <span class="history-summary__divider" aria-hidden="true"></span>
+  <p>
+    <svg class="icon icon--sm"><use href="#icon-shield"></use></svg>
+    All entries use simulated NPR and cannot involve real funds.
+  </p>
+</section>
+
+<div class="history-toolbar">
+  <div class="segmented" role="group" aria-label="Filter transactions">
+    <a class="segmented__item{% if selected_filter == 'all' %} is-active{% endif %}"
+       href="{% url 'history' %}"
+       {% if selected_filter == 'all' %}aria-current="page"{% endif %}>All</a>
+    <a class="segmented__item{% if selected_filter == 'sent' %} is-active{% endif %}"
+       href="{% url 'history' %}?filter=sent"
+       {% if selected_filter == 'sent' %}aria-current="page"{% endif %}>Sent</a>
+    <a class="segmented__item{% if selected_filter == 'received' %} is-active{% endif %}"
+       href="{% url 'history' %}?filter=received"
+       {% if selected_filter == 'received' %}aria-current="page"{% endif %}>Received</a>
+  </div>
+  <span class="history-count">
+    {{ transactions|length }} record{{ transactions|length|pluralize }}
+  </span>
+</div>
+
+<section class="panel history-panel">
+  {% if transactions %}
+    <div class="txn-list txn-list--history">
+      {% for txn in transactions %}
+        {% include "partials/transaction_row.html" with txn=txn detailed=True %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-state__icon">
+        <svg class="icon"><use href="#icon-receipt"></use></svg>
+      </span>
+      {% if selected_filter == 'sent' %}
+        <h2>No sent transfers yet</h2>
+        <p>When you send practice money, it will appear here with its reference number.</p>
+        <a class="btn btn--primary" href="{% url 'send_money' %}">Send money</a>
+      {% elif selected_filter == 'received' %}
+        <h2>No received funds yet</h2>
+        <p>A friend can send you practice money, or you can add funds to get started.</p>
+        <a class="btn btn--primary" href="{% url 'add_funds' %}">Add funds</a>
+      {% else %}
+        <h2>Your history starts here</h2>
+        <p>Add simulated funds or send your first practice transfer to see activity in this list.</p>
+        <div class="empty-state__actions">
+          <a class="btn btn--primary" href="{% url 'add_funds' %}">Add funds</a>
+          <a class="btn btn--secondary" href="{% url 'send_money' %}">Send money</a>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+
+<p class="history-footnote">
+  Each transfer is stored as one consistent record shared by both customers.
+</p>
+{% endblock %}

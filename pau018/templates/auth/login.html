@@ -1,0 +1,93 @@
+{% extends "layouts/auth.html" %}
+{% load sathipay %}
+
+{% block title %}Sign in · SathiPay{% endblock %}
+
+{% block auth_content %}
+  <div class="auth-heading">
+    <span class="auth-heading__eyebrow">Welcome back</span>
+    <h1>Sign in to your wallet.</h1>
+    <p>Your money, activity, and sathi network are waiting.</p>
+  </div>
+
+  {% if form.non_field_errors %}
+    <div class="form-alert" role="alert">
+      <span class="form-alert__icon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-alert-triangle"></use></svg>
+      </span>
+      <div>
+        <strong class="form-alert__title">We couldn’t sign you in.</strong>
+        {% for error in form.non_field_errors %}
+          <p class="form-alert__single">{{ error }}</p>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <form class="form-stack" method="post" action="{% url 'login' %}" novalidate>
+    {% csrf_token %}
+
+    <div class="field{% if form.phone.errors %} has-error{% endif %}">
+      <label class="field__label" for="{{ form.phone.id_for_label }}">Phone number</label>
+      <div class="phone-field">
+        <span class="phone-field__prefix">+977</span>
+        {{ form.phone|add_class:"input" }}
+      </div>
+      {% if form.phone.errors %}
+        {% for error in form.phone.errors %}
+          <p class="field__error">{{ error }}</p>
+        {% endfor %}
+      {% else %}
+        <p class="field__hint">Use your registered 10-digit SathiPay number.</p>
+      {% endif %}
+    </div>
+
+    <div class="field{% if form.password.errors %} has-error{% endif %}">
+      <label class="field__label" for="{{ form.password.id_for_label }}">Password</label>
+      <div class="password-field">
+        {{ form.password|add_class:"input" }}
+      </div>
+      {% for error in form.password.errors %}
+        <p class="field__error">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <button class="btn btn--primary btn--lg btn--block auth-submit" type="submit">
+      <span>Sign in</span>
+      <svg class="icon"><use href="#icon-arrow-right"></use></svg>
+    </button>
+  </form>
+
+  <div class="auth-switch">
+    New to SathiPay? <a href="{% url 'register' %}">Create a wallet</a>
+  </div>
+
+  <div class="demo-login">
+    <div class="demo-login__heading">
+      <span>Demo access</span>
+      <span class="demo-login__tag">Simulated</span>
+    </div>
+    <p class="demo-login__intro">Use one of the sample accounts below.</p>
+    <div class="demo-login__grid">
+      <div class="demo-card">
+        <span class="avatar avatar--sm" aria-hidden="true">AS</span>
+        <span class="demo-card__copy">
+          <strong>Aarav Shrestha</strong>
+          <small>9800 000 001</small>
+        </span>
+      </div>
+      <div class="demo-card">
+        <span class="avatar avatar--sm avatar--cyan" aria-hidden="true">NG</span>
+        <span class="demo-card__copy">
+          <strong>Nima Gurung</strong>
+          <small>9800 000 002</small>
+        </span>
+      </div>
+    </div>
+    <details class="demo-credentials">
+      <summary>View demo credentials</summary>
+      <p><strong>Aarav:</strong> 9800000001 · Sathi@123</p>
+      <p><strong>Nima:</strong> 9800000002 · Sathi@456</p>
+    </details>
+  </div>
+{% endblock %}

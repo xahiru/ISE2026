@@ -1,0 +1,144 @@
+{% extends "layouts/app.html" %}
+{% load sathipay %}
+
+{% block title %}Your account · SathiPay{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">Account</p>
+    <h1 class="page-title">Your SathiPay details.</h1>
+    <p class="page-subtitle">Your identity, wallet information, and access summary.</p>
+  </div>
+</header>
+
+<section class="account-hero">
+  <div class="account-hero__person">
+    {% include "partials/avatar.html" with person=request.user size="xl" %}
+    <div>
+      <span class="account-hero__eyebrow">Account holder</span>
+      <h2>{{ request.user.get_full_name }}</h2>
+      <p>Wallet {{ request.user.wallet.wallet_id }} · {{ request.user.username|phone }}</p>
+    </div>
+  </div>
+  <span class="status-pill status-pill--success"><i aria-hidden="true"></i> Active demo</span>
+</section>
+
+<div class="account-grid">
+  <section class="panel details-panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">Personal details</p>
+        <h2 class="panel-title">Account information</h2>
+      </div>
+      <svg class="icon panel-heading__icon"><use href="#icon-user"></use></svg>
+    </div>
+
+    <dl class="detail-list">
+      <div>
+        <dt>Full name</dt>
+        <dd>{{ request.user.get_full_name }}</dd>
+      </div>
+      <div>
+        <dt>Registered phone</dt>
+        <dd>{{ request.user.username|phone }}</dd>
+      </div>
+      <div>
+        <dt>Wallet ID</dt>
+        <dd>{{ request.user.wallet.wallet_id }}</dd>
+      </div>
+      <div>
+        <dt>Member since</dt>
+        <dd>{{ request.user.wallet.created_at|npt_date }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="panel details-panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">Wallet</p>
+        <h2 class="panel-title">Balance &amp; status</h2>
+      </div>
+      <svg class="icon panel-heading__icon"><use href="#icon-wallet"></use></svg>
+    </div>
+
+    <div class="account-balance">
+      <span>Available balance</span>
+      <strong>NPR {{ request.user.wallet.balance_paisa|npr }}</strong>
+      <small>Simulated Nepal Rupees</small>
+    </div>
+
+    <dl class="detail-list detail-list--compact">
+      <div>
+        <dt>Wallet status</dt>
+        <dd><span class="status-dot"></span> Active</dd>
+      </div>
+      <div>
+        <dt>Account type</dt>
+        <dd>Student demo wallet</dd>
+      </div>
+      <div>
+        <dt>Currency</dt>
+        <dd>NPR (paisa precision)</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="panel security-panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">Security</p>
+        <h2 class="panel-title">Your practice wallet is protected.</h2>
+      </div>
+      <span class="security-icon"><svg class="icon"><use href="#icon-shield"></use></svg></span>
+    </div>
+
+    <ul class="security-list">
+      <li>
+        <span class="security-list__icon"><svg class="icon icon--sm"><use href="#icon-lock"></use></svg></span>
+        <div>
+          <strong>Hashed password</strong>
+          <p>Passwords are stored as one-way Django hashes, never as plain text.</p>
+        </div>
+      </li>
+      <li>
+        <span class="security-list__icon"><svg class="icon icon--sm"><use href="#icon-shield"></use></svg></span>
+        <div>
+          <strong>Protected requests</strong>
+          <p>CSRF checks and server-side validation protect every form.</p>
+        </div>
+      </li>
+      <li>
+        <span class="security-list__icon"><svg class="icon icon--sm"><use href="#icon-user"></use></svg></span>
+        <div>
+          <strong>Your session</strong>
+          <p>You are signed in as {{ request.user.get_full_name }} on this browser.</p>
+        </div>
+      </li>
+    </ul>
+
+    <div class="security-panel__footer">
+      <p>Finished using a shared computer? Sign out of this session.</p>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="btn btn--secondary" type="submit">
+          <svg class="icon"><use href="#icon-logout"></use></svg>
+          Sign out
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <section class="panel account-note">
+    <span class="account-note__icon"><svg class="icon"><use href="#icon-info"></use></svg></span>
+    <div>
+      <h2>A simulation, by design.</h2>
+      <p>
+        SathiPay is an individual software engineering project. The account details,
+        balances, and transactions shown here are fictional practice data.
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}

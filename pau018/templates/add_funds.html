@@ -1,0 +1,102 @@
+{% extends "layouts/app.html" %}
+{% load sathipay %}
+
+{% block title %}Add funds · SathiPay{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">Top up</p>
+    <h1 class="page-title">Add practice funds.</h1>
+    <p class="page-subtitle">A quick simulation top-up, credited straight to your wallet.</p>
+  </div>
+</header>
+
+<div class="action-layout">
+  <section class="panel form-panel">
+    <div class="simulation-banner">
+      <span class="simulation-banner__icon">
+        <svg class="icon"><use href="#icon-info"></use></svg>
+      </span>
+      <div>
+        <strong>Simulation only</strong>
+        <p>No bank account, card, or real money is involved in this top-up.</p>
+      </div>
+    </div>
+
+    {% include "partials/form_errors.html" %}
+
+    <form method="post" action="{% url 'add_funds' %}" class="form-stack">
+      {% csrf_token %}
+      <input type="hidden" name="request_id" value="{{ request_token }}">
+
+      <div class="field{% if form.amount.errors %} has-error{% endif %}">
+        <label class="field__label" for="{{ form.amount.id_for_label }}">Amount</label>
+        <div class="money-field">
+          <span class="money-field__prefix">NPR</span>
+          {{ form.amount|add_class:"input money-field__input" }}
+        </div>
+        {% for error in form.amount.errors %}
+          <p class="field__error">{{ error }}</p>
+        {% endfor %}
+        <p class="field__hint">Maximum NPR {{ max_topup_paisa|npr }} per simulated top-up.</p>
+      </div>
+
+      <div class="field{% if form.note.errors %} has-error{% endif %}">
+        <label class="field__label" for="{{ form.note.id_for_label }}">Note <span>optional</span></label>
+        {{ form.note|add_class:"input" }}
+        {% for error in form.note.errors %}
+          <p class="field__error">{{ error }}</p>
+        {% endfor %}
+        <p class="field__hint">A short label helps you recognise this top-up later.</p>
+      </div>
+
+      <button class="btn btn--primary btn--lg form-submit" type="submit">
+        <svg class="icon"><use href="#icon-plus"></use></svg>
+        Add funds
+      </button>
+    </form>
+  </section>
+
+  <aside class="action-side">
+    <section class="panel source-card">
+      <p class="eyebrow">Adding to</p>
+      <div class="source-person">
+        {% include "partials/avatar.html" with person=request.user size="md" %}
+        <div>
+          <strong>{{ request.user.get_full_name }}</strong>
+          <span>Wallet {{ request.user.wallet.wallet_id }}</span>
+        </div>
+      </div>
+      <div class="source-balance">
+        <span>Current balance</span>
+        <strong>NPR {{ request.user.wallet.balance_paisa|npr }}</strong>
+      </div>
+    </section>
+
+    <section class="panel info-panel">
+      <div class="panel-heading">
+        <h2 class="panel-title panel-title--sm">How this works</h2>
+      </div>
+      <ol class="step-list">
+        <li>
+          <span>1</span>
+          <p>Enter an amount between NPR 0.01 and {{ max_topup_paisa|npr }}.</p>
+        </li>
+        <li>
+          <span>2</span>
+          <p>Your wallet balance updates and one top-up record is saved.</p>
+        </li>
+        <li>
+          <span>3</span>
+          <p>The new entry appears in your transaction history instantly.</p>
+        </li>
+      </ol>
+      <p class="info-panel__note">
+        <svg class="icon icon--sm"><use href="#icon-shield"></use></svg>
+        This flow is deliberately local and does not contact a payment provider.
+      </p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

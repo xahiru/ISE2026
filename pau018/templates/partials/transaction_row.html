@@ -1,0 +1,28 @@
+{% load sathipay %}
+<article class="txn-row{% if detailed %} txn-row--detailed{% endif %}">
+  <span class="txn-row__icon txn-icon txn-icon--{{ txn.direction }}" aria-hidden="true">
+    <svg class="icon"><use href="#icon-{{ txn.icon }}"></use></svg>
+  </span>
+  <div class="txn-row__body">
+    <div class="txn-row__heading">
+      <strong class="txn-row__party">{{ txn.other_party }}</strong>
+      <span class="txn-type">{{ txn.type_label }}</span>
+    </div>
+    <p class="txn-row__meta">
+      <span>{{ txn.direction_label }}</span>
+      <span class="meta-dot" aria-hidden="true">·</span>
+      <time datetime="{{ txn.created_at|date:'c' }}">{{ txn.created_at|npt }}</time>
+      {% if detailed %}
+        <span class="meta-dot" aria-hidden="true">·</span>
+        <span class="txn-ref">{{ txn.reference }}</span>
+      {% endif %}
+    </p>
+    {% if detailed and txn.note %}
+      <p class="txn-row__note">{{ txn.note }}</p>
+    {% endif %}
+  </div>
+  <div class="txn-row__value">
+    <span class="txn-amount txn-amount--{{ txn.direction }}">{% if txn.direction == 'in' %}+{% else %}−{% endif %} NPR {{ txn.amount_paisa|npr }}</span>
+    <span class="txn-status">Completed</span>
+  </div>
+</article>

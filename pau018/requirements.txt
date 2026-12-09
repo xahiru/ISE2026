@@ -1,0 +1,5 @@
+Django==5.2.20
+PyMySQL==1.2.4
+python-dotenv==1.2.4
+qrcode==8.2
+tzdata==2026.6
