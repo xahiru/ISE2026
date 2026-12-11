@@ -1,0 +1,5 @@
+{% macro status_pill(status) %}{% set info = STATUS_INFO[status] %}<span class="pill pill--{{ info[2] }}">{{ info[1] }} {{ info[0] }}</span>{% endmacro %}
+
+{% macro item_summary(list) %}{% for i in list %}{{ i.quantity }}× {{ i.name }}{{ ', ' if not loop.last }}{% endfor %}{% endmacro %}
+
+{% macro mini_photos(list) %}<div class="mini-photos">{% for i in list[:5] %}<img src="{{ i.image|img }}" alt="" loading="lazy">{% endfor %}</div>{% endmacro %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="home-head">
+  <div class="grow deliver-to">Deliver to<b>{{ icon('pin', 16) }} Yunnan University</b></div>
+  <a class="avatar" href="{{ url_for('profile') }}">{{ g.user.name[:1] }}</a>
+</div>
+
+<h1 class="headline">Hi {{ g.user.name.split(' ')[0] }}, what are<br>you <span>craving</span> today?</h1>
+
+<form class="search" method="get" action="{{ url_for('customer_home') }}">
+  {{ icon('search', 20) }}
+  <input name="q" value="{{ q }}" placeholder="Search dishes or restaurants" aria-label="Search">
+  {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+  <button type="submit">Search</button>
+</form>
+
+{% if active_order %}
+<a class="track-banner" href="{{ url_for('order_detail', oid=active_order.id) }}">
+  <img class="thumb thumb--40" src="{{ active_order.restaurant_image|img }}" alt="">
+  <div class="grow">
+    <div class="row" style="gap:7px"><span class="live"></span><span class="bold small">{{ STATUS_INFO[active_order.status][0] }}</span></div>
+    <div class="tiny" style="opacity:.65;margin-top:2px">Order #{{ active_order.id }} · {{ active_order.restaurant_name }}</div>
+  </div>
+  <span class="pill" style="background:rgba(255,255,255,.12);color:#fff">Track {{ icon('chevron', 14) }}</span>
+</a>
+{% endif %}
+
+{% if not q and not category %}
+<div class="promo">
+  <img src="{{ url_for('static', filename='img/food/pizza.webp') }}" alt="">
+  <small>This week only</small>
+  <h3>Free delivery on your first order</h3>
+  <p>From Pizza Corner and more</p>
+</div>
+{% endif %}
+
+<div class="section-title">Categories</div>
+<div class="cats">
+  <a class="cat {{ 'active' if not category }}" href="{{ url_for('customer_home', q=q or None) }}"><span class="ring"><span class="all">🍽️</span></span>All</a>
+  {% for c, v in categories.items() %}
+  <a class="cat {{ 'active' if category == c }}" href="{{ url_for('customer_home', category=c, q=q or None) }}">
+    <span class="ring"><img src="{{ v[1]|img }}" alt="" loading="lazy"></span>{{ c }}
+  </a>
+  {% endfor %}
+</div>
+
+{% if popular %}
+<div class="section-title">Popular right now 🔥</div>
+<div class="hscroll">
+  {% for d in popular %}
+  <div class="pop">
+    <a class="ph" href="{{ url_for('restaurant_page', rid=d.restaurant_id) }}#item-{{ d.id }}"><img src="{{ d.image|img }}" alt="{{ d.name }}" loading="lazy"></a>
+    <div class="body">
+      <h4 class="ellipsis">{{ d.name }}</h4>
+      <div class="from ellipsis">{{ d.restaurant_name }}</div>
+      <div class="row between">
+        <b>{{ d.price|money }}</b>
+        <form method="post" action="{{ url_for('cart_add') }}" class="inline">
+          <input type="hidden" name="item_id" value="{{ d.id }}"><input type="hidden" name="next" value="{{ url_for('customer_home') }}">
+          <button class="add-btn add-btn--sm" aria-label="Add {{ d.name }}">{{ icon('plus', 16) }}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="section-title">
+  {% if q %}Results for “{{ q }}”{% elif category %}{{ category }} restaurants{% else %}All restaurants{% endif %}
+  <small>{{ restaurants|length }} found</small>
+</div>
+
+{% if not restaurants %}
+<div class="empty card">
+  <div class="big">🔎</div>
+  <h3>No matches</h3>
+  <p>Try a different word or category.</p>
+  <a class="btn btn--soft mt" href="{{ url_for('customer_home') }}">Show all restaurants</a>
+</div>
+{% endif %}
+
+<div class="stack">
+  {% for r in restaurants %}
+  <a class="r-card {{ 'closed' if not r.is_open }}" href="{{ url_for('restaurant_page', rid=r.id) }}">
+    <div class="cover">
+      <img src="{{ r.image|img }}" alt="{{ r.name }}" loading="lazy">
+      {% if not r.is_open %}<div class="closed-overlay">Closed now · opens later</div>{% endif %}
+      <span class="chip-tl">{{ icon('clock', 13) }} {{ r.eta_minutes }} min</span>
+      <span class="chip-tr rating">{{ icon('star', 13) }} {{ r.rating }}</span>
+    </div>
+    <div style="position:relative"><span class="logo-badge">{{ r.emoji }}</span></div>
+    <div class="body">
+      <h3>{{ r.name }}</h3>
+      <div class="meta">
+        <span>{{ r.category }}</span>
+        <span>{{ icon('truck', 14) }} {{ r.delivery_fee|money }}</span>
+        <span>Min. {{ r.min_order|money }}</span>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block back %}<a class="icon-btn" href="{{ url_for('cart') }}" aria-label="Back">{{ icon('back') }}</a>{% endblock %}
+{% block heading %}Checkout<div class="topbar__sub">{{ restaurant.name }}</div>{% endblock %}
+{% block content %}
+{% set method = form.get('payment_method', 'card') %}
+<form method="post" class="stack" id="checkout-form">
+  <div class="card">
+    <div class="card-title">{{ icon('pin', 18) }} Delivery address</div>
+    <div class="stack-sm">
+      <textarea class="input" id="address" name="address" rows="2" placeholder="Building, room, campus…" required aria-label="Delivery address">{{ form.get('address', '') }}</textarea>
+      <input class="input" id="note" name="note" value="{{ form.get('note', '') }}" placeholder="Note for the restaurant (optional) — e.g. no coriander" aria-label="Note">
+      <div class="row tiny muted">{{ icon('clock', 14) }} Estimated delivery in about {{ restaurant.eta_minutes }} minutes</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">{{ icon('card', 18) }} Payment method</div>
+    <div class="choice-grid choice-grid--2">
+      <label class="choice"><input type="radio" name="payment_method" value="card" {{ 'checked' if method == 'card' }}><span>{{ icon('card', 24) }}Card</span></label>
+      <label class="choice"><input type="radio" name="payment_method" value="cash" {{ 'checked' if method == 'cash' }}><span>{{ icon('cash', 24) }}Cash on delivery</span></label>
+    </div>
+    <div class="field mt" id="card-field" {% if method != 'card' %}hidden{% endif %}>
+      <div class="input-icon">{{ icon('card', 18) }}<input class="input" id="card_number" name="card_number" inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242" value="{{ form.get('card_number', '') }}" aria-label="Card number"></div>
+      <span class="hint">🔒 Simulated payment — no real money is charged. Test card <b>4000 0000 0000 0002</b> is always declined.</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">{{ icon('receipt', 18) }} Order summary</div>
+    {% for line in lines %}
+    <div class="line">
+      <img class="thumb thumb--40" src="{{ line.item.image|img }}" alt="">
+      <div class="grow small"><b>{{ line.qty }}×</b> {{ line.item.name }}</div>
+      <span class="small bold">{{ line.line_total|money }}</span>
+    </div>
+    {% endfor %}
+    <div class="divider"></div>
+    <div class="summary-row"><span>Subtotal</span><span>{{ subtotal|money }}</span></div>
+    <div class="summary-row"><span>Delivery fee</span><span>{{ restaurant.delivery_fee|money }}</span></div>
+    <div class="divider"></div>
+    <div class="summary-row total"><span>Total</span><span>{{ total|money }}</span></div>
+  </div>
+
+  <div class="sticky-cta" style="margin-top:4px"><button class="btn btn--block" type="submit">Place order · {{ total|money }}</button></div>
+</form>
+{% endblock %}

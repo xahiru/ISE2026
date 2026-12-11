@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ restaurant.name }}{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="store-hero">
+  <img src="{{ restaurant.image|img }}" alt="{{ restaurant.name }}">
+  <a class="icon-btn icon-btn--float" href="{{ url_for('customer_home') }}" aria-label="Back">{{ icon('back') }}</a>
+</div>
+<div class="card store-info">
+  <div class="row" style="gap:14px;align-items:flex-start">
+    <div class="logo-badge">{{ restaurant.emoji }}</div>
+    <div class="grow">
+      <div class="row between" style="align-items:flex-start">
+        <h1>{{ restaurant.name }}</h1>
+        {% if restaurant.is_open %}<span class="pill pill--success">Open</span>{% else %}<span class="pill pill--muted">Closed</span>{% endif %}
+      </div>
+      <p class="muted small" style="margin-top:6px;line-height:1.45">{{ restaurant.description }}</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div><b>{{ icon('star', 15) }} {{ restaurant.rating }}</b><span>Rating</span></div>
+    <div><b>{{ restaurant.eta_minutes }} min</b><span>Delivery time</span></div>
+    <div><b>{{ restaurant.delivery_fee|money }}</b><span>Delivery fee</span></div>
+  </div>
+</div>
+
+{% if not restaurant.is_open %}
+<div class="notice notice--warning mt">🔒 This restaurant is closed right now. You can look at the menu, but you can't order yet.</div>
+{% else %}
+<div class="notice notice--info mt">🧾 Minimum order {{ restaurant.min_order|money }} · tap <b>+</b> to add dishes</div>
+{% endif %}
+
+{% if menu|length > 1 %}
+<nav class="tabs-scroll">
+  {% for category in menu %}<a href="#cat-{{ loop.index }}">{{ category }}</a>{% endfor %}
+</nav>
+{% endif %}
+
+{% for category, items in menu.items() %}
+<div class="menu-cat" id="cat-{{ loop.index }}">{{ category }}</div>
+{% for item in items %}
+<div class="card dish {{ 'soldout' if not item.is_available }}" id="item-{{ item.id }}">
+  <div class="grow">
+    <h4>{{ item.name }}</h4>
+    <div class="desc clamp2">{{ item.description }}</div>
+    <div class="price">{{ item.price|money }}</div>
+  </div>
+  <div class="ph">
+    <img src="{{ item.image|img }}" alt="{{ item.name }}" loading="lazy">
+    {% if not item.is_available %}
+      <span class="soldout-tag">Sold out</span>
+    {% elif restaurant.is_open %}
+      {% if cart.get(item.id) %}
+      <div class="stepper">
+        <form method="post" action="{{ url_for('cart_update') }}" class="inline">
+          <input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="action" value="dec">
+          <input type="hidden" name="next" value="{{ url_for('restaurant_page', rid=restaurant.id) }}#item-{{ item.id }}">
+          <button aria-label="Remove one">{{ icon('minus', 14) }}</button>
+        </form>
+        <b>{{ cart[item.id] }}</b>
+        <form method="post" action="{{ url_for('cart_add') }}" class="inline">
+          <input type="hidden" name="item_id" value="{{ item.id }}">
+          <button class="plus" aria-label="Add one">{{ icon('plus', 14) }}</button>
+        </form>
+      </div>
+      {% else %}
+      <form method="post" action="{{ url_for('cart_add') }}" class="inline">
+        <input type="hidden" name="item_id" value="{{ item.id }}">
+        <button class="add-btn" aria-label="Add {{ item.name }}">{{ icon('plus', 18) }}</button>
+      </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% endfor %}
+
+{% if cart %}
+<div style="height:80px"></div>
+<a class="cart-bar" href="{{ url_for('cart') }}">
+  <span class="count">{{ icon('bag', 20) }}<i>{{ cart.values()|sum }}</i></span>
+  <div class="grow">
+    <div class="bold">{{ cart_subtotal|money }}</div>
+    <div class="tiny" style="opacity:.6">
+      {% if cart_subtotal < restaurant.min_order %}{{ (restaurant.min_order - cart_subtotal)|money }} more to reach the minimum{% else %}+ {{ restaurant.delivery_fee|money }} delivery{% endif %}
+    </div>
+  </div>
+  <span class="btn">View cart</span>
+</a>
+{% endif %}
+{% endblock %}

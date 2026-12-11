@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<section class="auth-hero">
+  <img src="{{ url_for('static', filename='img/food/burger.webp') }}" alt="">
+  <div class="logo"><span class="mark">🍔</span> QuickBite</div>
+  <h1>Great food,<br>delivered fast.</h1>
+  <p>The best local restaurants around campus, at your door in minutes.</p>
+</section>
+
+<div class="card auth-card">
+  <h2 style="font-size:22px">Welcome back 👋</h2>
+  <p class="muted small" style="margin-top:4px">Log in to your account</p>
+
+  <form method="post" class="stack mt-lg" id="login-form">
+    <div class="field">
+      <label for="email">Email</label>
+      <input class="input" type="email" id="email" name="email" value="{{ email }}" placeholder="you@example.com" required autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input class="input" type="password" id="password" name="password" placeholder="Your password" required autocomplete="current-password">
+    </div>
+    <button class="btn btn--block" type="submit">Log in</button>
+  </form>
+
+  <p class="center small mt">New to QuickBite? <a href="{{ url_for('register') }}" class="bold" style="color:var(--brand)">Create an account</a></p>
+
+  <div class="or">Try a demo account</div>
+  <div class="demo-accounts">
+    <button type="button" data-demo="customer@demo.com"><b>🙋</b>Customer</button>
+    <button type="button" data-demo="noodle@demo.com"><b>👨‍🍳</b>Restaurant</button>
+    <button type="button" data-demo="rider@demo.com"><b>🛵</b>Rider</button>
+  </div>
+  <p class="tiny muted center" style="margin-top:10px">All demo accounts use the password <b>demo123</b></p>
+</div>
+{% endblock %}

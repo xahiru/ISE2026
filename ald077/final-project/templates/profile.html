@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block heading %}Profile{% endblock %}
+{% block content %}
+<div class="card profile-head">
+  <div class="avatar">{{ {'customer': '🙋', 'restaurant': '👨‍🍳', 'rider': '🛵'}[g.user.role] }}</div>
+  <h2>{{ g.user.name }}</h2>
+  <p class="muted small" style="margin-top:4px">{{ g.user.email }}</p>
+  <span class="pill pill--primary mt">{{ g.user.role|capitalize }} account</span>
+</div>
+<div class="card mt">
+  {% for label, value in stats.items() %}
+  <div class="list-row"><span class="muted">{{ label }}</span><b>{{ value }}</b></div>
+  {% endfor %}
+  <div class="list-row"><span class="muted">Phone</span><b>{{ g.user.phone or '—' }}</b></div>
+  <div class="list-row"><span class="muted">Member since</span><b>{{ g.user.created_at[:10] }}</b></div>
+</div>
+<a class="btn btn--danger btn--block mt-lg" href="{{ url_for('logout') }}">{{ icon('logout', 18) }} Log out</a>
+<p class="tiny muted center mt">QuickBite · Software Engineering final project<br>Food photos from Unsplash (Unsplash License)</p>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status_pill, item_summary, mini_photos with context %}
+{% block title %}My orders{% endblock %}
+{% block heading %}My orders{% endblock %}
+{% block content %}
+{% if not active and not past %}
+<div class="empty">
+  <div class="big">🧾</div>
+  <h3>No orders yet</h3>
+  <p>When you order, you can track it here.</p>
+  <a class="btn mt-lg" href="{{ url_for('customer_home') }}">Order now</a>
+</div>
+{% endif %}
+
+{% macro order_card(o) %}
+<a class="card order-card {{ 'highlight' if o.status in ('PENDING','ACCEPTED','PREPARING','READY','PICKED_UP') }}" href="{{ url_for('order_detail', oid=o.id) }}">
+  <div class="head">
+    <img class="thumb thumb--48" src="{{ o.restaurant_image|img }}" alt="">
+    <div class="grow">
+      <div class="bold ellipsis">{{ o.restaurant_name }}</div>
+      <div class="tiny muted">#{{ o.id }} · {{ o.created_at|short_time }}</div>
+    </div>
+    {{ status_pill(o.status) }}
+  </div>
+  {{ mini_photos(items[o.id]) }}
+  <div class="items ellipsis" style="margin-top:8px">{{ item_summary(items[o.id]) }}</div>
+  <div class="foot">
+    <span class="tiny muted">{{ 'Card' if o.payment_method == 'card' else 'Cash' }} · {{ o.payment_status|capitalize }}</span>
+    <b>{{ o.total|money }}</b>
+  </div>
+</a>
+{% endmacro %}
+
+{% if active %}
+<div class="section-title" style="margin-top:6px">In progress</div>
+<div class="stack">{% for o in active %}{{ order_card(o) }}{% endfor %}</div>
+{% endif %}
+{% if past %}
+<div class="section-title">Past orders</div>
+<div class="stack">{% for o in past %}{{ order_card(o) }}{% endfor %}</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add dish' if is_new else 'Edit dish' }}{% endblock %}
+{% block back %}<a class="icon-btn" href="{{ url_for('restaurant_menu') }}" aria-label="Back">{{ icon('back') }}</a>{% endblock %}
+{% block heading %}{{ 'Add a dish' if is_new else 'Edit dish' }}{% endblock %}
+{% block content %}
+{% set chosen = item['image'] or current_image %}
+<form method="post" enctype="multipart/form-data" class="card stack" action="{{ url_for('menu_new') if is_new else url_for('menu_edit', item_id=item_id) }}">
+  <div class="field">
+    <span class="label">Photo</span>
+    <label class="upload">
+      <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" id="photo-input">
+      <span class="preview" id="photo-preview" {% if chosen and chosen.startswith('uploads/') %}style="background-image:url('{{ chosen|img }}')"{% endif %}>{% if not (chosen and chosen.startswith('uploads/')) %}{{ icon('image', 24) }}{% endif %}</span>
+      <span><b class="small">Upload your own photo</b><br><span class="hint">JPG, PNG or WEBP, up to 4 MB</span></span>
+    </label>
+    <span class="hint" style="margin-top:4px">…or choose one of our free photos:</span>
+    <div class="photo-grid">
+      {% for p in gallery %}
+      <label class="choice"><input type="radio" name="image" value="{{ p }}" {{ 'checked' if chosen == p }}><span><img src="{{ p|img }}" alt="" loading="lazy"></span></label>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="field">
+    <label for="name">Dish name</label>
+    <input class="input" id="name" name="name" value="{{ item['name'] or '' }}" placeholder="e.g. Kung Pao Chicken" required>
+  </div>
+  <div class="field">
+    <label for="description">Description</label>
+    <textarea class="input" id="description" name="description" rows="2" placeholder="What's in it?">{{ item['description'] or '' }}</textarea>
+  </div>
+  <div class="row" style="align-items:flex-start">
+    <div class="field grow">
+      <label for="price">Price (¥)</label>
+      <input class="input" id="price" name="price" type="number" step="0.5" min="0.5" value="{{ item['price'] or '' }}" placeholder="0.00" required>
+    </div>
+    <div class="field grow">
+      <label for="category">Menu section</label>
+      <input class="input" id="category" name="category" value="{{ item['category'] or '' }}" placeholder="Mains" list="sections">
+      <datalist id="sections"><option>Mains</option><option>Starters</option><option>Sides</option><option>Drinks</option><option>Desserts</option></datalist>
+    </div>
+  </div>
+  <label class="switch">
+    <span><b class="small">Available for sale</b><br><span class="hint">Turn off when the dish is sold out</span></span>
+    <input type="checkbox" name="is_available" value="1" {{ 'checked' if item['is_available'] }}>
+    <span class="track"></span>
+  </label>
+  <button class="btn btn--block" type="submit">{{ 'Add to menu' if is_new else 'Save changes' }}</button>
+</form>
+{% endblock %}

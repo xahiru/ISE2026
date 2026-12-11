@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status_pill, item_summary with context %}
+{% block title %}Jobs{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="20">{% endblock %}
+{% block heading %}Hi {{ g.user.name.split(' ')[0] }} 👋<div class="topbar__sub">Rider dashboard</div>{% endblock %}
+{% block content %}
+<div class="kpis">
+  <div class="kpi kpi--brand"><span>Total earnings</span><b>{{ earnings.total|money }}</b></div>
+  <div class="kpi kpi--dark"><span>Deliveries</span><b>{{ earnings.n }}</b></div>
+</div>
+
+{% macro job_card(o, mine) %}
+<div class="card order-card {{ 'highlight' if mine }}">
+  <a class="head" href="{{ url_for('order_detail', oid=o.id) }}">
+    <img class="thumb thumb--48" src="{{ o.restaurant_image|img }}" alt="">
+    <div class="grow">
+      <div class="bold ellipsis">{{ o.restaurant_name }}</div>
+      <div class="tiny muted">#{{ o.id }} · {{ o.created_at|short_time }} · {{ 'Card (paid)' if o.payment_method == 'card' else 'Cash ' ~ o.total|money }}</div>
+    </div>
+    {% if mine %}{{ status_pill(o.status) }}{% else %}<span class="pill pill--success">+{{ o.delivery_fee|money }}</span>{% endif %}
+  </a>
+  <div class="route">
+    <div><small>Pick up</small>{{ o.restaurant_name }}</div>
+    <div><small>Deliver to</small>{{ o.address }}</div>
+  </div>
+  <div class="items ellipsis">{{ item_summary(items[o.id]) }}</div>
+  <div class="actions">
+    {% if not mine %}
+      <form method="post" action="{{ url_for('rider_take', oid=o.id) }}"><button class="btn btn--sm btn--dark">🛵 Take this job</button></form>
+    {% elif o.status in ('ACCEPTED', 'PREPARING') %}
+      <div class="notice notice--info" style="justify-content:center;padding:10px">👨‍🍳 Kitchen is preparing…</div>
+    {% elif o.status == 'READY' %}
+      <form method="post" action="{{ url_for('rider_order_action', oid=o.id, action='pickup') }}"><button class="btn btn--sm">📦 I picked it up</button></form>
+    {% elif o.status == 'PICKED_UP' %}
+      <form method="post" action="{{ url_for('rider_order_action', oid=o.id, action='deliver') }}"><button class="btn btn--success btn--sm">{{ icon('check', 16) }} Delivered{% if o.payment_method == 'cash' %} · collect {{ o.total|money }}{% endif %}</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+<div class="section-title">My deliveries <small>{{ mine|length }} of {{ max_active }}</small></div>
+{% if mine %}<div class="stack">{% for o in mine %}{{ job_card(o, True) }}{% endfor %}</div>
+{% else %}<div class="card center muted small" style="padding:26px">🛵 No active deliveries.<br>Take a job from the list below.</div>{% endif %}
+
+<div class="section-title"><span>Available jobs{% if available %}<span class="count-dot">{{ available|length }}</span>{% endif %}</span><small>auto-refresh</small></div>
+{% if available %}<div class="stack">{% for o in available %}{{ job_card(o, False) }}{% endfor %}</div>
+{% else %}<div class="card center muted small" style="padding:26px">No jobs right now.<br>New jobs appear here automatically.</div>{% endif %}
+
+{% if done %}
+<div class="section-title">Completed</div>
+<div class="card">
+  {% for o in done %}
+  <div class="list-row">
+    <span class="row"><img class="thumb thumb--40" src="{{ o.restaurant_image|img }}" alt=""><span><b class="small">#{{ o.id }} · {{ o.restaurant_name }}</b><br><span class="tiny muted">{{ o.updated_at|short_time }}</span></span></span>
+    <b style="color:var(--success)">+{{ o.delivery_fee|money }}</b>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

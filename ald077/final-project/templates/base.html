@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FF5A36">
+  <title>{% block title %}QuickBite{% endblock %} · QuickBite</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div class="app {% if not g.user %}app--guest{% endif %}">
+  {% block header %}
+  <header class="topbar">
+    {% block back %}{% endblock %}
+    <div class="topbar__title">{% block heading %}QuickBite{% endblock %}</div>
+    {% block topbar_right %}{% endblock %}
+  </header>
+  {% endblock %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flashes">
+      {% for category, message in messages %}<div class="flash flash--{{ category }}">{{ message }}</div>{% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="content">{% block content %}{% endblock %}</main>
+
+  {% if g.user %}{% include "partials/nav.html" %}{% endif %}
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

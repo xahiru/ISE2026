@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status_pill, item_summary with context %}
+{% block title %}Orders{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="20">{% endblock %}
+{% block heading %}{{ restaurant.name }}<div class="topbar__sub">Restaurant dashboard</div>{% endblock %}
+{% block topbar_right %}
+<form method="post" action="{{ url_for('restaurant_toggle_open') }}">
+  <button class="open-toggle {{ 'on' if restaurant.is_open else 'off' }}" title="Open or close your restaurant"><span class="dot"></span>{{ 'Open' if restaurant.is_open else 'Closed' }}</button>
+</form>
+{% endblock %}
+{% block content %}
+<div class="kpis">
+  <div class="kpi kpi--brand"><span>New orders</span><b>{{ new|length }}</b></div>
+  <div class="kpi kpi--dark"><span>In progress</span><b>{{ in_progress|length }}</b></div>
+  <div class="kpi"><span>Delivered today</span><b>{{ today.n }}</b></div>
+  <div class="kpi"><span>Sales today</span><b>{{ today.sales|money }}</b></div>
+</div>
+
+{% macro order_card(o, buttons=True) %}
+<div class="card order-card {{ 'highlight' if o.status == 'PENDING' }}">
+  <a class="head" href="{{ url_for('order_detail', oid=o.id) }}">
+    <div class="avatar">{{ o.customer_name[:1] }}</div>
+    <div class="grow">
+      <div class="bold ellipsis">#{{ o.id }} · {{ o.customer_name }}</div>
+      <div class="tiny muted">{{ o.created_at|short_time }} · {{ o.total|money }} · {{ 'Card' if o.payment_method == 'card' else 'Cash' }}</div>
+    </div>
+    <span class="muted">{{ icon('chevron', 18) }}</span>
+  </a>
+  <div class="row" style="margin-top:12px;gap:8px">{{ status_pill(o.status) }}</div>
+  <div class="items">{{ item_summary(items[o.id]) }}</div>
+  {% if o.note %}<div class="tiny" style="margin-top:6px;color:var(--warning);font-weight:600">📝 {{ o.note }}</div>{% endif %}
+  {% if buttons %}
+  <div class="actions">
+    {% if o.status == 'PENDING' %}
+      <form method="post" action="{{ url_for('restaurant_order_action', oid=o.id, action='reject') }}"><button class="btn btn--danger btn--sm">Reject</button></form>
+      <form method="post" action="{{ url_for('restaurant_order_action', oid=o.id, action='accept') }}"><button class="btn btn--success btn--sm">{{ icon('check', 16) }} Accept</button></form>
+    {% elif o.status == 'ACCEPTED' %}
+      <form method="post" action="{{ url_for('restaurant_order_action', oid=o.id, action='prepare') }}"><button class="btn btn--sm">👨‍🍳 Start preparing</button></form>
+    {% elif o.status == 'PREPARING' %}
+      <form method="post" action="{{ url_for('restaurant_order_action', oid=o.id, action='ready') }}"><button class="btn btn--success btn--sm">🛍️ Ready for pickup</button></form>
+    {% elif o.status == 'READY' %}
+      <div class="notice notice--info" style="justify-content:center;padding:10px">{{ ('Waiting for ' ~ o.rider_name) if o.rider_name else 'Looking for a rider…' }}</div>
+    {% elif o.status == 'PICKED_UP' %}
+      <div class="notice notice--info" style="justify-content:center;padding:10px">🛵 {{ o.rider_name }} is delivering</div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endmacro %}
+
+<div class="section-title"><span>New orders{% if new %}<span class="count-dot">{{ new|length }}</span>{% endif %}</span><small>auto-refresh</small></div>
+{% if new %}<div class="stack">{% for o in new %}{{ order_card(o) }}{% endfor %}</div>
+{% else %}<div class="card center muted small" style="padding:26px">☕ No new orders right now.<br>New orders will appear here automatically.</div>{% endif %}
+
+{% if in_progress %}
+<div class="section-title">In progress</div>
+<div class="stack">{% for o in in_progress %}{{ order_card(o) }}{% endfor %}</div>
+{% endif %}
+
+{% if finished %}
+<div class="section-title">Recent</div>
+<div class="stack">{% for o in finished %}{{ order_card(o, buttons=False) }}{% endfor %}</div>
+{% endif %}
+{% endblock %}

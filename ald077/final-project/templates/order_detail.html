@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% set active = order.status in ('PENDING','ACCEPTED','PREPARING','READY','PICKED_UP') %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block head %}{% if active %}<meta http-equiv="refresh" content="15">{% endif %}{% endblock %}
+{% block back %}
+  {% set back = {'customer': url_for('my_orders'), 'restaurant': url_for('restaurant_dashboard'), 'rider': url_for('rider_dashboard')}[g.user.role] %}
+  <a class="icon-btn" href="{{ back }}" aria-label="Back">{{ icon('back') }}</a>
+{% endblock %}
+{% block heading %}Order #{{ order.id }}<div class="topbar__sub">{{ order.created_at|short_time }} · {{ order.restaurant_name }}</div>{% endblock %}
+{% block content %}
+{% set info = STATUS_INFO[order.status] %}
+{% set subtitles = {
+  'PENDING': 'Waiting for the restaurant to confirm.',
+  'ACCEPTED': 'The restaurant accepted the order.',
+  'PREPARING': 'The kitchen is cooking right now.',
+  'READY': 'Packed and waiting for the rider.',
+  'PICKED_UP': 'The rider is on the way.',
+  'DELIVERED': 'Enjoy your meal!',
+  'REJECTED': 'The restaurant could not take this order.',
+  'CANCELLED': 'This order was cancelled.'} %}
+{% set cancelled = order.status in ('REJECTED', 'CANCELLED') %}
+{% set current = ORDER_STEPS.index(order.status) if not cancelled else -1 %}
+
+<div class="status-hero">
+  <img src="{{ order.restaurant_image|img }}" alt="" {% if cancelled %}style="filter:grayscale(1)"{% endif %}>
+  <div class="emoji">{{ info[1] }}</div>
+  <h2>{{ info[0] }}</h2>
+  <p>{{ subtitles[order.status] }}{% if cancelled and order.payment_status == 'REFUNDED' %} Your payment was refunded.{% endif %}</p>
+  {% if not cancelled %}
+  <div class="steps-bar">
+    {% for s in ORDER_STEPS %}<span class="{{ 'on' if loop.index0 < current or order.status == 'DELIVERED' else ('now' if loop.index0 == current) }}"></span>{% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+{# ---------- actions for each role ---------- #}
+{% set next_url = url_for('order_detail', oid=order.id) %}
+{% if g.user.role == 'restaurant' %}
+  {% if order.status == 'PENDING' %}
+  <div class="btn-row mt">
+    <form method="post" action="{{ url_for('restaurant_order_action', oid=order.id, action='reject') }}"><input type="hidden" name="next" value="{{ next_url }}"><button class="btn btn--danger">Reject</button></form>
+    <form method="post" action="{{ url_for('restaurant_order_action', oid=order.id, action='accept') }}"><input type="hidden" name="next" value="{{ next_url }}"><button class="btn btn--success">{{ icon('check', 18) }} Accept order</button></form>
+  </div>
+  {% elif order.status == 'ACCEPTED' %}
+  <form class="mt" method="post" action="{{ url_for('restaurant_order_action', oid=order.id, action='prepare') }}"><input type="hidden" name="next" value="{{ next_url }}"><button class="btn btn--block">👨‍🍳 Start preparing</button></form>
+  {% elif order.status == 'PREPARING' %}
+  <form class="mt" method="post" action="{{ url_for('restaurant_order_action', oid=order.id, action='ready') }}"><input type="hidden" name="next" value="{{ next_url }}"><button class="btn btn--success btn--block">🛍️ Mark as ready for pickup</button></form>
+  {% endif %}
+{% elif g.user.role == 'rider' %}
+  {% if order.rider_id is none %}
+  <form class="mt" method="post" action="{{ url_for('rider_take', oid=order.id) }}"><button class="btn btn--block">🛵 Take this job · earn {{ order.delivery_fee|money }}</button></form>
+  {% elif order.status in ('ACCEPTED', 'PREPARING') %}
+  <div class="notice notice--info mt">👨‍🍳 The kitchen is still preparing the food. You can pick it up when it's ready.</div>
+  {% elif order.status == 'READY' %}
+  <form class="mt" method="post" action="{{ url_for('rider_order_action', oid=order.id, action='pickup') }}"><input type="hidden" name="next" value="{{ next_url }}"><button class="btn btn--block">📦 I picked up the order</button></form>
+  {% elif order.status == 'PICKED_UP' %}
+  <form class="mt" method="post" action="{{ url_for('rider_order_action', oid=order.id, action='deliver') }}"><input type="hidden" name="next" value="{{ next_url }}"><button class="btn btn--success btn--block">{{ icon('check', 18) }} Mark as delivered{% if order.payment_method == 'cash' %} · collect {{ order.total|money }}{% endif %}</button></form>
+  {% endif %}
+{% elif g.user.role == 'customer' %}
+  {% if order.status == 'DELIVERED' and order.rating is none %}
+  <form class="card mt stack center" method="post" action="{{ url_for('rate_order', oid=order.id) }}">
+    <div><div class="bold">How was your food?</div><div class="tiny muted" style="margin-top:3px">Your rating helps other students choose</div></div>
+    <div class="stars">
+      {% for n in range(5, 0, -1) %}<input type="radio" name="rating" id="star{{ n }}" value="{{ n }}" required><label for="star{{ n }}" title="{{ n }} stars">{{ icon('star', 34) }}</label>{% endfor %}
+    </div>
+    <input class="input" name="review" maxlength="300" placeholder="Write a short review (optional)">
+    <button class="btn btn--block">Submit rating</button>
+  </form>
+  {% elif order.rating %}
+  <div class="card mt center">
+    <div class="tiny muted bold">YOUR RATING</div>
+    <div class="row" style="justify-content:center;gap:4px;margin-top:8px">
+      {% for n in range(5) %}<span style="color: {{ 'var(--gold)' if n < order.rating else '#E2DDD6' }}">{{ icon('star', 24) }}</span>{% endfor %}
+    </div>
+    {% if order.review %}<p class="small" style="margin-top:8px">“{{ order.review }}”</p>{% endif %}
+  </div>
+  {% endif %}
+{% endif %}
+
+{% if not cancelled %}
+{% set labels = {'PENDING': 'Order placed', 'ACCEPTED': 'Accepted by restaurant', 'PREPARING': 'Preparing your food',
+                 'READY': 'Ready for pickup', 'PICKED_UP': 'Rider on the way', 'DELIVERED': 'Delivered'} %}
+<div class="card mt">
+  <div class="card-title">{{ icon('clock', 18) }} Order progress</div>
+  <ul class="timeline">
+    {% for step in ORDER_STEPS %}
+    {% set i = loop.index0 %}
+    {% set done = i < current or order.status == 'DELIVERED' %}
+    <li class="{{ 'done' if done else ('current' if i == current) }}">
+      <span class="dot">{% if done %}{{ icon('check', 14) }}{% else %}{{ loop.index }}{% endif %}</span>
+      <div>
+        <div class="label">{{ labels[step] }}</div>
+        {% if history.get(step) %}<div class="time">{{ history[step]|short_time }}</div>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{# ---------- people and route ---------- #}
+<div class="card mt">
+  <div class="card-title">{{ icon('truck', 18) }} Delivery</div>
+  <div class="contact">
+    <img class="thumb thumb--40" src="{{ order.restaurant_image|img }}" alt="">
+    <div class="grow"><div class="tiny muted">Restaurant</div><div class="bold">{{ order.restaurant_name }}</div></div>
+  </div>
+  <div class="contact">
+    <div class="avatar">🙋</div>
+    <div class="grow"><div class="tiny muted">Customer</div><div class="bold">{{ order.customer_name }}</div></div>
+    {% if g.user.role != 'customer' and order.customer_phone %}<a class="call" href="tel:{{ order.customer_phone }}" title="{{ order.customer_phone }}">{{ icon('phone', 16) }}</a>{% endif %}
+  </div>
+  <div class="contact">
+    <div class="avatar">🛵</div>
+    <div class="grow"><div class="tiny muted">Rider</div><div class="bold">{{ order.rider_name or 'Looking for a rider…' }}</div></div>
+    {% if order.rider_phone and g.user.role != 'rider' %}<a class="call" href="tel:{{ order.rider_phone }}" title="{{ order.rider_phone }}">{{ icon('phone', 16) }}</a>{% endif %}
+  </div>
+  <div class="route">
+    <div><small>Pick up</small>{{ order.restaurant_name }}</div>
+    <div><small>Deliver to</small>{{ order.address }}</div>
+  </div>
+  {% if order.note %}<div class="notice notice--warning mt">📝 {{ order.note }}</div>{% endif %}
+</div>
+
+{# ---------- receipt ---------- #}
+<div class="card mt">
+  <div class="card-title">{{ icon('receipt', 18) }} Order summary</div>
+  {% for i in items %}
+  <div class="line">
+    <img class="thumb thumb--40" src="{{ i.image|img }}" alt="">
+    <div class="grow small"><b>{{ i.quantity }}×</b> {{ i.name }}</div>
+    <span class="small bold">{{ (i.price * i.quantity)|money }}</span>
+  </div>
+  {% endfor %}
+  <div class="divider"></div>
+  <div class="summary-row"><span>Subtotal</span><span>{{ order.subtotal|money }}</span></div>
+  <div class="summary-row"><span>Delivery fee</span><span>{{ order.delivery_fee|money }}</span></div>
+  <div class="divider"></div>
+  <div class="summary-row total"><span>Total</span><span>{{ order.total|money }}</span></div>
+  <div class="summary-row mt">
+    <span>Payment</span>
+    <span>{{ ('Card •••• ' ~ order.card_last4) if order.payment_method == 'card' else 'Cash on delivery' }} ·
+      <b style="color: {{ {'PAID': 'var(--success)', 'UNPAID': 'var(--warning)', 'REFUNDED': 'var(--info)'}[order.payment_status] }}">{{ order.payment_status|capitalize }}</b></span>
+  </div>
+</div>
+
+{% if g.user.role == 'customer' and order.status == 'PENDING' %}
+<form class="mt" method="post" action="{{ url_for('cancel_order', oid=order.id) }}" data-confirm="Cancel this order?"><button class="btn btn--danger btn--block">Cancel order</button></form>
+{% endif %}
+{% endblock %}

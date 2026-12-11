@@ -1,0 +1,14 @@
+{% set ep = request.endpoint or '' %}
+<nav class="bottomnav">
+  {% if g.user.role == 'customer' %}
+    <a href="{{ url_for('customer_home') }}" class="{{ 'active' if ep in ('customer_home', 'restaurant_page') }}">{{ icon('home', 22) }}Home</a>
+    <a href="{{ url_for('cart') }}" class="{{ 'active' if ep in ('cart', 'checkout') }}">{{ icon('bag', 22) }}Cart{% if cart_count %}<i class="badge">{{ cart_count }}</i>{% endif %}</a>
+    <a href="{{ url_for('my_orders') }}" class="{{ 'active' if ep in ('my_orders', 'order_detail') }}">{{ icon('receipt', 22) }}Orders</a>
+  {% elif g.user.role == 'restaurant' %}
+    <a href="{{ url_for('restaurant_dashboard') }}" class="{{ 'active' if ep in ('restaurant_dashboard', 'order_detail') }}">{{ icon('receipt', 22) }}Orders</a>
+    <a href="{{ url_for('restaurant_menu') }}" class="{{ 'active' if ep in ('restaurant_menu', 'menu_new', 'menu_edit') }}">{{ icon('menu', 22) }}Menu</a>
+  {% else %}
+    <a href="{{ url_for('rider_dashboard') }}" class="{{ 'active' if ep in ('rider_dashboard', 'order_detail') }}">{{ icon('truck', 22) }}Jobs</a>
+  {% endif %}
+  <a href="{{ url_for('profile') }}" class="{{ 'active' if ep == 'profile' }}">{{ icon('user', 22) }}Profile</a>
+</nav>

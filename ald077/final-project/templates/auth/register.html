@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block back %}<a class="icon-btn" href="{{ url_for('login') }}" aria-label="Back">{{ icon('back') }}</a>{% endblock %}
+{% block heading %}Create account<div class="topbar__sub">Join QuickBite in a minute</div>{% endblock %}
+{% block content %}
+{% set role = form.get('role', 'customer') %}
+<form method="post" class="card stack" id="register-form">
+  <div class="field">
+    <span class="label">I want to…</span>
+    <div class="choice-grid">
+      <label class="choice"><input type="radio" name="role" value="customer" {{ 'checked' if role == 'customer' }}><span><b>🙋</b>Order food</span></label>
+      <label class="choice"><input type="radio" name="role" value="restaurant" {{ 'checked' if role == 'restaurant' }}><span><b>👨‍🍳</b>Sell food</span></label>
+      <label class="choice"><input type="radio" name="role" value="rider" {{ 'checked' if role == 'rider' }}><span><b>🛵</b>Deliver</span></label>
+    </div>
+  </div>
+  <div class="field">
+    <label for="name">Full name</label>
+    <input class="input" id="name" name="name" value="{{ form.get('name', '') }}" placeholder="Your name" required>
+  </div>
+  <div class="field">
+    <label for="email">Email</label>
+    <input class="input" type="email" id="email" name="email" value="{{ form.get('email', '') }}" placeholder="you@example.com" required>
+  </div>
+  <div class="field">
+    <label for="phone">Phone</label>
+    <input class="input" id="phone" name="phone" value="{{ form.get('phone', '') }}" placeholder="138 0000 0000">
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <input class="input" type="password" id="password" name="password" minlength="6" placeholder="At least 6 characters" required>
+  </div>
+
+  <div class="stack" id="restaurant-fields" {% if role != 'restaurant' %}hidden{% endif %}>
+    <div class="divider" style="margin:0"></div>
+    <div class="field">
+      <label for="restaurant_name">Restaurant name</label>
+      <input class="input" id="restaurant_name" name="restaurant_name" value="{{ form.get('restaurant_name', '') }}" placeholder="e.g. Golden Dumpling">
+    </div>
+    <div class="field">
+      <label for="category">Type of food</label>
+      <select class="input" id="category" name="category">
+        {% for c, v in categories.items() %}<option value="{{ c }}" {{ 'selected' if form.get('category') == c }}>{{ v[0] }} {{ c }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <button class="btn btn--block" type="submit">Create account</button>
+  <p class="center small">Already have an account? <a href="{{ url_for('login') }}" class="bold" style="color:var(--brand)">Log in</a></p>
+</form>
+{% endblock %}

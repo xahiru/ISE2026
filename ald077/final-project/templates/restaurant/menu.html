@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Menu{% endblock %}
+{% block heading %}My menu<div class="topbar__sub">{{ restaurant.name }}</div>{% endblock %}
+{% block topbar_right %}<a class="btn btn--sm" href="{{ url_for('menu_new') }}">{{ icon('plus', 16) }} Add dish</a>{% endblock %}
+{% block content %}
+{% if not menu %}
+<div class="empty">
+  <div class="big">🍽️</div>
+  <h3>Your menu is empty</h3>
+  <p>Add your first dish so customers can order.</p>
+  <a class="btn mt-lg" href="{{ url_for('menu_new') }}">{{ icon('plus', 16) }} Add dish</a>
+</div>
+{% endif %}
+{% for category, items in menu.items() %}
+<div class="menu-cat">{{ category }} <span class="muted small">· {{ items|length }}</span></div>
+{% for item in items %}
+<div class="card menu-row {{ 'off' if not item.is_available }}" id="item-{{ item.id }}">
+  <img class="thumb thumb--64" src="{{ item.image|img }}" alt="">
+  <div class="grow">
+    <div class="bold small ellipsis">{{ item.name }}</div>
+    <div class="small bold" style="margin-top:3px">{{ item.price|money }}</div>
+    <div class="row" style="gap:14px;margin-top:7px">
+      <a class="link-btn link-btn--info" href="{{ url_for('menu_edit', item_id=item.id) }}">{{ icon('edit', 13) }} Edit</a>
+      <form method="post" action="{{ url_for('menu_delete', item_id=item.id) }}" class="inline" data-confirm="Delete {{ item.name }}?">
+        <button class="link-btn link-btn--danger">{{ icon('trash', 13) }} Delete</button>
+      </form>
+    </div>
+  </div>
+  <form method="post" action="{{ url_for('menu_toggle', item_id=item.id) }}" class="inline center">
+    <label class="switch" title="Available for sale">
+      <input type="checkbox" {{ 'checked' if item.is_available }} onchange="this.form.submit()">
+      <span class="track"></span>
+    </label>
+    <div class="tiny muted" style="margin-top:4px">{{ 'On sale' if item.is_available else 'Sold out' }}</div>
+  </form>
+</div>
+{% endfor %}
+{% endfor %}
+{% endblock %}
