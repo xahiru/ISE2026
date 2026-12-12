@@ -1,0 +1,351 @@
+/* ERBS Admin Dashboard - Global Styles */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@layer base {
+/* CSS Variables - ERBS Theme */
+:root {
+  /* Colors - Primary */
+  --color-primary-pink: #D94680;
+  --color-primary-pink-hover: #BE185D;
+  --color-primary-pink-light: #FCE7F3;
+  --color-primary-pink-dark: #9D174D;
+
+  --color-coral-red: #E84454;
+  --color-coral-red-hover: #d63d4d;
+  --color-coral-red-light: #fce8e9;
+
+  --color-primary-purple: #5252F4;
+  --color-primary-purple-hover: #4747e0;
+  --color-primary-purple-light: #e8e8fc;
+  --color-primary-purple-dark: #4343c8;
+
+  --color-deep-purple: #6A3CF3;
+  --color-deep-purple-hover: #5a33d9;
+  --color-deep-purple-light: #f0eaff;
+
+  /* Colors - Background */
+  --color-soft-pink-bg: #FFF1F6;
+  --color-card-bg: #F8FAFC;
+  --color-white: #FFFFFF;
+  --color-page-bg: #F5F7FB;
+
+  /* Colors - Text */
+  --color-primary-text: #172033;
+  --color-secondary-text: #64748B;
+  --color-tertiary-text: #94A3B8;
+  --color-inverse-text: #FFFFFF;
+  --color-disabled-text: #CBD5E1;
+
+  /* Colors - Border */
+  --color-border: #E2E8F0;
+  --color-border-light: #F1F5F9;
+  --color-border-dark: #CBD5E1;
+
+  /* Colors - Status */
+  --color-success: #10B981;
+  --color-success-light: #ECFDF5;
+  --color-warning: #F59E0B;
+  --color-warning-light: #FFFBE6;
+  --color-error: #EF4444;
+  --color-error-light: #FEF2F2;
+  --color-info: #3B82F6;
+  --color-info-light: #EFF6FF;
+
+  /* Colors - Navigation */
+  --color-inactive-nav: #94A3B8;
+  --color-active-nav-bg: #FCE7F3;
+  --color-active-nav-text: #BE185D;
+
+  /* Bicycle Status Colors */
+  --color-status-available: #10B981;
+  --color-status-rented: #3B82F6;
+  --color-status-maintenance: #F59E0B;
+  --color-status-retired: #9CA3AF;
+
+  /* Payment Status Colors */
+  --color-payment-pending: #F59E0B;
+  --color-payment-paid: #10B981;
+  --color-payment-failed: #EF4444;
+  --color-payment-cancelled: #9CA3AF;
+
+  /* Rental Status Colors */
+  --color-rental-active: #3B82F6;
+  --color-rental-completed: #10B981;
+  --color-rental-cancelled: #EF4444;
+
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+  --spacing-3xl: 4rem;
+
+  /* Border Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+
+  /* Typography */
+  --font-family-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-mono: "JetBrains Mono", "Fira Code", monospace;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --font-size-4xl: 2.25rem;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 300ms ease;
+
+  /* Z-Index */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 300;
+  --z-popover: 400;
+  --z-tooltip: 500;
+  --z-toast: 600;
+}
+
+/* Dark mode not supported for admin dashboard */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Keep light theme for admin dashboard */
+  }
+}
+
+/* Reset & Base Styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  color: var(--color-primary-text);
+  background-color: var(--color-page-bg);
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary-text);
+  line-height: var(--line-height-tight);
+}
+
+h1 { font-size: var(--font-size-3xl); }
+h2 { font-size: var(--font-size-2xl); }
+h3 { font-size: var(--font-size-xl); }
+h4 { font-size: var(--font-size-lg); }
+h5 { font-size: var(--font-size-base); }
+h6 { font-size: var(--font-size-sm); }
+
+p {
+  margin: 0;
+  color: var(--color-primary-text);
+}
+
+a {
+  color: var(--color-primary-pink);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--color-primary-pink-hover);
+}
+
+/* Form Elements */
+input, select, textarea, button {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Focus Styles */
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary-pink) 35%, transparent);
+  outline-offset: 2px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-page-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-tertiary-text);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--transition-normal);
+}
+
+.animate-slide-up {
+  animation: slideUp var(--transition-normal);
+}
+
+.animate-slide-in-right {
+  animation: slideInRight var(--transition-normal);
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Utility Classes */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Selection */
+::selection {
+  background-color: var(--color-primary-pink-light);
+  color: var(--color-primary-pink);
+}
+
+/* Recharts Tooltip Override */
+.recharts-tooltip-wrapper {
+  outline: none;
+}
+
+.recharts-default-tooltip {
+  background-color: var(--color-white) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-lg) !important;
+  padding: var(--spacing-md) !important;
+}
+
+.recharts-tooltip-label {
+  color: var(--color-primary-text) !important;
+  font-weight: var(--font-weight-medium) !important;
+}
+
+.recharts-tooltip-item {
+  color: var(--color-secondary-text) !important;
+}
+
+/* React Hot Toast Override */
+:root {
+  --toastify-color-light: var(--color-white);
+  --toastify-color-dark: var(--color-primary-text);
+  --toastify-color-success: var(--color-success);
+  --toastify-color-error: var(--color-error);
+  --toastify-color-warning: var(--color-warning);
+  --toastify-color-info: var(--color-info);
+}
+
+/* React Select Override (if used) */
+.css-1wa3eu0-placeholder {
+  color: var(--color-tertiary-text) !important;
+}
+
+/* Modal Portal Styles */
+.modal-overlay {
+  animation: fadeIn var(--transition-fast);
+}
+
+.modal-content {
+  animation: slideUp var(--transition-normal);
+}
+}
