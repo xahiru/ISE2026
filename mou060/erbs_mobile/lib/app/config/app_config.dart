@@ -6,7 +6,8 @@ class AppConfig {
 
   static const _configuredApiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:5000/api/v1',
+    defaultValue:
+        'https://erbsbackend-production.up.railway.app/api/v1',
   );
 
   final String apiBaseUrl;
