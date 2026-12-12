@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/ebrs_primary_button.dart';
 import '../../../authentication/presentation/providers/auth_session_provider.dart';
 import '../../../bicycles/presentation/providers/catalog_providers.dart';
@@ -148,6 +149,7 @@ class HomePage extends ConsumerWidget {
                 loading: () => const SizedBox.shrink(),
                 error: (error, stack) => _SectionError(
                   message: 'Could not check your active rental.',
+                  detail: _errorDetail(error),
                   onRetry: () => ref.invalidate(activeRentalProvider),
                 ),
               ),
@@ -192,6 +194,7 @@ class HomePage extends ConsumerWidget {
                 ),
                 error: (error, stack) => _SectionError(
                   message: 'Could not load stations.',
+                  detail: _errorDetail(error),
                   onRetry: () => ref.invalidate(stationsProvider(stationQuery)),
                 ),
               ),
@@ -239,6 +242,7 @@ class HomePage extends ConsumerWidget {
                 ),
                 error: (error, stack) => _SectionError(
                   message: 'Could not load bicycles.',
+                  detail: _errorDetail(error),
                   onRetry: () =>
                       ref.invalidate(availableBicyclesProvider(bicycleQuery)),
                 ),
@@ -248,6 +252,16 @@ class HomePage extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  String _errorDetail(Object error) {
+    if (error is ApiException) {
+      final statusCode = error.statusCode;
+      return statusCode == null
+          ? error.message
+          : 'HTTP $statusCode: ${error.message}';
+    }
+    return 'The server returned an unexpected response. Please try again.';
   }
 
   Widget _sectionHeader(
@@ -466,9 +480,14 @@ class _EmptySection extends StatelessWidget {
 }
 
 class _SectionError extends StatelessWidget {
-  const _SectionError({required this.message, required this.onRetry});
+  const _SectionError({
+    required this.message,
+    required this.detail,
+    required this.onRetry,
+  });
 
   final String message;
+  final String detail;
   final VoidCallback onRetry;
 
   @override
@@ -484,9 +503,20 @@ class _SectionError extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(color: EbrsColors.errorText),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    message,
+                    style: const TextStyle(color: EbrsColors.errorText),
+                  ),
+                  const SizedBox(height: EbrsSpacing.xs),
+                  Text(
+                    detail,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: EbrsColors.errorText),
+                  ),
+                ],
               ),
             ),
             TextButton(onPressed: onRetry, child: const Text('Retry')),

@@ -1,5 +1,6 @@
 import 'package:erbs_mobile/app/app.dart';
 import 'package:erbs_mobile/app/app_providers.dart';
+import 'package:erbs_mobile/core/network/api_exception.dart';
 import 'package:erbs_mobile/features/authentication/domain/customer_user.dart';
 import 'package:erbs_mobile/features/authentication/presentation/providers/auth_session_provider.dart';
 import 'package:erbs_mobile/features/bicycles/domain/bicycle.dart';
@@ -71,6 +72,38 @@ void main() {
     expect(find.text('Personal information'), findsOneWidget);
     expect(find.text('Test Customer'), findsWidgets);
   });
+
+  testWidgets('home bicycle errors show the backend message and retry', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authSessionProvider.overrideWith(_AuthenticatedSessionNotifier.new),
+          catalogRepositoryProvider.overrideWithValue(
+            _FailingBicycleCatalogRepository(),
+          ),
+          rentalRepositoryProvider.overrideWithValue(_FakeRentalRepository()),
+          profileRepositoryProvider.overrideWithValue(_FakeProfileRepository()),
+          activeRentalProvider.overrideWith((ref) async => null),
+        ],
+        child: const EbrsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Could not load bicycles.'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text('Could not load bicycles.'), findsOneWidget);
+    expect(
+      find.text('HTTP 503: Bicycle catalogue is temporarily unavailable.'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
+  });
 }
 
 class _AuthenticatedSessionNotifier extends AuthSessionNotifier {
@@ -127,6 +160,22 @@ class _FakeCatalogRepository implements CatalogRepository {
   @override
   Future<Station> getStation(String id) async {
     throw UnimplementedError();
+  }
+}
+
+class _FailingBicycleCatalogRepository extends _FakeCatalogRepository {
+  @override
+  Future<BicyclePage> getAvailableBicycles({
+    int page = 1,
+    int limit = 20,
+    String? stationId,
+    int? minBattery,
+    String? search,
+  }) async {
+    throw const ApiException(
+      message: 'Bicycle catalogue is temporarily unavailable.',
+      statusCode: 503,
+    );
   }
 }
 

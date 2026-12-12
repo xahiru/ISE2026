@@ -39,6 +39,35 @@ void main() {
     },
   );
 
+  test(
+    'starts rental with the confirmed QR and backend response fields',
+    () async {
+      final qrCode = 'A' * 43;
+      final adapter = _JsonAdapter({
+        'success': true,
+        'data': {
+          'rental': {
+            'id': 'rental-1',
+            'bicycle': {'id': 'bike-1', 'bicycleCode': 'EB-1024'},
+            'startTime': '2026-12-08T05:00:00.000Z',
+            'status': 'ACTIVE',
+          },
+        },
+      });
+      final repository = _repository(adapter);
+
+      final rental = await repository.startRental(qrCode);
+
+      expect(adapter.request?.method, 'POST');
+      expect(adapter.request?.path, '/rentals/start');
+      expect(adapter.request?.data, {'qrCode': qrCode});
+      expect(rental.id, 'rental-1');
+      expect(rental.bicycleCode, 'EB-1024');
+      expect(rental.status, 'ACTIVE');
+      expect(rental.endTime, isNull);
+    },
+  );
+
   test('maps active rental response with nullable end fields', () async {
     final adapter = _JsonAdapter({
       'success': true,
