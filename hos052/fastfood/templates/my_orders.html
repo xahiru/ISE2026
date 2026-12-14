@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders - PIAL'S FOOD WORLD{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">My Orders</h2>
+
+{% if orders %}
+<table class="table table-bordered bg-white align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Order</th>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in orders %}
+        <tr>
+            <td>#{{ order["id"] }}</td>
+            <td>{{ order["created_at"] }}</td>
+            <td>{{ order["order_type"] }}</td>
+            <td>${{ "%.2f"|format(order["total"]) }}</td>
+            <td>
+                {% if order["status"] == "Received" %}
+                <span class="badge bg-primary">{{ order["status"] }}</span>
+                {% elif order["status"] == "Preparing" %}
+                <span class="badge bg-warning text-dark">{{ order["status"] }}</span>
+                {% elif order["status"] == "Ready" %}
+                <span class="badge bg-success">{{ order["status"] }}</span>
+                {% else %}
+                <span class="badge bg-secondary">{{ order["status"] }}</span>
+                {% endif %}
+            </td>
+            <td><a href="/order/{{ order['id'] }}" class="btn btn-sm btn-danger">View Status</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% else %}
+<div class="alert alert-info">You have not placed any orders yet.</div>
+<a href="/" class="btn btn-danger">Back to Menu</a>
+{% endif %}
+{% endblock %}

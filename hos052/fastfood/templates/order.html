@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order["id"] }} - PIAL'S FOOD WORLD{% endblock %}
+
+{% block content %}
+<div class="alert alert-success">
+    ✅ Order <strong>#{{ order["id"] }}</strong> for {{ order["customer_name"] }}
+</div>
+
+<!-- Order status steps: finished steps are green, the rest are grey -->
+<div class="card card-body shadow-sm mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Order Status</h5>
+        <a href="/order/{{ order['id'] }}" class="btn btn-outline-danger btn-sm">🔄 Refresh Status</a>
+    </div>
+    <div class="d-flex justify-content-between text-center">
+        {% for status in statuses %}
+        <div class="flex-fill">
+            {% if loop.index0 <= current_step %}
+            <span class="badge bg-success p-2">{{ status }}</span>
+            {% else %}
+            <span class="badge bg-secondary p-2">{{ status }}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card card-body shadow-sm">
+    <h5>Order Details</h5>
+    <p class="mb-1"><strong>Type:</strong> {{ order["order_type"] }}</p>
+    {% if order["order_type"] == "Delivery" %}
+    <p class="mb-1"><strong>Address:</strong> {{ order["address"] }}</p>
+    {% endif %}
+    <p class="mb-3"><strong>Payment:</strong> {{ order["payment_method"] }}</p>
+
+    <ul class="list-group list-group-flush mb-3">
+        {% for item in order_items %}
+        <li class="list-group-item d-flex justify-content-between">
+            <span>
+                {{ item["item_name"] }} ({{ item["size"] }}) x {{ item["qty"] }}
+                {% if item["note"] %}<br><small class="text-muted">Note: {{ item["note"] }}</small>{% endif %}
+            </span>
+            <span>${{ "%.2f"|format(item["price"] * item["qty"]) }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    <h5 class="text-end">Total: <span class="text-danger">${{ "%.2f"|format(order["total"]) }}</span></h5>
+</div>
+
+{% if role == 'customer' %}
+<a href="/my-orders" class="btn btn-outline-danger mt-3">My Orders</a>
+<a href="/" class="btn btn-danger mt-3">Order More Food</a>
+{% endif %}
+{% endblock %}

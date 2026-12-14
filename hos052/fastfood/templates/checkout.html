@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - PIAL'S FOOD WORLD{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Checkout</h2>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="row g-4">
+    <!-- Left side: customer details form -->
+    <div class="col-lg-7">
+        <form method="post" class="card card-body shadow-sm">
+            <div class="mb-3">
+                <label class="form-label">Your Name</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Phone Number</label>
+                <input type="text" name="phone" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label d-block">Order Type</label>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="order_type" id="pickup" value="Pickup" checked onclick="toggleAddress()">
+                    <label class="form-check-label" for="pickup">Pickup</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="order_type" id="delivery" value="Delivery" onclick="toggleAddress()">
+                    <label class="form-check-label" for="delivery">Delivery</label>
+                </div>
+            </div>
+
+            <!-- Address box is shown only for delivery -->
+            <div class="mb-3" id="address-box" style="display: none;">
+                <label class="form-label">Delivery Address</label>
+                <textarea name="address" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Payment Method (simulated)</label>
+                <select name="payment" class="form-select">
+                    <option value="Cash">Cash</option>
+                    <option value="Card">Card</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-danger btn-lg">Place Order</button>
+        </form>
+    </div>
+
+    <!-- Right side: order summary -->
+    <div class="col-lg-5">
+        <div class="card card-body shadow-sm">
+            <h5>Order Summary</h5>
+            <ul class="list-group list-group-flush mb-3">
+                {% for item in items %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>
+                        {{ item["emoji"] }} {{ item["name"] }} ({{ item["size"] }}) x {{ item["qty"] }}
+                        {% if item["note"] %}<br><small class="text-muted">Note: {{ item["note"] }}</small>{% endif %}
+                    </span>
+                    <span>${{ "%.2f"|format(item["subtotal"]) }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <h5 class="text-end">Total: <span class="text-danger">${{ "%.2f"|format(total) }}</span></h5>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Show the address box only when Delivery is selected
+    function toggleAddress() {
+        var isDelivery = document.getElementById("delivery").checked;
+        document.getElementById("address-box").style.display = isDelivery ? "block" : "none";
+    }
+</script>
+{% endblock %}

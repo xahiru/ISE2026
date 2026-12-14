@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Your Cart - PIAL'S FOOD WORLD{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Your Cart</h2>
+
+{% if items %}
+<table class="table table-bordered bg-white align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Item</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>
+                {{ item["emoji"] }} {{ item["name"] }} <span class="badge bg-secondary">{{ item["size"] }}</span>
+                {% if item["note"] %}
+                <div class="text-muted small">Note: {{ item["note"] }}</div>
+                {% endif %}
+            </td>
+            <td>${{ "%.2f"|format(item["price"]) }}</td>
+            <td>
+                <!-- Minus and plus buttons change the quantity -->
+                <form method="post" action="/cart/decrease/{{ item['index'] }}" class="d-inline">
+                    <button class="btn btn-sm btn-outline-secondary">-</button>
+                </form>
+                <span class="mx-2">{{ item["qty"] }}</span>
+                <form method="post" action="/cart/increase/{{ item['index'] }}" class="d-inline">
+                    <button class="btn btn-sm btn-outline-secondary">+</button>
+                </form>
+            </td>
+            <td>${{ "%.2f"|format(item["subtotal"]) }}</td>
+            <td>
+                <form method="post" action="/cart/remove/{{ item['index'] }}">
+                    <button class="btn btn-sm btn-outline-danger">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4 class="text-end">Total: <span class="text-danger">${{ "%.2f"|format(total) }}</span></h4>
+<div class="text-end mt-3">
+    <a href="/" class="btn btn-outline-danger">Continue Shopping</a>
+    <a href="/checkout" class="btn btn-danger">Checkout</a>
+</div>
+
+{% else %}
+<div class="alert alert-info">Your cart is empty. Go back to the menu and add some food!</div>
+<a href="/" class="btn btn-danger">Back to Menu</a>
+{% endif %}
+{% endblock %}
