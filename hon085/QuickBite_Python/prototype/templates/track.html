@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block head %}
+  {# Reload the page every 10 seconds so the status stays up to date. #}
+  {% if order.status not in ('COMPLETED', 'CANCELLED') %}<meta http-equiv="refresh" content="10">{% endif %}
+{% endblock %}
+{% block title %}Order {{ order.order_no }}{% endblock %}
+{% block content %}
+<div class="two-col">
+  <section class="panel">
+    <p class="muted">Order</p>
+    <h1 class="order-no">{{ order.order_no }}</h1>
+    <p class="status status-{{ order.status | lower }}">{{ order.status_label }}</p>
+
+    {% if order.status == 'PENDING_PAYMENT' %}
+      <a class="button" href="{{ url_for('pay', order_no=order.order_no) }}">Pay now</a>
+    {% elif order.status != 'CANCELLED' %}
+    <ol class="steps">
+      {% set reached = order.steps.index(order.status) if order.status in order.steps else -1 %}
+      {% for step in order.steps %}
+        <li class="{{ 'done' if loop.index0 < reached else ('now' if loop.index0 == reached else '') }}">{{ LABELS[step] }}</li>
+      {% endfor %}
+    </ol>
+    {% if order.status not in ('COMPLETED',) %}
+      <p>Estimated time: about {{ order.minutes }} minutes from when the kitchen received your order.</p>
+    {% endif %}
+    {% endif %}
+
+    {% if order.can_cancel %}
+    <form method="post" action="{{ url_for('cancel', order_no=order.order_no) }}">
+      <button class="button ghost">Cancel order</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>What you ordered</h2>
+    <table class="lines">
+      {% for line in order.lines %}
+      <tr><td>{{ line.quantity }} × {{ line.name }}
+        {% if line.options %}<br><span class="muted">{{ line.options | join(', ') }}</span>{% endif %}</td>
+        <td class="price">{{ yuan(line.line_total) }}</td></tr>
+      {% endfor %}
+      {% if order.delivery_fee %}<tr><td>Delivery</td><td class="price">{{ yuan(order.delivery_fee) }}</td></tr>{% endif %}
+      {% if order.discount %}<tr><td>Discount ({{ order.promo_code }})</td><td class="price">−{{ yuan(order.discount) }}</td></tr>{% endif %}
+      <tr class="total"><td>Total</td><td class="price">{{ yuan(order.total) }}</td></tr>
+    </table>
+    {% if order.payment_status == 'DUE' %}
+    <p class="cash-due">Please have {{ yuan(order.total) }} ready in cash.</p>
+    {% endif %}
+    <p class="muted">Payment: {{ order.payment_status | lower }}{% if order.payment_method %}, {{ order.payment_method }}{% endif %}{% if order.payment_ref %} ({{ order.payment_ref }}){% endif %}</p>
+    <h3>History</h3>
+    <ul class="history">
+      {% for h in order.history %}
+        <li><span>{{ h.changed_at[11:16] }}</span> {{ LABELS[h.status] }} <span class="muted">by {{ h.changed_by }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

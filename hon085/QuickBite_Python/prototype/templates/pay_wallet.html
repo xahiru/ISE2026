@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ METHODS[method] }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('pay', order_no=order.order_no) }}">Choose another payment method</a>
+<div class="wallet {{ method | lower }}">
+  <section class="panel qr-panel">
+    <h1>Pay with {{ METHODS[method] }}</h1>
+    <p class="muted">Order {{ order.order_no }}</p>
+    <div class="qr" role="img" aria-label="Demo QR code for this order">{{ qr_code | safe }}</div>
+    <p class="amount">{{ yuan(order.total) }}</p>
+    <p class="muted">Demo QR code: scanning it only shows a text about this order.</p>
+  </section>
+
+  <section class="phone" aria-label="Pretend phone">
+    <header>{{ METHODS[method] }}</header>
+    <div class="phone-body">
+      <img src="{{ url_for('static', filename='pay/' ~ method | lower ~ '.svg') }}" alt="" width="64" height="64">
+      <p>Pay to <b>QuickBite</b></p>
+      <p class="amount">{{ yuan(order.total) }}</p>
+      <form method="post">
+        <button class="button big confirm" name="answer" value="confirm">Confirm payment</button>
+        <button class="button big ghost" name="answer" value="cancel">Cancel on phone</button>
+      </form>
+      <p class="muted">These buttons stand in for the customer's own phone. No money is taken.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

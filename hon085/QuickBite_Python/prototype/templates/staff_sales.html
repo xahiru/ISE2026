@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Today's sales{% endblock %}
+{% block content %}
+<h1>Sales for {{ summary.day }}</h1>
+<div class="stats">
+  <section class="panel stat"><p class="muted">Paid orders</p><p class="big-number">{{ summary.paid_orders }}</p></section>
+  <section class="panel stat"><p class="muted">Takings</p><p class="big-number">{{ yuan(summary.revenue) }}</p></section>
+</div>
+<div class="two-col">
+  <section class="panel">
+    <h2>Best sellers</h2>
+    <table class="lines">
+      {% for name, qty in summary.top_items %}<tr><td>{{ name }}</td><td class="price">{{ qty }}</td></tr>
+      {% else %}<tr><td class="muted">No paid orders yet today.</td></tr>{% endfor %}
+    </table>
+  </section>
+  <section class="panel">
+    <h2>Takings by payment method</h2>
+    <table class="lines">
+      {% for method, n, takings in summary.by_method %}<tr><td>{{ method }} <span class="muted">({{ n }})</span></td><td class="price">{{ yuan(takings) }}</td></tr>
+      {% else %}<tr><td class="muted">No paid orders yet today.</td></tr>{% endfor %}
+    </table>
+    <h2>Orders by status</h2>
+    <table class="lines">
+      {% for label, n in summary.by_status %}<tr><td>{{ label }}</td><td class="price">{{ n }}</td></tr>
+      {% else %}<tr><td class="muted">No orders yet today.</td></tr>{% endfor %}
+    </table>
+  </section>
+</div>
+{% endblock %}

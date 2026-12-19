@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Your cart{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+
+{% for index, message in problems %}
+<div class="flash warn">
+  {{ message }}
+  <form method="post" action="{{ url_for('remove_from_cart', index=index) }}" class="inline">
+    <button class="link">Remove it</button>
+  </form>
+</div>
+{% endfor %}
+
+{% if not lines and not problems %}
+  <section class="panel empty">
+    <p>Your cart is empty. Pick something from the menu to get started.</p>
+    <a class="button" href="{{ url_for('menu') }}">See the menu</a>
+  </section>
+{% elif lines %}
+<div class="two-col">
+  <section class="panel">
+    <table class="lines">
+      {% for line in lines %}
+      <tr>
+        <td><b>{{ line.name }}</b>
+          {% if line.options %}<br><span class="muted">{{ line.options | join(', ') }}</span>{% endif %}
+          <form method="post" action="{{ url_for('change_quantity', index=line.index) }}" class="qty">
+            <label>Qty <input type="number" name="quantity" value="{{ line.quantity }}" min="1" max="20"></label>
+            <button class="link">Update</button>
+          </form></td>
+        <td class="price">{{ yuan(line.line_total) }}</td>
+        <td><form method="post" action="{{ url_for('remove_from_cart', index=line.index) }}">
+          <button class="link">Remove</button></form></td>
+      </tr>
+      {% endfor %}
+      <tr class="total"><td>Subtotal</td><td class="price">{{ yuan(subtotal) }}</td><td></td></tr>
+    </table>
+    <p class="muted">Delivery costs {{ yuan(delivery_fee) }} and needs at least {{ yuan(delivery_minimum) }} of food.
+      The final total is worked out when you place the order.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Checkout</h2>
+    <form method="post" action="{{ url_for('checkout') }}">
+      <fieldset class="toggle">
+        <legend>How do you want it?</legend>
+        <label><input type="radio" name="fulfilment" value="PICKUP" {% if form.fulfilment != 'DELIVERY' %}checked{% endif %}> Pickup</label>
+        <label><input type="radio" name="fulfilment" value="DELIVERY" {% if form.fulfilment == 'DELIVERY' %}checked{% endif %}> Delivery</label>
+      </fieldset>
+      <label class="field">Name <input name="name" value="{{ form.name }}" maxlength="40" required></label>
+      <label class="field">Mobile number <input name="phone" value="{{ form.phone }}" inputmode="numeric" placeholder="13800138000" required></label>
+      <label class="field">Delivery address <span class="muted">(delivery only)</span>
+        <input name="address" value="{{ form.address }}" placeholder="Building, street and room"></label>
+      <label class="field">Note for the kitchen <input name="note" value="{{ form.note }}" maxlength="200"></label>
+      <label class="field">Promo code <input name="promo_code" value="{{ form.promo_code }}" placeholder="e.g. STUDENT10"></label>
+      <button class="button big">Place order and pay</button>
+    </form>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

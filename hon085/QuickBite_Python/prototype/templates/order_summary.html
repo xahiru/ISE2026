@@ -1,0 +1,15 @@
+<section class="panel">
+  <h2>Order summary</h2>
+  <table class="lines">
+    {% for line in order.lines %}
+    <tr><td>{{ line.quantity }} × {{ line.name }}
+      {% if line.options %}<br><span class="muted">{{ line.options | join(', ') }}</span>{% endif %}</td>
+      <td class="price">{{ yuan(line.line_total) }}</td></tr>
+    {% endfor %}
+    <tr><td>Subtotal</td><td class="price">{{ yuan(order.subtotal) }}</td></tr>
+    {% if order.delivery_fee %}<tr><td>Delivery</td><td class="price">{{ yuan(order.delivery_fee) }}</td></tr>{% endif %}
+    {% if order.discount %}<tr><td>Discount ({{ order.promo_code }})</td><td class="price">−{{ yuan(order.discount) }}</td></tr>{% endif %}
+    <tr class="total"><td>Total</td><td class="price">{{ yuan(order.total) }}</td></tr>
+  </table>
+  <p class="muted">{{ 'Delivery to ' ~ order.address if order.fulfilment == 'DELIVERY' else 'Pickup at the counter' }}</p>
+</section>

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Hot, crispy and ready when you are.</h1>
+  <p>Order ahead for pickup, or get it delivered. Pay with WeChat, Alipay, card or cash, and follow your order live.</p>
+</section>
+
+<nav class="chips" aria-label="Menu sections">
+  {% for cat in categories %}<a href="#cat-{{ loop.index }}">{{ cat.name }}</a>{% endfor %}
+</nav>
+
+{% for cat in categories %}
+<section class="category" id="cat-{{ loop.index }}">
+  <h2>{{ cat.name }}</h2>
+  <div class="grid">
+    {% for item in cat['items'] %}
+    <article class="card {% if not item.is_available %}sold-out{% endif %}">
+      <img src="{{ url_for('static', filename='icons/' ~ item.icon ~ '.svg') }}" alt="" width="64" height="64">
+      <div>
+        <h3>{{ item.name }}</h3>
+        <p class="muted">{{ item.description }}</p>
+        <p class="price">{{ yuan(item.price) }}</p>
+      </div>
+      {% if item.is_available %}
+        <a class="button" href="{{ url_for('item_page', item_id=item.id) }}">Choose</a>
+      {% else %}
+        <span class="tag">Sold out</span>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

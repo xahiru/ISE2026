@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Track an order{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Track an order</h1>
+  <p class="muted">Enter the order number from your receipt and the mobile number you ordered with.</p>
+  <form method="post">
+    <label class="field">Order number <input name="order_no" placeholder="QB-1A2B3C" required></label>
+    <label class="field">Mobile number <input name="phone" inputmode="numeric" required></label>
+    <button class="button big">Find my order</button>
+  </form>
+</section>
+{% endblock %}
