@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoices | AutoCare</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .invoice-number {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .invoice-amount {
+            color: #2563eb;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .payment-status {
+            display: inline-block;
+            padding: 7px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-paid {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-unpaid {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .payment-form {
+            display: inline-flex;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .payment-form button {
+            border: none;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .payment-form .mark-paid {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .payment-form .mark-paid:hover {
+            background: #15803d;
+            color: white;
+        }
+
+        .payment-form .mark-unpaid {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .payment-form .mark-unpaid:hover {
+            background: #475569;
+            color: white;
+        }
+
+        .invoice-table-wrapper {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'sidebar.html' %}
+
+    <div class="main-content">
+
+        <header class="top-header">
+            <div>
+                <h1>Invoice Management</h1>
+                <p>Generate and manage repair invoices</p>
+            </div>
+
+            <span class="admin-label">
+                <i class="fa-solid fa-circle-user"></i>
+                Administrator
+            </span>
+        </header>
+
+        <section class="welcome">
+
+            <h2>
+                <i class="fa-solid fa-file-invoice-dollar" style="color: #2563eb; margin-right: 10px;"></i>
+                Generate New Invoice
+            </h2>
+
+            {% if repairs %}
+
+            <form method="POST" action="/invoices">
+
+                <select name="repair_id" required>
+
+                    <option value="">Select Completed Repair</option>
+
+                    {% for repair in repairs %}
+
+                    <option value="{{ repair[0] }}">
+                        {{ repair[1] }} - {{ repair[2] }}
+                        {{ repair[3] }} - {{ "%.2f"|format(repair[4]) }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">
+                    <i class="fa-solid fa-file-circle-plus"></i>
+                    Generate Invoice
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <p>No completed repairs available for invoicing.</p>
+
+            <div class="quick-actions">
+                <a href="/repairs">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    Go to Repair Orders
+                </a>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <section class="welcome">
+
+            <h2>
+                <i class="fa-solid fa-file-invoice" style="color: #2563eb; margin-right: 10px;"></i>
+                Invoice Records
+            </h2>
+
+            <div class="invoice-table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Invoice ID</th>
+                            <th>Customer</th>
+                            <th>Vehicle</th>
+                            <th>Date</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for invoice in invoices %}
+
+                        <tr>
+
+                            <td class="invoice-number">
+                                INV-{{ "%03d"|format(invoice[0]) }}
+                            </td>
+
+                            <td>{{ invoice[1] }}</td>
+
+                            <td>{{ invoice[2] }} {{ invoice[3] }}</td>
+
+                            <td>{{ invoice[4] }}</td>
+
+                            <td class="invoice-amount">
+                                {{ "%.2f"|format(invoice[5]) }}
+                            </td>
+
+                            <td>
+                                <span class="payment-status status-{{ invoice[6]|lower|replace(' ', '-') }}">
+                                    {{ invoice[6] }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <form class="payment-form"
+                                      method="POST"
+                                      action="{{ url_for('update_invoice', id=invoice[0]) }}">
+
+                                    {% if invoice[6] == 'Paid' %}
+
+                                    <input type="hidden" name="status" value="Unpaid">
+
+                                    <button type="submit" class="mark-unpaid">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                        Mark as Unpaid
+                                    </button>
+
+                                    {% else %}
+
+                                    <input type="hidden" name="status" value="Paid">
+
+                                    <button type="submit" class="mark-paid">
+                                        <i class="fa-solid fa-check-circle"></i>
+                                        Mark as Paid
+                                    </button>
+
+                                    {% endif %}
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7">No invoices generated yet.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>
