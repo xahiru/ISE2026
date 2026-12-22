@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register Patient</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #00000012;
+        }
+
+        h2 {
+            color: #12345a;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #12345a;
+            color: white;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            margin-top: 22px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4d7d;
+        }
+
+        .back {
+            color: #12345a;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 12px;
+            background: #f8d7da;
+            color: #842029;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Patient Registration</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <label>Patient ID *</label>
+        <input type="text" name="patient_code"
+               placeholder="Example: P001" required>
+
+        <label>Full Name *</label>
+        <input type="text" name="full_name"
+               placeholder="Enter patient name" required>
+
+        <label>Gender *</label>
+        <select name="gender" required>
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Date of Birth</label>
+        <input type="date" name="date_of_birth">
+
+        <label>Phone Number *</label>
+        <input type="tel" name="phone"
+               placeholder="Enter phone number" required>
+
+        <label>Address</label>
+        <textarea name="address" rows="3"
+                  placeholder="Enter patient address"></textarea>
+
+        <button type="submit">Register Patient</button>
+
+        <a class="back" href="{{ url_for('patients.patient_list') }}">
+            Back to Patients
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

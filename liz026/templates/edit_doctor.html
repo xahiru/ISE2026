@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Doctor - Hospital Management System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #243b55;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button, .back-btn {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button {
+            background: #2563eb;
+        }
+
+        .back-btn {
+            background: #64748b;
+        }
+
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #e8f5e9;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Edit Doctor Information</h1>
+
+    <p>Update the doctor's information below.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <label>Doctor ID</label>
+        <input type="text" value="{{ doctor.doctor_code }}" disabled>
+
+        <label>Full Name *</label>
+        <input type="text" name="full_name"
+               value="{{ doctor.full_name }}" required>
+
+        <label>Specialization *</label>
+        <input type="text" name="specialization"
+               value="{{ doctor.specialization }}" required>
+
+        <label>Phone Number *</label>
+        <input type="tel" name="phone"
+               value="{{ doctor.phone }}" required>
+
+        <label>Email Address *</label>
+        <input type="email" name="email"
+               value="{{ doctor.email }}" required>
+
+        <label>Department *</label>
+
+        <select name="department_id" required>
+
+            {% for department in departments %}
+                <option value="{{ department.id }}"
+                    {% if doctor.department_id == department.id %}
+                        selected
+                    {% endif %}>
+                    {{ department.department_name }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">Update Doctor</button>
+
+        <a href="{{ url_for('doctors.doctor_list') }}"
+           class="back-btn">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,135 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Patient Login</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        h1 { color: #243b55; }
+
+        .patient-info {
+            background: #eef4fb;
+            padding: 15px;
+            border-radius: 7px;
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button, .back {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #17365d;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .back {
+            background: #64748b;
+            margin-left: 8px;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 12px;
+            background: #fce8e8;
+            color: #a12626;
+            border-radius: 5px;
+        }
+
+        .note {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Create Patient Login</h1>
+    <p>Create login credentials for an existing registered patient.</p>
+
+    <div class="patient-info">
+        <strong>Patient ID:</strong> {{ patient.patient_code }}<br>
+        <strong>Patient Name:</strong> {{ patient.full_name }}<br>
+        <strong>Phone:</strong> {{ patient.phone }}
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <label for="username">Patient Username</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            value="{{ suggested_username }}"
+            required
+        >
+
+        <label for="password">Temporary Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            minlength="8"
+            placeholder="Enter at least 8 characters"
+            required
+        >
+
+        <p class="note">
+            Share the username and temporary password securely with the patient.
+            The patient should use a strong password.
+        </p>
+
+        <button type="submit">Create Patient Account</button>
+
+        <a class="back" href="{{ url_for('patients.patient_list') }}">
+            Cancel
+        </a>
+
+    </form>
+</div>
+</body>
+</html>
