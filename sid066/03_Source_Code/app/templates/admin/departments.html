@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Departments &middot; MediCare HMS{% endblock %}
+{% block content %}
+<h1>Departments</h1>
+<p class="sub">Clinical departments that patients can choose from when booking.</p>
+
+<div class="grid two">
+  <div class="card" style="padding:6px 0;">
+    <table>
+      <thead><tr><th>Department</th><th>Description</th><th>Doctors</th></tr></thead>
+      <tbody>
+      {% for d in departments %}
+        <tr>
+          <td>{{ d.name }}</td>
+          <td class="hint">{{ d.description or '-' }}</td>
+          <td>{{ d.doctor_count }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <form method="post" class="card stacked">
+    <h2>Add department</h2>
+    <label>Name *</label>
+    <input name="name" required placeholder="e.g. Neurology">
+    <label>Description</label>
+    <textarea name="description" placeholder="Short description"></textarea>
+    <div class="inline" style="margin-top:16px;">
+      <button class="btn" type="submit">Add department</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

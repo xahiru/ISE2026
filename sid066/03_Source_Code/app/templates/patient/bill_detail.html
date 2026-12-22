@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Bill #{{ bill.id }} &middot; MediCare HMS{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>Bill #{{ bill.id }}</h1>
+    <p class="sub">Issued {{ bill.issued_at|pretty_datetime }}</p>
+  </div>
+  <span class="badge status-{{ bill.status }}" style="font-size:14px;padding:5px 14px;">{{ bill.status }}</span>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>Description</th><th style="text-align:right;">Amount (CNY)</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr><td>{{ item.description }}</td><td style="text-align:right;">{{ item.amount|money }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="total-line"><span>Total</span><span>{{ bill.total_amount|money }} CNY</span></div>
+
+  {% if bill.status == 'Paid' %}
+    <p class="hint">Paid on {{ bill.paid_at|pretty_datetime }}.</p>
+  {% else %}
+    <form method="post" action="{{ url_for('patient.pay', bill_id=bill.id) }}" style="margin-top:16px;">
+      <button class="btn ok" type="submit">Pay {{ bill.total_amount|money }} CNY</button>
+      <p class="hint">Simulated card payment (no real money is transferred).</p>
+    </form>
+  {% endif %}
+</div>
+
+<a class="btn outline" href="{{ url_for('patient.bills') }}">Back to my bills</a>
+{% endblock %}

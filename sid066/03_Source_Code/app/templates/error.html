@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} &middot; MediCare HMS{% endblock %}
+{% block content %}
+<div class="card error-page">
+  <p class="code">{{ code }}</p>
+  <p>{{ message }}</p>
+  <p><a class="btn" href="{{ url_for('auth.dashboard') }}">Back to dashboard</a></p>
+</div>
+{% endblock %}

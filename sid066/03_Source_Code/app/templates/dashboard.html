@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}Dashboard &middot; MediCare HMS{% endblock %}
+{% block content %}
+
+{% if user.role == 'admin' %}
+  <h1>Hospital overview</h1>
+  <p class="sub">Live figures from the hospital database &middot; {{ today }}</p>
+
+  <div class="grid four">
+    <div class="stat"><div class="label">Registered patients</div><div class="value">{{ stats.patients }}</div></div>
+    <div class="stat"><div class="label">Doctors</div><div class="value">{{ stats.doctors }}</div></div>
+    <div class="stat"><div class="label">Appointments today</div><div class="value">{{ stats.today_appointments }}</div></div>
+    <div class="stat"><div class="label">Unpaid bills</div><div class="value">{{ stats.unpaid }}</div></div>
+    <div class="stat"><div class="label">Outstanding amount</div><div class="value small">{{ stats.unpaid_amount|money }} CNY</div></div>
+    <div class="stat"><div class="label">Total collected</div><div class="value small">{{ stats.revenue|money }} CNY</div></div>
+  </div>
+
+  <h2>Recent appointments</h2>
+  <div class="card" style="padding:6px 0;">
+    <table>
+      <thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for a in recent %}
+        <tr>
+          <td>{{ a.appointment_date|pretty_date }}</td>
+          <td>{{ a.time_slot }}</td>
+          <td>{{ a.patient_name }}</td>
+          <td>{{ a.doctor_name }}</td>
+          <td><span class="badge status-{{ a.status }}">{{ a.status }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty">No appointments yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid two">
+    <div class="card">
+      <h2>Appointments per doctor</h2>
+      <table>
+        <thead><tr><th>Doctor</th><th>Appointments</th></tr></thead>
+        <tbody>
+        {% for d in per_doctor %}
+          <tr><td>{{ d.doctor_name }}</td><td>{{ d.total }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Quick actions</h2>
+      <p class="inline">
+        <a class="btn small" href="{{ url_for('admin.user_new') }}">Add staff account</a>
+        <a class="btn small outline" href="{{ url_for('reception.patient_new') }}">Register patient</a>
+        <a class="btn small outline" href="{{ url_for('admin.reports') }}">Open reports</a>
+      </p>
+      <p class="hint">Administrators manage staff accounts, departments and medicine stock. Clinical data is entered by doctors.</p>
+    </div>
+  </div>
+
+{% elif user.role == 'receptionist' %}
+  <h1>Reception desk</h1>
+  <p class="sub">Today is {{ today }}. Book appointments, check patients in and collect payments.</p>
+  <p class="inline">
+    <a class="btn" href="{{ url_for('reception.appointment_new') }}">+ Book appointment</a>
+    <a class="btn outline" href="{{ url_for('reception.patient_new') }}">+ Register patient</a>
+  </p>
+
+  <h2>Today's appointments</h2>
+  <div class="card" style="padding:6px 0;">
+    <table>
+      <thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for a in today_list %}
+        <tr>
+          <td>{{ a.time_slot }}</td>
+          <td>{{ a.patient_name }} <span class="hint">{{ a.patient_code }}</span></td>
+          <td>{{ a.doctor_name }}</td>
+          <td>{{ a.reason or '-' }}</td>
+          <td><span class="badge status-{{ a.status }}">{{ a.status }}</span></td>
+          <td class="actions">
+            {% if a.status == 'Booked' %}
+              <form method="post" action="{{ url_for('reception.checkin', appointment_id=a.id) }}" style="display:inline">
+                <button class="btn small ok" type="submit">Check in</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty">No appointments booked for today.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Unpaid bills</h2>
+  <div class="card" style="padding:6px 0;">
+    <table>
+      <thead><tr><th>Bill</th><th>Patient</th><th>Amount</th><th>Issued</th><th></th></tr></thead>
+      <tbody>
+      {% for b in unpaid %}
+        <tr>
+          <td>#{{ b.id }}</td>
+          <td>{{ b.patient_name }}</td>
+          <td>{{ b.total_amount|money }} CNY</td>
+          <td>{{ b.issued_at|pretty_datetime }}</td>
+          <td class="actions">
+            <a class="btn small outline" href="{{ url_for('reception.bill_detail', bill_id=b.id) }}">Open</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty">All bills are paid.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% elif user.role == 'doctor' %}
+  <h1>Good day, {{ user.name }}</h1>
+  <p class="sub">
+    {% if doctor %}{{ doctor.specialization }} &middot; Room {{ doctor.room }} &middot;
+    consultation fee {{ doctor.consultation_fee|money }} CNY{% endif %}
+    &middot; {{ seen_today }} patient(s) seen today
+  </p>
+
+  <h2>My queue for today ({{ today }})</h2>
+  <div class="card" style="padding:6px 0;">
+    <table>
+      <thead><tr><th>Time</th><th>Patient</th><th>Age / Gender</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for a in queue %}
+        <tr>
+          <td>{{ a.time_slot }}</td>
+          <td>{{ a.patient_name }} <span class="hint">{{ a.patient_code }}</span></td>
+          <td>{{ a.gender or '-' }}</td>
+          <td>{{ a.reason or '-' }}</td>
+          <td><span class="badge status-{{ a.status }}">{{ a.status }}</span></td>
+          <td class="actions">
+            <a class="btn small" href="{{ url_for('doctor.consult', appointment_id=a.id) }}">Start consultation</a>
+            <a class="btn small outline" href="{{ url_for('doctor.patient_history', patient_id=a.patient_id) }}">History</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty">No patients waiting. Enjoy the break!</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Upcoming appointments</h2>
+  <div class="card" style="padding:6px 0;">
+    <table>
+      <thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Reason</th></tr></thead>
+      <tbody>
+      {% for a in upcoming %}
+        <tr>
+          <td>{{ a.appointment_date|pretty_date }}</td>
+          <td>{{ a.time_slot }}</td>
+          <td>{{ a.patient_name }}</td>
+          <td>{{ a.reason or '-' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">Nothing booked for the coming days.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% elif user.role == 'patient' %}
+  <h1>Hello, {{ user.name }}</h1>
+  <p class="sub">Patient code {{ patient.patient_code if patient else '-' }} &middot; {{ today }}</p>
+
+  {% if next_appointment %}
+    <div class="card">
+      <h2>Your next appointment</h2>
+      <p>
+        <strong>{{ next_appointment.appointment_date|pretty_date }} at {{ next_appointment.time_slot }}</strong><br>
+        {{ next_appointment.doctor_name }} &middot; {{ next_appointment.department }}
+        <span class="badge status-{{ next_appointment.status }}">{{ next_appointment.status }}</span>
+      </p>
+      <form method="post" action="{{ url_for('reception.cancel', appointment_id=next_appointment.id) }}">
+        <button class="btn small danger" type="submit"
+          onclick="return confirm('Cancel this appointment?')">Cancel appointment</button>
+      </form>
+    </div>
+  {% else %}
+    <div class="card">
+      <p>You have no upcoming appointment.</p>
+      <a class="btn" href="{{ url_for('patient.appointment_new') }}">Book an appointment</a>
+    </div>
+  {% endif %}
+
+  <div class="grid two">
+    <div class="card">
+      <h2>My bills</h2>
+      <table>
+        <thead><tr><th>Bill</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for b in bills %}
+          <tr>
+            <td>#{{ b.id }}</td>
+            <td>{{ b.total_amount|money }} CNY</td>
+            <td><span class="badge status-{{ b.status }}">{{ b.status }}</span></td>
+            <td><a class="btn small outline" href="{{ url_for('patient.bill_detail', bill_id=b.id) }}">View</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="empty">No bills yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Recent visits</h2>
+      <table>
+        <thead><tr><th>Date</th><th>Doctor</th><th>Diagnosis</th></tr></thead>
+        <tbody>
+        {% for r in records %}
+          <tr><td>{{ r.visit_date|pretty_date }}</td><td>{{ r.doctor_name }}</td><td>{{ r.diagnosis }}</td></tr>
+        {% else %}
+          <tr><td colspan="3" class="empty">No visits recorded.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+{% endif %}
+{% endblock %}

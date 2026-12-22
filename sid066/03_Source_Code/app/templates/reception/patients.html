@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Patients &middot; MediCare HMS{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>Patients</h1>
+    <p class="sub">Search the register or add a new patient.</p>
+  </div>
+  <a class="btn" href="{{ url_for('reception.patient_new') }}">+ Register patient</a>
+</div>
+
+<form method="get" class="inline" style="margin-bottom:14px;">
+  <input name="q" value="{{ q }}" placeholder="Search name, patient code or phone" style="max-width:340px;">
+  <button class="btn outline" type="submit">Search</button>
+  {% if q %}<a class="btn ghost outline" href="{{ url_for('reception.patients') }}">Clear</a>{% endif %}
+</form>
+
+<div class="card" style="padding:6px 0;">
+<table>
+  <thead><tr><th>Code</th><th>Name</th><th>Gender</th><th>Blood</th><th>Phone</th><th>Registered</th><th></th></tr></thead>
+  <tbody>
+  {% for p in patients %}
+    <tr>
+      <td class="mono">{{ p.patient_code }}</td>
+      <td>{{ p.full_name }}</td>
+      <td>{{ p.gender or '-' }}</td>
+      <td>{{ p.blood_group or '-' }}</td>
+      <td>{{ p.phone or '-' }}</td>
+      <td>{{ p.registered_at|pretty_datetime }}</td>
+      <td class="actions">
+        <a class="btn small outline" href="{{ url_for('reception.patient_detail', patient_id=p.id) }}">Open</a>
+        <a class="btn small" href="{{ url_for('reception.appointment_new') }}?patient_id={{ p.id }}">Book</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">No patients found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
