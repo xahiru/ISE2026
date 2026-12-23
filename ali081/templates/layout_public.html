@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import logo, button, theme_toggle %}
+{% block shell %}
+<header class="public-header">
+  {{ logo() }}
+  <nav class="public-nav" aria-label="Main">
+    {% if current_user.is_authenticated %}{{ button('Dashboard', url_for('auth.dashboard'), 'secondary') }}{% else %}{{ button('Sign in', url_for('auth.login'), 'secondary', 'lock') }}{{ button('Register', url_for('auth.register'), 'primary') }}{% endif %}
+    {{ theme_toggle() }}
+  </nav>
+</header>
+<main id="main">{% block content %}{% endblock %}</main>
+<footer class="site-footer">
+  <div class="container">
+    <strong>{{ app_name }}</strong> — academic prototype for Introduction to Software Engineering, Yunnan University.
+    Not for clinical use. Uses fictional demonstration data only. No real payments or diagnoses.
+  </div>
+</footer>
+{% endblock %}

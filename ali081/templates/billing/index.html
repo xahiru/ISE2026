@@ -1,0 +1,253 @@
+{% extends 'layout_app.html' %}
+{% block title %}Billing & Payments{% endblock %}
+
+{% block content %}
+
+{% set ns = namespace(total=0, paid=0, unpaid=0, paid_amount=0, unpaid_amount=0) %}
+
+{% for invoice in invoices %}
+{% set ns.total = ns.total + 1 %}
+{% if invoice.payment %}
+{% set ns.paid = ns.paid + 1 %}
+{% set ns.paid_amount = ns.paid_amount + (invoice.amount|float) %}
+{% else %}
+{% set ns.unpaid = ns.unpaid + 1 %}
+{% set ns.unpaid_amount = ns.unpaid_amount + (invoice.amount|float) %}
+{% endif %}
+{% endfor %}
+
+<div class="billing-page">
+
+    <div class="billing-header">
+        <div>
+            <span class="billing-eyebrow">MEDIFLOW / FINANCE</span>
+            <h1>Billing & Payments</h1>
+            <p class="lead">
+                Manage invoices and payment records.
+                Educational simulation only. No real money is collected.
+            </p>
+        </div>
+        <div class="billing-header-icon">▤</div>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="billing-summary-grid">
+
+        <section class="card billing-stat">
+            <div class="billing-stat-icon">▤</div>
+            <div>
+                <p>Total invoices</p>
+                <h2>{{ ns.total }}</h2>
+                <span>All generated invoices</span>
+            </div>
+        </section>
+
+        <section class="card billing-stat">
+            <div class="billing-stat-icon paid-icon">✓</div>
+            <div>
+                <p>Paid invoices</p>
+                <h2>{{ ns.paid }}</h2>
+                <span>Successfully paid</span>
+            </div>
+        </section>
+
+        <section class="card billing-stat">
+            <div class="billing-stat-icon unpaid-icon">!</div>
+            <div>
+                <p>Unpaid invoices</p>
+                <h2>{{ ns.unpaid }}</h2>
+                <span>Awaiting payment</span>
+            </div>
+        </section>
+
+        <section class="card billing-stat">
+            <div class="billing-stat-icon">¥</div>
+            <div>
+                <p>Recorded payments</p>
+                <h2>{{ '%.2f'|format(ns.paid_amount) }}</h2>
+                <span>CNY received</span>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Billing overview -->
+    <section class="card billing-overview">
+        <div class="billing-section-heading">
+            <div>
+                <h2>Payment overview</h2>
+                <p>Summary of your hospital invoice records.</p>
+            </div>
+        </div>
+
+        <div class="billing-overview-grid">
+            <div>
+                <span>Outstanding balance</span>
+                <h2>CNY {{ '%.2f'|format(ns.unpaid_amount) }}</h2>
+            </div>
+
+            <div>
+                <span>Successfully collected</span>
+                <h2>CNY {{ '%.2f'|format(ns.paid_amount) }}</h2>
+            </div>
+        </div>
+
+        {% if ns.total > 0 %}
+        <div class="billing-progress">
+            <progress class="billing-progress-paid" value="{{ ns.paid }}" max="{{ ns.total }}">
+            </progress>
+        </div>
+        <div class="billing-progress-label">
+            <span>{{ ns.paid }} paid</span>
+            <span>{{ ns.unpaid }} unpaid</span>
+        </div>
+        {% else %}
+        <p>No payment information available yet.</p>
+        {% endif %}
+    </section>
+
+    <!-- Invoice records -->
+    <section class="card billing-invoices">
+
+        <div class="billing-section-heading">
+            <div>
+                <h2>Invoice records</h2>
+                <p>View and manage generated invoices.</p>
+            </div>
+            <span class="billing-record-count">
+                {{ ns.total }} records
+            </span>
+        </div>
+
+        <div class="record-tools" data-record-tools data-status-column="4">
+
+            <div>
+                <label>
+                    Search invoices
+                    <input type="search" data-record-search placeholder="Search patient or invoice...">
+                </label>
+            </div>
+
+            <div>
+                <label>Status</label>
+                <select data-status-filter>
+                    <option value="">All statuses</option>
+                    <option>Paid</option>
+                    <option>Unpaid</option>
+                </select>
+            </div>
+
+            <p data-filter-count role="status"></p>
+        </div>
+
+        <div class="table-scroll">
+            <table class="table billing-table">
+
+                <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Patient</th>
+                        <th>Visit date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Payment date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for invoice in invoices %}
+
+                    <tr>
+                        <td>
+                            <strong>#{{ invoice.id }}</strong>
+                        </td>
+
+                        <td>
+                            {{ invoice.consultation.appointment.patient.full_name }}
+                        </td>
+
+                        <td>
+                            {{ invoice.consultation.appointment.starts_at|clinic_time }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ invoice.currency }}
+                                {{ '%.2f'|format(invoice.amount) }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {% if invoice.payment %}
+                            <span class="billing-status is-paid">
+                                Paid
+                            </span>
+                            {% else %}
+                            <span class="billing-status is-unpaid">
+                                Unpaid
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if invoice.payment %}
+                            {{ invoice.payment.created_at|clinic_time }}
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if not invoice.payment
+                            and current_user.role.name in ['patient', 'receptionist'] %}
+
+                            <form method="post" action="{{ url_for('billing.pay', invoice_id=invoice.id) }}">
+
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button class="btn btn-primary billing-pay-btn" type="submit">
+                                    Simulate payment
+                                </button>
+                            </form>
+
+                            {% elif invoice.payment %}
+                            <span class="billing-completed">Completed</span>
+                            {% else %}
+                            <span>—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="billing-empty">
+                            <strong>No invoices yet</strong>
+                            <p>
+                                Invoices will appear here after a doctor
+                                completes a consultation.
+                            </p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <div class="billing-notice">
+        <strong>Payment information</strong>
+        <p>
+            MediFlow uses simulated payments for educational demonstration.
+            No real financial transactions are processed.
+        </p>
+    </div>
+
+</div>
+
+{% endblock %}

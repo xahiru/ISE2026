@@ -1,0 +1,87 @@
+{% extends 'layout_app.html' %}
+{% from 'components/macros.html' import icon, status_badge, alert %}
+{% block title %}Consultation #{{ appointment.id }}{% endblock %}
+{% block content %}
+<section class="card dashboard-hero">
+  <div>
+    <span class="eyebrow">Patient care / visit #{{ appointment.id }}</span>
+    <h1>{{ 'Record consultation' if editable else 'Medical record' }}</h1>
+    <p class="muted">Review the visit information and its clinical record.</p>
+  </div>
+  {{ icon('stethoscope') }}
+</section>
+
+<p class="section"><a class="btn btn-secondary btn-sm" href="{{ url_for('clinical.index') }}">{{ icon('layers') }} Back to clinical records</a></p>
+
+<section class="card section">
+  <div class="section-heading"><div><h2>Visit details</h2><p class="muted">Appointment information</p></div>{{ status_badge(appointment.status|replace('_',' ')|title, {'checked_in':'warning','completed':'success','cancelled':'neutral'}.get(appointment.status,'info')) }}</div>
+  <div class="grid grid-3">
+    <div><span class="stat-label">Patient</span><p><strong>{{ appointment.patient.full_name }}</strong></p></div>
+    <div><span class="stat-label">Doctor</span><p><strong>{{ appointment.doctor.user.full_name }}</strong></p></div>
+    <div><span class="stat-label">Appointment time</span><p><strong>{{ appointment.starts_at|clinic_time }}</strong></p></div>
+  </div>
+</section>
+
+{% if error %}{{ alert(error, 'danger', 'Could not save consultation') }}{% endif %}
+
+{% if editable %}
+<section class="card section">
+  <div class="section-heading"><div><h2>Clinical notes</h2><p class="muted">Educational demonstration only. Do not enter real patient information. Saving completes the visit and creates a demonstration invoice.</p></div>{{ icon('clipboard') }}</div>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid grid-2">
+      <div class="field">
+        <label for="symptoms">Symptoms <span aria-hidden="true">*</span></label>
+        <textarea class="input" id="symptoms" name="symptoms" rows="4" maxlength="4000" required>{{ request.form.get('symptoms','') }}</textarea>
+        <span class="field-help">Describe the fictional symptoms for this demonstration.</span>
+      </div>
+      <div class="field">
+        <label for="diagnosis">Diagnosis <span aria-hidden="true">*</span></label>
+        <textarea class="input" id="diagnosis" name="diagnosis" rows="4" maxlength="4000" required>{{ request.form.get('diagnosis','') }}</textarea>
+        <span class="field-help">A diagnosis is required to complete the visit.</span>
+      </div>
+    </div>
+    <div class="field section">
+      <label for="notes">Care notes</label>
+      <textarea class="input" id="notes" name="notes" rows="3" maxlength="4000">{{ request.form.get('notes','') }}</textarea>
+    </div>
+
+    <div class="section-heading section">
+      <div><h2>Prescriptions</h2><p class="muted">Optional. Add up to five fictional medication entries. Each medication needs instructions.</p></div>
+      {{ icon('pill') }}
+    </div>
+    <div class="prescription-list">
+      {% for i in range(5) %}
+      <div class="card prescription-row" data-prescription-row>
+        <div class="section-heading"><h3>Medication {{ i+1 }}</h3><button type="button" class="btn btn-secondary btn-sm" data-remove-med hidden>Remove</button></div>
+        <div class="grid grid-2">
+          <div class="field"><label for="med{{ i }}">Medication name</label><input class="input" id="med{{ i }}" name="medication" maxlength="160" value="{{ request.form.getlist('medication')[i]|default('') }}" placeholder="e.g. Demo medication"></div>
+          <div class="field"><label for="inst{{ i }}">Instructions</label><input class="input" id="inst{{ i }}" name="instructions" maxlength="500" value="{{ request.form.getlist('instructions')[i]|default('') }}" placeholder="e.g. Take after meals (demo)"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <p><button type="button" class="btn btn-secondary" data-add-med hidden>{{ icon('pill') }} Add medication</button></p>
+    <div class="alert alert-info" role="note">When you save, the appointment becomes completed and a CNY 100.00 demonstration invoice is generated. No real payment is collected.</div>
+    <button class="btn btn-primary" type="submit">{{ icon('check') }} Save and complete appointment</button>
+  </form>
+</section>
+{% elif record %}
+<section class="card section">
+  <div class="section-heading"><div><h2>Medical record</h2><p class="muted">Saved consultation information</p></div>{{ icon('clipboard') }}</div>
+  <div class="grid grid-2">
+    <div><span class="stat-label">Symptoms</span><p class="preserve-lines">{{ record.symptoms }}</p></div>
+    <div><span class="stat-label">Diagnosis</span><p class="preserve-lines">{{ record.diagnosis }}</p></div>
+  </div>
+  <div class="section"><span class="stat-label">Care notes</span><p class="preserve-lines">{{ record.notes or 'None' }}</p></div>
+  <div class="section-heading section"><div><h2>Prescriptions</h2><p class="muted">Medication entries saved for this visit</p></div>{{ icon('pill') }}</div>
+  {% if record.prescriptions %}
+    <div class="table-scroll"><table class="table"><thead><tr><th>Medication</th><th>Instructions</th></tr></thead><tbody>{% for p in record.prescriptions %}<tr><td><strong>{{ p.medication }}</strong></td><td>{{ p.instructions }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}
+    <p class="muted">No prescriptions recorded for this visit.</p>
+  {% endif %}
+</section>
+{% else %}
+<section class="card section"><p class="muted">A consultation can only be entered by the assigned doctor after the patient has checked in.</p></section>
+{% endif %}
+{% endblock %}

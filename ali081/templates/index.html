@@ -1,0 +1,87 @@
+{% extends "layout_public.html" %}
+{% from "components/macros.html" import icon, button %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="container public-home mf-landing">
+  <section class="hero landing-hero" aria-labelledby="home-title">
+    <div class="landing-copy">
+      <span class="eyebrow">{{ icon('activity') }} Connected hospital management</span>
+      <h1 id="home-title">Every visit.<br><span>Better connected.</span></h1>
+      <p class="lead">MediFlow brings appointments, consultations, medical records and billing together in one hospital management system.</p>
+      <div class="hero-actions">
+        {% if current_user.is_authenticated %}
+          {{ button('Open dashboard', url_for('auth.dashboard'), 'primary', 'home') }}
+        {% else %}
+          {{ button('Create patient account', url_for('auth.register'), 'primary', 'user') }}
+          {{ button('Sign in', url_for('auth.login'), 'secondary', 'lock') }}
+        {% endif %}
+      </div>
+      <p class="landing-academic">{{ icon('building') }} Yunnan University · Software Engineering project</p>
+    </div>
+    <div class="landing-art">
+      <div class="landing-art-top">{{ icon('activity') }} MEDIFLOW <span>Patient care</span></div>
+      <svg class="hospital-illustration" viewBox="0 0 440 235" aria-hidden="true" focusable="false">
+        <circle cx="220" cy="110" r="106" fill="#ffffff" opacity=".06"/>
+        <rect x="77" y="91" width="92" height="119" rx="8" fill="#23586a" stroke="#86cecd"/>
+        <rect x="271" y="91" width="92" height="119" rx="8" fill="#23586a" stroke="#86cecd"/>
+        <rect x="162" y="36" width="116" height="174" rx="9" fill="#e5f8f3" stroke="#99e5d9"/>
+        <rect x="198" y="48" width="44" height="44" rx="10" fill="#168c85"/>
+        <path d="M220 58v24m-12-12h24" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        {% for x in [94,131,290,327] %}{% for y in [110,144,178] %}<rect x="{{ x }}" y="{{ y }}" width="19" height="18" rx="3" fill="#9ee8e1" opacity=".8"/>{% endfor %}{% endfor %}
+        {% for x in [179,233] %}{% for y in [106,137] %}<rect x="{{ x }}" y="{{ y }}" width="28" height="20" rx="3" fill="#70b8b7"/>{% endfor %}{% endfor %}
+        <rect x="201" y="174" width="38" height="36" rx="4" fill="#125b65"/><path d="M220 174v36" stroke="#bcece6"/>
+        <path d="M55 210h330" stroke="#bcece6" stroke-width="2" stroke-linecap="round"/>
+        <rect x="9" y="36" width="95" height="41" rx="10" fill="#18485c" stroke="#73c4c6"/>
+        <path d="M21 57h16l5-10 8 19 7-9h33" fill="none" stroke="#9ff4e7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="335" y="30" width="95" height="49" rx="10" fill="#18485c" stroke="#73c4c6"/>
+        <rect x="347" y="42" width="22" height="23" rx="4" fill="none" stroke="#9ff4e7" stroke-width="2"/><path d="M347 49h22m-16-11v8m10-8v8m-10 12 4 4 6-7" stroke="#9ff4e7" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M379 47h39m-39 10h25" stroke="#9ff4e7" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="landing-art-caption"><strong>Connected patient care</strong><span>From booking to billing</span></div>
+      <div class="landing-art-services"><span>{{ icon('calendar') }} Appointments</span><span>{{ icon('clipboard') }} Records</span><span>{{ icon('receipt') }} Billing</span></div>
+    </div>
+  </section>
+
+  <section class="section landing-roles" id="workspaces" aria-labelledby="roles-title">
+    <div class="landing-section-heading">
+      <div><span class="eyebrow">YOUR WORKSPACE</span><h2 id="roles-title">One system, four workspaces</h2></div>
+      <p class="muted">Choose a workspace to sign in. Your account determines your access.</p>
+    </div>
+    <div class="landing-role-grid">
+      {% set roles = [
+        ('Patient', 'user', 'Book appointments and review your medical records, prescriptions and invoices.', 'patient'),
+        ('Doctor', 'stethoscope', 'Manage your schedule, see assigned patients and record consultations.', 'doctor'),
+        ('Receptionist', 'clipboard', 'Register patients, manage appointments, check in visits and process payments.', 'receptionist'),
+        ('Administrator', 'shield', 'Manage departments, doctor profiles, availability and hospital statistics.', 'administrator')
+      ] %}
+      {% for title, icon_name, description, role in roles %}
+        {% if current_user.is_authenticated and current_user.role.name != role %}
+          <article class="card landing-role-card role-{{ role }}">
+            <div class="stat-icon">{{ icon(icon_name) }}</div><h3>{{ title }}</h3>
+            <p class="muted">{{ description }}</p><span class="landing-role-note">Separate account required</span>
+          </article>
+        {% else %}
+          <a class="card landing-role-card role-{{ role }}" href="{{ url_for('auth.dashboard') if current_user.is_authenticated else url_for('auth.login') }}">
+            <div class="stat-icon">{{ icon(icon_name) }}</div><h3>{{ title }}</h3>
+            <p class="muted">{{ description }}</p>
+            <span class="landing-role-action">{{ 'Open dashboard' if current_user.is_authenticated else title ~ ' sign in' }} <span aria-hidden="true">→</span></span>
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section landing-workflow" id="workflow" aria-labelledby="workflow-title">
+    <div class="landing-section-heading"><div><span class="eyebrow">PATIENT JOURNEY</span><h2 id="workflow-title">How a visit works</h2></div><p class="muted">Four simple steps, from appointment to completed record.</p></div>
+    <ol class="landing-workflow-grid">
+      {% for title, symbol, description in [('Book', 'calendar', 'Choose a doctor and available time.'), ('Check in', 'clipboard', 'Reception confirms your arrival.'), ('Consult', 'stethoscope', 'The doctor records the consultation.'), ('Complete', 'receipt', 'Review your records and simulated invoice.')] %}
+      <li class="landing-workflow-step"><div class="landing-step-top"><div class="stat-icon">{{ icon(symbol) }}</div><span class="landing-step-number">0{{ loop.index }}</span></div><h3>{{ title }}</h3><p class="muted">{{ description }}</p></li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="landing-bottom" aria-label="Academic demonstration">
+    <div class="stat-icon">{{ icon('shield') }}</div><div><h2>Built for learning, designed around patient care.</h2><p class="muted">Academic prototype · Fictional data only · No real payments or clinical use.</p></div>
+    {{ button('Open dashboard' if current_user.is_authenticated else 'Get started', url_for('auth.dashboard') if current_user.is_authenticated else url_for('auth.register'), 'primary', 'home' if current_user.is_authenticated else 'user') }}
+  </section>
+</div>
+{% endblock %}

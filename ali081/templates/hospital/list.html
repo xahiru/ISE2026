@@ -1,0 +1,14 @@
+{% extends 'layout_app.html' %}
+{% from 'components/macros.html' import icon %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="card dashboard-hero"><div><span class="eyebrow">Hospital / management</span><h1>{{ title }}</h1><p class="muted">View and manage authorized hospital information.</p></div>{{ icon('clipboard') }}</section>
+{% if error %}<p role="alert" class="alert">{{ error }}</p>{% endif %}
+{% if fields %}<section class="card section"><h2>{{ "Update profile" if title == "My patient profile" else "Add record" }}</h2><form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="grid grid-3 section">{% for f in fields %}<div><label for="{{ f.name }}">{{ f.label }}</label><br>
+{% if f.options is not none %}<select id="{{ f.name }}" name="{{ f.name }}" required><option value="">Select</option>{% for value,label in f.options %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+{% else %}<input id="{{ f.name }}" name="{{ f.name }}" type="{{ f.kind }}" {% if f.required %}required{% endif %}>{% endif %}</div>{% endfor %}</div>
+<button class="btn btn-primary" type="submit">Save</button></form></section>{% endif %}
+<section class="card section"><h2>Records <span class="badge badge-neutral">{{ rows|length }}</span></h2><div class="record-tools" data-record-tools><div><label>Search records<input type="search" data-record-search placeholder="Search visible records"></label></div><p data-filter-count role="status"></p></div><div class="table-scroll"><table class="table"><thead><tr>{% for c in columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ columns|length }}">No records yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

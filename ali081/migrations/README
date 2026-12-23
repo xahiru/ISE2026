@@ -1,0 +1,2 @@
+Single-database migrations managed by Flask-Migrate (Alembic).
+Run from the project root:  flask db upgrade | flask db current | flask db downgrade base

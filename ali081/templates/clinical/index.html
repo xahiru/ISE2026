@@ -1,0 +1,53 @@
+{% extends 'layout_app.html' %}
+{% from 'components/macros.html' import icon, stat_card, status_badge, empty_state %}
+{% block title %}Clinical records{% endblock %}
+{% block content %}
+<section class="card dashboard-hero">
+  <div>
+    <span class="eyebrow">Patient care / medical records</span>
+    <h1>{{ 'Consultations' if current_user.role.name == 'doctor' else 'My medical records' }}</h1>
+    <p class="muted">Fictional demonstration data only. Times: {{ clinic_timezone }}.</p>
+  </div>
+  {{ icon('activity') }}
+</section>
+
+<div class="grid grid-3 section">
+  {{ stat_card('Clinical visits', rows|length, icon_name='clipboard') }}
+  {{ stat_card('Completed records', records|length, icon_name='check') }}
+  {{ stat_card('Awaiting consultation', (rows|length - records|length) if current_user.role.name == 'doctor' else 0, icon_name='activity') }}
+</div>
+
+<section class="card section">
+  <div class="section-heading">
+    <div>
+      <h2>{{ 'Patient visits' if current_user.role.name == 'doctor' else 'Medical history' }}</h2>
+      <p class="muted">{% if current_user.role.name == 'doctor' %}Open a checked-in visit to record the consultation.{% else %}View completed consultations and prescriptions associated with your account.{% endif %}</p>
+    </div>
+  </div>
+  {% if rows %}
+  <div class="record-tools" data-record-tools data-status-column="3">
+    <div><label for="clinical-search">Search records</label><input class="input" id="clinical-search" type="search" data-record-search placeholder="Patient, doctor or date"></div>
+    <div><label for="clinical-status">Visit status</label><select class="input" id="clinical-status" data-status-filter><option value="">All statuses</option><option>Checked In</option><option>Completed</option></select></div>
+    <p data-filter-count role="status" class="muted"></p>
+  </div>
+  <div class="table-scroll">
+    <table class="table">
+      <thead><tr><th>Patient</th><th>Doctor</th><th>Appointment</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for a in rows %}
+        <tr>
+          <td><strong>{{ a.patient.full_name }}</strong></td>
+          <td>{{ a.doctor.user.full_name }}</td>
+          <td>{{ a.starts_at|clinic_time }}</td>
+          <td>{{ status_badge(a.status|replace('_',' ')|title, {'checked_in':'warning','completed':'success'}.get(a.status,'neutral')) }}</td>
+          <td><a class="btn btn-secondary btn-sm" href="{{ url_for('clinical.detail', appointment_id=a.id) }}">{% if a.id in records %}View record{% elif current_user.role.name == 'doctor' %}Start consultation{% else %}View record{% endif %}</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state('No clinical visits yet', 'Completed visits and checked-in consultations will appear here.', 'clipboard') }}
+  {% endif %}
+</section>
+{% endblock %}
