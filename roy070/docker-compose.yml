@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: finn-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: finn
+      POSTGRES_USER: finn
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finn_dev_only}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - finn_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finn -d finn"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: finn-api
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DEBUG: ${DEBUG:-false}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      DATABASE_URL: postgresql+psycopg://finn:${POSTGRES_PASSWORD:-finn_dev_only}@db:5432/finn
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5174,http://127.0.0.1:5174}
+      SESSION_IDLE_TIMEOUT_MINUTES: ${SESSION_IDLE_TIMEOUT_MINUTES:-10}
+      SESSION_ABSOLUTE_TIMEOUT_HOURS: ${SESSION_ABSOLUTE_TIMEOUT_HOURS:-8}
+      LOGIN_MAX_FAILED_ATTEMPTS: ${LOGIN_MAX_FAILED_ATTEMPTS:-5}
+      LOGIN_LOCKOUT_MINUTES: ${LOGIN_LOCKOUT_MINUTES:-15}
+      OPERATION_CHALLENGE_TTL_SECONDS: ${OPERATION_CHALLENGE_TTL_SECONDS:-180}
+      OPERATION_CHALLENGE_MAX_ATTEMPTS: ${OPERATION_CHALLENGE_MAX_ATTEMPTS:-3}
+      TRANSFER_PER_TRANSACTION_LIMIT: ${TRANSFER_PER_TRANSACTION_LIMIT:-20000.00}
+      TRANSFER_DAILY_LIMIT: ${TRANSFER_DAILY_LIMIT:-50000.00}
+      TRANSFER_EMAIL_VERIFICATION_THRESHOLD: ${TRANSFER_EMAIL_VERIFICATION_THRESHOLD:-1000.00}
+      CURRENCY: ${CURRENCY:-CNY}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers"]
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  finn_postgres_data:
