@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in &middot; MediCare HMS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+  <div class="login-card">
+    <div class="brand" style="color:#0a4162;margin-bottom:6px;">
+      <span class="brand-icon">+</span> MediCare <small style="color:#63758a;">HMS</small>
+    </div>
+    <h1>Hospital Management System</h1>
+    <p class="sub">Sign in with the account given by the hospital.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="post" class="stacked">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required autofocus
+             value="{{ request.form.get('username', '') }}">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <div style="margin-top:18px;">
+        <button class="btn" type="submit" style="width:100%;padding:11px;">Sign in</button>
+      </div>
+    </form>
+
+    <div class="demo">
+      <b>Demo accounts</b> (password in brackets)<br>
+      Administrator: <b>admin</b> (admin123) &middot; Reception: <b>reception1</b> (recep123)<br>
+      Doctor: <b>dr.ali</b> (doctor123) &middot; Patient: <b>patient1</b> (patient123)
+    </div>
+  </div>
+</body>
+</html>

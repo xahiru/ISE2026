@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Bill #{{ bill.id }} &middot; MediCare HMS{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>Bill #{{ bill.id }}</h1>
+    <p class="sub">{{ bill.patient_name }} &middot; {{ bill.patient_code }} &middot; issued {{ bill.issued_at|pretty_datetime }}</p>
+  </div>
+  <span class="badge status-{{ bill.status }}" style="font-size:14px;padding:5px 14px;">{{ bill.status }}</span>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>Description</th><th style="text-align:right;">Amount (CNY)</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr>
+        <td>{{ item.description }}</td>
+        <td style="text-align:right;">{{ item.amount|money }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="2" class="empty">No line items.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="total-line">
+    <span>Total</span>
+    <span>{{ bill.total_amount|money }} CNY</span>
+  </div>
+
+  {% if bill.status == 'Paid' %}
+    <p class="hint">Paid on {{ bill.paid_at|pretty_datetime }} by {{ bill.paid_by }}.</p>
+  {% else %}
+    <form method="post" action="{{ url_for('reception.pay', bill_id=bill.id) }}" class="inline" style="margin-top:14px;">
+      <button class="btn ok" type="submit"
+        onclick="return confirm('Record payment of {{ bill.total_amount|money }} CNY?')">
+        Mark as paid
+      </button>
+      <span class="hint">Payment is simulated (cash or card at the counter).</span>
+    </form>
+  {% endif %}
+</div>
+
+<div class="inline">
+  <a class="btn outline" href="{{ url_for('reception.bills') }}">All bills</a>
+  <a class="btn outline" href="{{ url_for('reception.patient_detail', patient_id=bill.pid) }}">Patient record</a>
+</div>
+{% endblock %}

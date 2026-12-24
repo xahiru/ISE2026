@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My appointments &middot; MediCare HMS{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>My appointments</h1>
+    <p class="sub">Booked, completed and cancelled visits.</p>
+  </div>
+  <a class="btn" href="{{ url_for('patient.appointment_new') }}">+ Book appointment</a>
+</div>
+
+<div class="card" style="padding:6px 0;">
+<table>
+  <thead><tr><th>Date</th><th>Time</th><th>Doctor</th><th>Department</th><th>Room</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for a in appointments %}
+    <tr>
+      <td>{{ a.appointment_date|pretty_date }}</td>
+      <td>{{ a.time_slot }}</td>
+      <td>{{ a.doctor_name }}</td>
+      <td>{{ a.department }}</td>
+      <td>{{ a.room or '-' }}</td>
+      <td>{{ a.reason or '-' }}</td>
+      <td><span class="badge status-{{ a.status }}">{{ a.status }}</span></td>
+      <td class="actions">
+        {% if a.status in ['Booked', 'Checked-In'] and a.appointment_date >= today %}
+          <form method="post" action="{{ url_for('reception.cancel', appointment_id=a.id) }}" style="display:inline">
+            <button class="btn small danger" type="submit"
+              onclick="return confirm('Cancel this appointment?')">Cancel</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="empty">You have no appointments yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Staff accounts &middot; MediCare HMS{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>Staff accounts</h1>
+    <p class="sub">Create accounts and control who can sign in.</p>
+  </div>
+  <a class="btn" href="{{ url_for('admin.user_new') }}">+ Add staff account</a>
+</div>
+
+<form method="get" class="inline" style="margin-bottom:14px;">
+  <select name="role" style="max-width:220px;">
+    {% for r in ['all', 'admin', 'doctor', 'receptionist', 'patient'] %}
+      <option value="{{ r }}" {{ 'selected' if role == r }}>{{ 'All roles' if r == 'all' else r|capitalize }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn outline" type="submit">Filter</button>
+</form>
+
+<div class="card" style="padding:6px 0;">
+<table>
+  <thead><tr><th>Username</th><th>Full name</th><th>Role</th><th>Department / specialisation</th><th>Phone</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td class="mono">{{ u.username }}</td>
+      <td>{{ u.full_name }}</td>
+      <td><span class="badge role-{{ u.role }}">{{ u.role }}</span></td>
+      <td>{{ u.department or '-' }}{% if u.specialization %} / {{ u.specialization }}{% endif %}</td>
+      <td>{{ u.phone or '-' }}</td>
+      <td>{% if u.is_active %}<span class="badge status-Completed">Active</span>
+          {% else %}<span class="badge status-Cancelled">Disabled</span>{% endif %}</td>
+      <td class="actions">
+        <form method="post" action="{{ url_for('admin.user_toggle', user_id=u.id) }}" style="display:inline">
+          <button class="btn small outline" type="submit">{{ 'Disable' if u.is_active else 'Enable' }}</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

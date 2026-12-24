@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Reports &middot; MediCare HMS{% endblock %}
+{% block content %}
+<h1>Management reports</h1>
+<p class="sub">Summary of hospital activity used by the administrator.</p>
+
+<div class="grid four">
+  {% for s in status_counts %}
+    <div class="stat">
+      <div class="label">{{ s.status }} appointments</div>
+      <div class="value">{{ s.total }}</div>
+    </div>
+  {% endfor %}
+  <div class="stat">
+    <div class="label">Outstanding bills</div>
+    <div class="value small">{{ unpaid.n }} / {{ unpaid.amount|money }} CNY</div>
+  </div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <h2>Visits and revenue by department</h2>
+    <table>
+      <thead><tr><th>Department</th><th>Completed visits</th><th>Revenue (CNY)</th></tr></thead>
+      <tbody>
+      {% for d in by_department %}
+        <tr><td>{{ d.name }}</td><td>{{ d.visits }}</td><td>{{ d.revenue|money }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Busiest doctors</h2>
+    <table>
+      <thead><tr><th>Doctor</th><th>Completed visits</th></tr></thead>
+      <tbody>
+      {% for d in top_doctors %}
+        <tr><td>{{ d.full_name }}</td><td>{{ d.visits }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Low stock warnings (below 100 units)</h2>
+  <table>
+    <thead><tr><th>Medicine</th><th>Stock</th><th>Unit price</th></tr></thead>
+    <tbody>
+    {% for m in low_stock %}
+      <tr><td>{{ m.name }}</td><td>{{ m.stock }}</td><td>{{ m.unit_price|money }}</td></tr>
+    {% else %}
+      <tr><td colspan="3" class="empty">All medicines are above the warning level.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

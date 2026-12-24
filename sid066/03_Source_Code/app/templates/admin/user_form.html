@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}New staff account &middot; MediCare HMS{% endblock %}
+{% block content %}
+<h1>Add a staff account</h1>
+<p class="sub">Doctors get an entry in the doctor list so appointments can be booked with them.</p>
+
+<form method="post" class="card stacked">
+  <div class="form-row">
+    <div>
+      <label>Username *</label>
+      <input name="username" required value="{{ form.get('username', '') }}" placeholder="e.g. dr.zhao">
+    </div>
+    <div>
+      <label>Password * (min 6 characters)</label>
+      <input name="password" required value="{{ form.get('password', '') }}">
+    </div>
+    <div>
+      <label>Role *</label>
+      <select name="role" id="roleSelect" required>
+        {% for r in ['doctor', 'receptionist', 'admin'] %}
+          <option value="{{ r }}" {{ 'selected' if form.get('role') == r }}>{{ r|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div>
+      <label>Full name *</label>
+      <input name="full_name" required value="{{ form.get('full_name', '') }}" placeholder="e.g. Dr. Zhao Ming">
+    </div>
+    <div>
+      <label>Phone</label>
+      <input name="phone" value="{{ form.get('phone', '') }}">
+    </div>
+    <div>
+      <label>Email</label>
+      <input name="email" type="email" value="{{ form.get('email', '') }}">
+    </div>
+  </div>
+
+  <div id="doctorFields">
+    <h3>Doctor details</h3>
+    <div class="form-row">
+      <div>
+        <label>Department</label>
+        <select name="department_id">
+          {% for d in departments %}
+            <option value="{{ d.id }}" {{ 'selected' if (form.get('department_id')|string) == (d.id|string) }}>{{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Specialisation</label>
+        <input name="specialization" value="{{ form.get('specialization', '') }}">
+      </div>
+      <div>
+        <label>Consultation fee (CNY)</label>
+        <input name="consultation_fee" type="number" step="0.5" min="0" value="{{ form.get('consultation_fee', '50') }}">
+      </div>
+      <div>
+        <label>Room</label>
+        <input name="room" value="{{ form.get('room', '') }}" placeholder="A-101">
+      </div>
+    </div>
+  </div>
+
+  <div class="inline" style="margin-top:18px;">
+    <button class="btn" type="submit">Create account</button>
+    <a class="btn outline" href="{{ url_for('admin.users') }}">Cancel</a>
+  </div>
+</form>
+
+<script>
+const roleSelect = document.getElementById('roleSelect');
+const doctorFields = document.getElementById('doctorFields');
+function sync() { doctorFields.style.display = roleSelect.value === 'doctor' ? 'block' : 'none'; }
+roleSelect.addEventListener('change', sync);
+sync();
+</script>
+{% endblock %}

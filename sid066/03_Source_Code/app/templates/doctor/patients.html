@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My patients &middot; MediCare HMS{% endblock %}
+{% block content %}
+<h1>My patients</h1>
+<p class="sub">Patients who have an appointment with you.</p>
+
+<div class="card" style="padding:6px 0;">
+<table>
+  <thead><tr><th>Code</th><th>Name</th><th>Gender</th><th>Phone</th><th></th></tr></thead>
+  <tbody>
+  {% for p in patients %}
+    <tr>
+      <td class="mono">{{ p.patient_code }}</td>
+      <td>{{ p.full_name }}</td>
+      <td>{{ p.gender or '-' }}</td>
+      <td>{{ p.phone or '-' }}</td>
+      <td class="actions">
+        <a class="btn small outline" href="{{ url_for('doctor.patient_history', patient_id=p.id) }}">History</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No patients yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.full_name }} &middot; MediCare HMS{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>{{ patient.full_name }}</h1>
+    <p class="sub">Patient code <span class="mono">{{ patient.patient_code }}</span></p>
+  </div>
+  <div class="inline">
+    <a class="btn" href="{{ url_for('reception.appointment_new') }}?patient_id={{ patient.id }}">Book appointment</a>
+    <a class="btn outline" href="{{ url_for('reception.patients') }}">Back</a>
+  </div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <h2>Personal details</h2>
+    <dl class="detail-list">
+      <dt>Date of birth</dt><dd>{{ patient.date_of_birth or '-' }}</dd>
+      <dt>Gender</dt><dd>{{ patient.gender or '-' }}</dd>
+      <dt>Blood group</dt><dd>{{ patient.blood_group or 'Unknown' }}</dd>
+      <dt>Phone</dt><dd>{{ patient.phone or '-' }}</dd>
+      <dt>Address</dt><dd>{{ patient.address or '-' }}</dd>
+      <dt>Emergency contact</dt><dd>{{ patient.emergency_contact or '-' }}</dd>
+      <dt>Registered</dt><dd>{{ patient.registered_at|pretty_datetime }}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Billing summary</h2>
+    <table>
+      <thead><tr><th>Bill</th><th>Issued</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for b in bills %}
+        <tr>
+          <td>#{{ b.id }}</td>
+          <td>{{ b.issued_at|pretty_datetime }}</td>
+          <td>{{ b.total_amount|money }}</td>
+          <td><span class="badge status-{{ b.status }}">{{ b.status }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">No bills.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h2>Visits and medical records</h2>
+<div class="card">
+  {% for r in records %}
+    <div class="timeline">
+      <div class="item">
+        <strong>{{ r.visit_date|pretty_date }}</strong> &middot; {{ r.doctor_name }}<br>
+        <span class="badge">Diagnosis</span> {{ r.diagnosis }}
+        {% if r.notes %}<p class="hint">{{ r.notes }}</p>{% endif %}
+        {% if r.follow_up_date %}<p class="hint">Follow-up: {{ r.follow_up_date|pretty_date }}</p>{% endif %}
+      </div>
+    </div>
+  {% else %}
+    <p class="empty">No completed visits yet.</p>
+  {% endfor %}
+</div>
+
+<h2>Appointment history</h2>
+<div class="card" style="padding:6px 0;">
+<table>
+  <thead><tr><th>Date</th><th>Time</th><th>Doctor</th><th>Department</th><th>Reason</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for a in appointments %}
+    <tr>
+      <td>{{ a.appointment_date|pretty_date }}</td>
+      <td>{{ a.time_slot }}</td>
+      <td>{{ a.doctor_name }}</td>
+      <td>{{ a.department }}</td>
+      <td>{{ a.reason or '-' }}</td>
+      <td><span class="badge status-{{ a.status }}">{{ a.status }}</span></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">No appointments.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

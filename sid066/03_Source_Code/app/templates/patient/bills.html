@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}My bills &middot; MediCare HMS{% endblock %}
+{% block content %}
+<h1>My bills</h1>
+<p class="sub">Pay outstanding bills here. Payment is simulated for the prototype.</p>
+
+<div class="card" style="padding:6px 0;">
+<table>
+  <thead><tr><th>Bill</th><th>Issued</th><th>Total</th><th>Status</th><th>Paid on</th><th></th></tr></thead>
+  <tbody>
+  {% for b in bills %}
+    <tr>
+      <td class="mono">#{{ b.id }}</td>
+      <td>{{ b.issued_at|pretty_datetime }}</td>
+      <td>{{ b.total_amount|money }} CNY</td>
+      <td><span class="badge status-{{ b.status }}">{{ b.status }}</span></td>
+      <td>{{ b.paid_at|pretty_datetime if b.paid_at else '-' }}</td>
+      <td class="actions">
+        <a class="btn small outline" href="{{ url_for('patient.bill_detail', bill_id=b.id) }}">View</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">You have no bills.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

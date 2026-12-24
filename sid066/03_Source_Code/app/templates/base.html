@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MediCare HMS{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('auth.dashboard') if user.id else url_for('auth.login') }}">
+    <span class="brand-icon">+</span> MediCare <small>HMS</small>
+  </a>
+
+  {% if user.id %}
+  <nav class="nav">
+    <a href="{{ url_for('auth.dashboard') }}">Dashboard</a>
+    {% if user.role == 'admin' %}
+      <a href="{{ url_for('admin.users') }}">Staff</a>
+      <a href="{{ url_for('reception.patients') }}">Patients</a>
+      <a href="{{ url_for('reception.appointments') }}">Appointments</a>
+      <a href="{{ url_for('reception.bills') }}">Bills</a>
+      <a href="{{ url_for('admin.departments') }}">Departments</a>
+      <a href="{{ url_for('admin.medicines') }}">Medicines</a>
+      <a href="{{ url_for('admin.reports') }}">Reports</a>
+    {% elif user.role == 'receptionist' %}
+      <a href="{{ url_for('reception.patients') }}">Patients</a>
+      <a href="{{ url_for('reception.appointments') }}">Appointments</a>
+      <a href="{{ url_for('reception.bills') }}">Bills</a>
+      <a href="{{ url_for('admin.reports') }}">Reports</a>
+    {% elif user.role == 'doctor' %}
+      <a href="{{ url_for('doctor.queue') }}">My Queue</a>
+      <a href="{{ url_for('doctor.patients') }}">My Patients</a>
+    {% elif user.role == 'patient' %}
+      <a href="{{ url_for('patient.appointment_new') }}">Book Appointment</a>
+      <a href="{{ url_for('patient.appointments') }}">My Appointments</a>
+      <a href="{{ url_for('patient.prescriptions') }}">Prescriptions</a>
+      <a href="{{ url_for('patient.bills') }}">Bills</a>
+      <a href="{{ url_for('patient.profile') }}">Profile</a>
+    {% endif %}
+  </nav>
+
+  <div class="userbox">
+    {% if notices %}
+      <details class="bell">
+        <summary>🔔 {{ notices|length }}</summary>
+        <div class="bell-panel">
+          {% for n in notices %}<p>{{ n.message }}</p>{% endfor %}
+        </div>
+      </details>
+    {% endif %}
+    <span class="who">{{ user.name }} <span class="badge role-{{ user.role }}">{{ user.role }}</span></span>
+    <a class="btn ghost small" href="{{ url_for('auth.logout') }}">Sign out</a>
+  </div>
+  {% endif %}
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flashes">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  MediCare Hospital Management System &middot; YN3012180058 Introduction to Software Engineering
+</footer>
+</body>
+</html>

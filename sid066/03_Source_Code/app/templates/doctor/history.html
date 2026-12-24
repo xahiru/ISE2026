@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Medical history &middot; MediCare HMS{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>{{ patient.full_name }}</h1>
+    <p class="sub">{{ patient.patient_code }} &middot; {{ patient.gender or '?' }} &middot;
+      blood {{ patient.blood_group or 'unknown' }} &middot; born {{ patient.date_of_birth or '-' }}</p>
+  </div>
+  <a class="btn outline" href="{{ url_for('doctor.patients') }}">Back</a>
+</div>
+
+{% for d in details %}
+  <div class="card">
+    <h3>{{ d.record.visit_date|pretty_date }} &middot; {{ d.record.doctor_name }}</h3>
+    <p><span class="badge">Diagnosis</span> {{ d.record.diagnosis }}</p>
+    {% if d.record.notes %}<p class="hint">{{ d.record.notes }}</p>{% endif %}
+    {% if d.medicines %}
+      <table>
+        <thead><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Days</th><th>Qty</th></tr></thead>
+        <tbody>
+        {% for it in d.medicines %}
+          <tr>
+            <td>{{ it.medicine_name }}</td>
+            <td>{{ it.dosage }}</td>
+            <td>{{ it.frequency }}</td>
+            <td>{{ it.duration_days }}</td>
+            <td>{{ it.quantity }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="hint">No medicines prescribed.</p>
+    {% endif %}
+    {% if d.record.follow_up_date %}
+      <p class="hint">Follow-up: {{ d.record.follow_up_date|pretty_date }}</p>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="card"><p class="empty">This patient has no medical records yet.</p></div>
+{% endfor %}
+{% endblock %}
