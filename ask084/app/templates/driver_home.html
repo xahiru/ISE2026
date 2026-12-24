@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Welcome, {{ session['name'] }}</h1>
+<div class="card">
+  <p>Vehicle: {{ driver.vehicle_model }} ({{ driver.vehicle_plate }})</p>
+  <p>Approval: <strong>{{ driver.approval_status }}</strong> · Status: <strong>{{ driver.driver_status }}</strong></p>
+  {% if driver.approval_status != 'APPROVED' %}
+    <p>You cannot go online until an administrator approves your account.</p>
+  {% endif %}
+</div>
+
+{% if offer %}
+<div class="card offer" style="margin-top:12px">
+  <h2>New ride request</h2>
+  <p>{{ offer.pickup_name }} <strong>to</strong> {{ offer.dest_name }}</p>
+  <p>Fare ¥{{ offer.estimated_fare }} · Trip {{ offer.distance_km }} km · {{ offer.km_to_pickup }} km to pickup</p>
+  <p><strong>{{ offer.seconds_left }} s left to respond</strong></p>
+  <form method="post" action="{{ url_for('driver.answer_offer', ride_id=offer.ride_id, action='accept') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Accept</button></form>
+  <form method="post" action="{{ url_for('driver.answer_offer', ride_id=offer.ride_id, action='reject') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="danger">Reject</button></form>
+</div>
+{% endif %}
+
+{% if active %}
+<div class="card" style="margin-top:12px">
+  <h2>Current trip #{{ active.id }}</h2>
+  <p>Passenger: {{ active.passenger_name }}</p>
+  <p>{{ active.pickup_name }} <strong>to</strong> {{ active.dest_name }} · ¥{{ active.estimated_fare }}</p>
+  <p>Status: <strong>{{ active.status }}</strong></p>
+  {% if active.status == 'DRIVER_ARRIVING' %}
+    <form method="post" action="{{ url_for('driver.start', ride_id=active.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Start trip (passenger is in the car)</button></form>
+  {% elif active.status == 'IN_PROGRESS' %}
+    <form method="post" action="{{ url_for('driver.complete', ride_id=active.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Complete trip (at destination)</button></form>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if driver.approval_status == 'APPROVED' and driver.driver_status != 'ON_TRIP' %}
+<div class="card" style="margin-top:12px">
+  <form method="post" action="{{ url_for('driver.online') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>My location (simulated GPS)
+      <select name="place_id" required>
+        {% for p in places %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">{% if driver.driver_status == 'OFFLINE' %}Go online{% else %}Update location{% endif %}</button>
+  </form>
+  {% if driver.driver_status == 'ONLINE_AVAILABLE' %}
+  <form method="post" action="{{ url_for('driver.offline') }}" style="margin-top:8px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="danger">Go offline</button></form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

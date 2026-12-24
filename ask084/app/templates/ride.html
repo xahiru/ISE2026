@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Ride #{{ r.id }} - YunRide{% endblock %}
+{% block content %}
+<h1>Ride #{{ r.id }}</h1>
+<div class="card">
+  <p><span class="badge {{ r.status }}">{{ r.status }}</span></p>
+  <p>{{ r.pickup_name }} <strong>to</strong> {{ r.dest_name }}</p>
+  <p>Distance {{ r.distance_km }} km · Estimated fare ¥{{ r.estimated_fare }}</p>
+
+  {% if r.status == 'REQUESTED' %}
+    <p>Looking for a driver nearby... (offer {{ r.offers_made }} of 3)</p>
+  {% endif %}
+
+  {% if r.driver_id and r.status in ('MATCHED','DRIVER_ARRIVING','IN_PROGRESS','COMPLETED') %}
+    <hr>
+    <h2>Your driver</h2>
+    <p>{{ r.driver_name }} · {{ r.vehicle_model }} · {{ r.vehicle_plate }}</p>
+    <p>Rating: {% if r.driver_rating %}{{ r.driver_rating }} / 5{% else %}New driver{% endif %}</p>
+  {% endif %}
+
+  {% if tracking %}
+    <p><strong>Driver position (simulated):</strong> {{ tracking.lat }}, {{ tracking.lng }}</p>
+    <progress value="{{ tracking.percent }}" max="100"></progress>
+    {% if tracking.arrived %}
+      <p>Your driver has arrived at the pickup point.</p>
+    {% else %}
+      <p>{{ tracking.remaining_km }} km away · about {{ tracking.eta_seconds }} s</p>
+    {% endif %}
+  {% endif %}
+
+  {% if r.status == 'IN_PROGRESS' %}<p>Your trip is in progress.</p>{% endif %}
+
+  {% if r.status == 'COMPLETED' %}
+    <hr>
+    <h2>Final fare: ¥{{ r.final_fare }}</h2>
+    <p>Payment: <strong>{{ r.payment_status }}</strong></p>
+    {% if r.payment_status == 'UNPAID' %}
+      <form method="post" action="{{ url_for('passenger.pay', ride_id=r.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label><input type="checkbox" name="simulate" value="decline" style="width:auto">
+          Demo only: make the simulated payment service decline this attempt</label>
+        <button type="submit">Pay ¥{{ r.final_fare }}</button>
+      </form>
+      <p><small>Attempt {{ payments|length + 1 }} of {{ max_attempts }}</small></p>
+    {% elif r.payment_status == 'PAYMENT_FAILED' %}
+      <p>Payment failed {{ max_attempts }} times. New rides are blocked until support settles it.</p>
+    {% elif r.payment_status == 'PAID' %}
+      {% if r.my_stars %}
+        <p>You rated this driver {{ r.my_stars }} / 5.</p>
+      {% else %}
+        <form method="post" action="{{ url_for('passenger.rate', ride_id=r.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>Rate your driver
+            <select name="stars" required>
+              <option value="">Choose 1 to 5</option>
+              {% for s in [5,4,3,2,1] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+            </select>
+          </label>
+          <button type="submit">Submit rating</button>
+        </form>
+      {% endif %}
+    {% endif %}
+    {% if payments %}
+      <p><small>Payment attempts:
+        {% for p in payments %}#{{ p.attempt_no }} {{ p.result }}{% if not loop.last %}, {% endif %}{% endfor %}</small></p>
+    {% endif %}
+  {% endif %}
+
+  {% if r.status == 'CANCELLED' %}
+    <p>Reason: {{ r.cancel_reason }}</p>
+    {% if r.cancel_reason == 'NO_DRIVER_AVAILABLE' %}
+      <p>No driver was available. You were not charged.</p>
+    {% endif %}
+    <p>Cancellation fee: ¥{{ r.cancellation_fee }}</p>
+  {% endif %}
+
+  {% if r.status in ('REQUESTED','MATCHED','DRIVER_ARRIVING') %}
+    <form method="post" action="{{ url_for('passenger.cancel', ride_id=r.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="danger">Cancel ride</button>
+    </form>
+    <p><small>Free to cancel within {{ free_minutes }} minutes of being matched. After that a ¥{{ fee }} fee applies.</small></p>
+  {% endif %}
+</div>
+<p><a href="{{ url_for('passenger.home') }}">Back</a></p>
+{% endblock %}

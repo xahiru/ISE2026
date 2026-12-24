@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Cancel this ride?</h1>
+<div class="card">
+  <p>More than 2 minutes have passed since your driver was matched.
+     A cancellation fee of <strong>¥{{ fee }}</strong> applies.</p>
+  <form method="post" action="{{ url_for('passenger.cancel', ride_id=ride_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="accept_fee" value="1">
+    <button type="submit" class="danger">Cancel and accept ¥{{ fee }} fee</button>
+  </form>
+  <p><a class="btn" href="{{ url_for('passenger.ride', ride_id=ride_id) }}">Keep ride</a></p>
+</div>
+{% endblock %}

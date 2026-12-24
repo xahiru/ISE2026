@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Trips - YunRide{% endblock %}
+{% block content %}
+<h1>All trips</h1>
+<form method="get" class="card">
+  <label>Status
+    <select name="status">
+      <option value="">All</option>
+      {% for s in ['REQUESTED','MATCHED','DRIVER_ARRIVING','IN_PROGRESS','COMPLETED','CANCELLED'] %}
+        <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>From date <input type="date" name="date_from" value="{{ date_from }}"></label>
+  <label>To date <input type="date" name="date_to" value="{{ date_to }}"></label>
+  <button type="submit">Filter</button>
+</form>
+<div class="card scroll" style="margin-top:12px">
+<table>
+  <tr><th>#</th><th>Date</th><th>Passenger</th><th>Driver</th><th>Route</th><th>Fare</th><th>Status</th><th>Payment</th><th></th></tr>
+  {% for t in trips %}
+  <tr>
+    <td>{{ t.id }}</td><td>{{ t.requested_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td>{{ t.passenger_name }}</td><td>{{ t.driver_name or '-' }}</td>
+    <td>{{ t.pickup_name }} → {{ t.dest_name }}</td>
+    <td>{% if t.final_fare is not none %}¥{{ t.final_fare }}{% else %}¥{{ t.estimated_fare }} (est.){% endif %}
+        {% if t.cancellation_fee > 0 %}<br>cancel fee ¥{{ t.cancellation_fee }}{% endif %}</td>
+    <td>{{ t.status }}{% if t.cancel_reason %}<br><small>{{ t.cancel_reason }}</small>{% endif %}</td>
+    <td>{{ t.payment_status if t.status == 'COMPLETED' else '-' }}</td>
+    <td>{% if t.payment_status == 'PAYMENT_FAILED' %}
+      <form method="post" action="{{ url_for('admin.settle', ride_id=t.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small" type="submit">Mark settled</button></form>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="9">No trips found.</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

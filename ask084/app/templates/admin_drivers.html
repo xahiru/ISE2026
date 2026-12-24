@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Drivers - YunRide{% endblock %}
+{% block content %}
+<h1>Driver approvals</h1>
+<div class="card scroll">
+<table>
+  <tr><th>Name</th><th>Phone</th><th>Vehicle</th><th>Approval</th><th>Status</th><th></th></tr>
+  {% for d in drivers %}
+  <tr>
+    <td>{{ d.name }}</td><td>{{ d.phone }}</td><td>{{ d.vehicle_model }} {{ d.vehicle_plate }}</td>
+    <td>{{ d.approval_status }}</td><td>{{ d.driver_status }}</td>
+    <td>
+      {% if d.approval_status != 'APPROVED' %}
+      <form method="post" action="{{ url_for('admin.approval', user_id=d.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="decision" value="APPROVED"><button class="small" type="submit">Approve</button></form>
+      {% endif %}
+      {% if d.approval_status != 'REJECTED' %}
+      <form method="post" action="{{ url_for('admin.approval', user_id=d.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="decision" value="REJECTED"><button class="small danger" type="submit">Reject</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

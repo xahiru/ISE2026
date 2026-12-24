@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Ride history - YunRide{% endblock %}
+{% block content %}
+<h1>Ride history</h1>
+<div class="card scroll">
+{% if rides %}
+<table>
+  <tr><th>Date</th><th>Route</th><th>Fare</th><th>Status</th><th>Payment</th><th></th></tr>
+  {% for r in rides %}
+  <tr>
+    <td>{{ r.requested_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td>{{ r.pickup_name }} → {{ r.dest_name }}</td>
+    <td>{% if r.final_fare is not none %}¥{{ r.final_fare }}{% elif r.status == 'CANCELLED' %}fee ¥{{ r.cancellation_fee }}{% else %}¥{{ r.estimated_fare }} (est.){% endif %}</td>
+    <td>{{ r.status }}</td>
+    <td>{{ r.payment_status if r.status == 'COMPLETED' else '-' }}</td>
+    <td><a href="{{ url_for('passenger.ride', ride_id=r.id) }}">Open</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p>No rides yet.</p>{% endif %}
+</div>
+<p><a href="{{ url_for('passenger.home') }}">Back</a></p>
+{% endblock %}
