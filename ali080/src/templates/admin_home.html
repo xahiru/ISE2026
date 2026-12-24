@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>Hospital overview</h1>
+
+<div class="stats">
+  <div class="stat"><span>{{ stats['patients'] }}</span>Patients</div>
+  <div class="stat"><span>{{ stats['doctors'] }}</span>Doctors</div>
+  <div class="stat"><span>{{ stats['appointments'] }}</span>Appointments</div>
+  <div class="stat"><span>{{ '%.2f'|format(money['paid']) }}</span>Revenue (paid)</div>
+  <div class="stat"><span>{{ '%.2f'|format(money['unpaid']) }}</span>Outstanding (unpaid)</div>
+</div>
+
+<div class="two section">
+  <section class="card">
+    <h2>Appointments by status</h2>
+    <table>
+      <tr><th>Status</th><th>Count</th></tr>
+      {% for status in ['booked', 'completed', 'cancelled'] %}
+        <tr><td><span class="badge {{ status }}">{{ status }}</span></td><td>{{ by_status.get(status, 0) }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="hint">Bills issued: {{ money['bills'] }}</p>
+  </section>
+
+  <section class="card">
+    <h2>Appointments per doctor</h2>
+    {% if per_doctor %}
+    <table>
+      <tr><th>Doctor</th><th>Specialty</th><th>Total</th><th>Completed</th></tr>
+      {% for d in per_doctor %}
+        <tr><td>{{ d['full_name'] }}</td><td>{{ d['specialty'] }}</td><td>{{ d['total'] }}</td><td>{{ d['completed'] }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="empty">No doctors yet.</p>{% endif %}
+  </section>
+</div>
+
+<div class="card section">
+  <h2>Recent activity</h2>
+  {% if recent %}
+  <table>
+    <tr><th>Time</th><th>User</th><th>Action</th></tr>
+    {% for r in recent %}
+      <tr><td>{{ r['timestamp'] }}</td><td>{{ r['username'] or '-' }}</td><td>{{ r['action'] }}</td></tr>
+    {% endfor %}
+  </table>
+  <p><a href="{{ url_for('admin.audit') }}">Full audit log &rarr;</a></p>
+  {% else %}<p class="empty">Nothing recorded yet.</p>{% endif %}
+</div>
+{% endblock %}

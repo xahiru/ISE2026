@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>User accounts</h1>
+<p class="actions">
+  <a class="btn" href="{{ url_for('admin.new_user') }}">Add admin or receptionist</a>
+  <a class="btn secondary" href="{{ url_for('admin.new_doctor') }}">Add doctor</a>
+</p>
+<p class="actions">
+  {% for key, label in [('', 'All'), ('admin', 'Admins'), ('doctor', 'Doctors'), ('receptionist', 'Receptionists'), ('patient', 'Patients')] %}
+    <a class="btn small {{ '' if role == key else 'secondary' }}" href="{{ url_for('admin.users', role=key) }}">{{ label }}</a>
+  {% endfor %}
+</p>
+<div class="card">
+  <table>
+    <tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th></th></tr>
+    {% for u in rows %}
+      <tr>
+        <td>{{ u['username'] }}</td><td>{{ u['full_name'] or '' }}</td><td>{{ u['role'] }}</td>
+        <td>
+          <span class="badge {{ 'booked' if u['is_active'] else 'cancelled' }}">{{ 'active' if u['is_active'] else 'deactivated' }}</span>
+          {% if u['locked_until'] and u['locked_until'] > now %}<span class="badge cancelled">locked</span>{% endif %}
+        </td>
+        <td><a class="btn small secondary" href="{{ url_for('admin.user_detail', user_id=u['id']) }}">Manage</a></td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

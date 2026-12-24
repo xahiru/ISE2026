@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Reception{% endblock %}
+{% block content %}
+<h1>Reception</h1>
+<p class="actions">
+  <a class="btn" href="{{ url_for('reception.new_patient') }}">Register a patient</a>
+  <a class="btn secondary" href="{{ url_for('reception.patients') }}">Find a patient</a>
+  <a class="btn secondary" href="{{ url_for('reception.bills') }}">Unpaid bills ({{ unpaid['n'] }} &middot; {{ '%.2f'|format(unpaid['total']) }})</a>
+</p>
+
+<div class="card">
+  <h2>Today's appointments</h2>
+  {% if todays %}
+  <table>
+    <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th></tr>
+    {% for a in todays %}
+      <tr><td>{{ a['time_slot'] }}</td>
+          <td><a href="{{ url_for('reception.patient_detail', patient_id=a['patient_id']) }}">{{ a['patient'] }}</a></td>
+          <td>{{ a['doctor'] }}</td>
+          <td><span class="badge {{ a['status'] }}">{{ a['status'] }}</span></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p class="empty">No appointments today.</p>
+  {% endif %}
+</div>
+{% endblock %}

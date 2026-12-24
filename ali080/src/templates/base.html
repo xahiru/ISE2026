@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} - Hospital Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">&#10133; Hospital Management System</a>
+    <nav>
+      {% if g.user %}
+        {% if g.user['role'] == 'patient' %}
+          <a href="{{ url_for('patient.dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('appointments.doctors') }}">Doctors</a>
+          <a href="{{ url_for('appointments.my_appointments') }}">My appointments</a>
+          <a href="{{ url_for('patient.records') }}">Records</a>
+          <a href="{{ url_for('patient.prescriptions') }}">Prescriptions</a>
+          <a href="{{ url_for('patient.bills') }}">Bills</a>
+          <a href="{{ url_for('patient.profile') }}">Profile</a>
+        {% elif g.user['role'] == 'doctor' %}
+          <a href="{{ url_for('doctor.home') }}">My day</a>
+          <a href="{{ url_for('doctor.patients') }}">Patients</a>
+        {% elif g.user['role'] == 'receptionist' %}
+          <a href="{{ url_for('reception.home') }}">Reception</a>
+          <a href="{{ url_for('reception.patients') }}">Patients</a>
+          <a href="{{ url_for('reception.bills') }}">Bills</a>
+        {% elif g.user['role'] == 'admin' %}
+          <a href="{{ url_for('admin.home') }}">Overview</a>
+          <a href="{{ url_for('admin.users') }}">Users</a>
+          <a href="{{ url_for('admin.doctors') }}">Doctors</a>
+          <a href="{{ url_for('admin.audit') }}">Audit log</a>
+        {% endif %}
+        <span class="who">{{ g.user['username'] }} ({{ g.user['role'] }})</span>
+        <a href="{{ url_for('auth.logout') }}">Log out</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+        <a href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

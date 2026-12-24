@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<h1>Find a patient</h1>
+<form method="get" class="card row">
+  <div>
+    <label for="q">Name or patient ID</label>
+    <input id="q" name="q" value="{{ q }}" placeholder="e.g. Demo or 1" autofocus>
+  </div>
+  <button type="submit">Search</button>
+</form>
+
+{% if rows is not none %}
+<div class="card section">
+  {% if rows %}
+  <table>
+    <tr><th>Patient ID</th><th>Name</th><th>Date of birth</th><th>Phone</th><th></th></tr>
+    {% for p in rows %}
+      <tr><td>{{ p['id'] }}</td><td>{{ p['full_name'] }}</td><td>{{ p['date_of_birth'] or '' }}</td>
+          <td>{{ p['phone'] or '' }}</td>
+          <td><a class="btn small" href="{{ url_for('doctor.patient_history', patient_id=p['id']) }}">View history</a></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p class="empty">No patients found.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

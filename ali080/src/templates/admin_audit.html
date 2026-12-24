@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<form method="get" class="card row">
+  <div>
+    <label for="patient_id">Only this patient ID (optional)</label>
+    <input id="patient_id" name="patient_id" value="{{ patient_id or '' }}">
+  </div>
+  <button type="submit">Filter</button>
+</form>
+<div class="card section">
+  {% if rows %}
+  <table>
+    <tr><th>Time</th><th>User</th><th>Action</th><th>Patient</th></tr>
+    {% for r in rows %}
+      <tr><td>{{ r['timestamp'] }}</td><td>{{ r['username'] or '-' }}</td><td>{{ r['action'] }}</td>
+          <td>{% if r['patient'] %}{{ r['patient'] }} (ID {{ r['patient_id'] }}){% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="hint">Showing the latest {{ rows|length }} entries.</p>
+  {% else %}
+    <p class="empty">No entries.</p>
+  {% endif %}
+</div>
+{% endblock %}

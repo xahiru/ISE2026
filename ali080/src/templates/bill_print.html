@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Receipt' if bill['status'] == 'paid' else 'Bill' }} #{{ bill['id'] }}{% endblock %}
+{% block content %}
+<div class="card invoice">
+  <h1>Hospital Management System</h1>
+  <h2>{{ 'Receipt' if bill['status'] == 'paid' else 'Bill' }} #{{ bill['id'] }}</h2>
+  <table>
+    <tr><td>Patient</td><td>{{ bill['patient'] }} (ID {{ bill['patient_id'] }})</td></tr>
+    <tr><td>Doctor</td><td>{{ bill['doctor'] }} - {{ bill['specialty'] }}</td></tr>
+    <tr><td>Visit</td><td>{{ bill['appt_date'] }} at {{ bill['time_slot'] }}</td></tr>
+    <tr><td>Consultation fee</td><td>{{ '%.2f'|format(bill['consultation_fee']) }}</td></tr>
+    <tr><td>Other charges {% if bill['other_note'] %}({{ bill['other_note'] }}){% endif %}</td>
+        <td>{{ '%.2f'|format(bill['other_charges']) }}</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>{{ '%.2f'|format(bill['amount']) }}</strong></td></tr>
+    <tr><td>Status</td><td>{{ bill['status']|upper }}</td></tr>
+    {% if bill['status'] == 'paid' %}
+      <tr><td>Paid</td><td>{{ bill['paid_at'] }} - {{ methods.get(bill['payment_method'], bill['payment_method']) }}</td></tr>
+      <tr><td>Reference</td><td>{{ bill['payment_reference'] }}</td></tr>
+    {% endif %}
+  </table>
+  <p class="no-print actions">
+    <button type="button" class="btn small" onclick="window.print()">Print</button>
+    <a class="btn small secondary" href="{{ back_url }}">Back</a>
+  </p>
+</div>
+{% endblock %}

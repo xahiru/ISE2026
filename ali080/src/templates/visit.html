@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Visit{% endblock %}
+{% block content %}
+<h1>Visit: {{ appt['full_name'] }}</h1>
+<p class="hint">Patient ID {{ appt['patient_id'] }}
+  {% if age is not none %}&middot; {{ age }} years{% endif %}
+  &middot; {{ appt['gender'] or '' }} &middot; {{ appt['appt_date'] }} at {{ appt['time_slot'] }}</p>
+
+<div class="two">
+  <form method="post" class="card">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Diagnosis and notes</h2>
+    <label for="diagnosis">Diagnosis</label>
+    <input id="diagnosis" name="diagnosis" value="{{ form.get('diagnosis', '') }}" required autofocus>
+    <label for="notes">Notes</label>
+    <textarea id="notes" name="notes">{{ form.get('notes', '') }}</textarea>
+
+    <h2 class="section">Prescription (leave unused lines empty)</h2>
+    <table>
+      <tr><th>Medicine</th><th>Dosage</th><th>Duration</th></tr>
+      {% for i in rows %}
+        <tr>
+          <td><input name="med_{{ i }}" value="{{ form.get('med_' ~ i, '') }}"></td>
+          <td><input name="dose_{{ i }}" value="{{ form.get('dose_' ~ i, '') }}" placeholder="e.g. 500 mg, 3x daily"></td>
+          <td><input name="dur_{{ i }}" value="{{ form.get('dur_' ~ i, '') }}" placeholder="e.g. 5 days"></td>
+        </tr>
+      {% endfor %}
+    </table>
+    <button type="submit">Save visit</button>
+  </form>
+
+  <section class="card">
+    <h2>Previous visits</h2>
+    {% if previous %}
+      {% for item in previous %}
+        <div class="record">
+          <h3>{{ item.record['diagnosis'] }}</h3>
+          <div class="meta">{{ item.record['created_at'] }} &middot; {{ item.record['doctor'] }}</div>
+          {% if item.record['notes'] %}<p>{{ item.record['notes'] }}</p>{% endif %}
+          {% for m in item.prescriptions %}
+            <div class="meta">&#8226; {{ m['medicine'] }} - {{ m['dosage'] }} - {{ m['duration'] }}</div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      <a href="{{ url_for('doctor.patient_history', patient_id=appt['patient_id']) }}">Full history</a>
+    {% else %}
+      <p class="empty">No previous visits.</p>
+    {% endif %}
+  </section>
+</div>
+<p><a href="{{ url_for('doctor.home') }}">&larr; Back to my day</a></p>
+{% endblock %}

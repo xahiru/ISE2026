@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My appointments{% endblock %}
+{% block content %}
+<h1>My appointments</h1>
+<p class="actions"><a class="btn" href="{{ url_for('appointments.book') }}">Book an appointment</a></p>
+
+<div class="card">
+  <h2>Upcoming</h2>
+  {% if upcoming %}
+  <table>
+    <tr><th>Date</th><th>Time</th><th>Doctor</th><th></th></tr>
+    {% for a in upcoming %}
+      <tr>
+        <td>{{ a['appt_date'] }}</td><td>{{ a['time_slot'] }}</td>
+        <td>{{ a['doctor'] }} <small>({{ a['specialty'] }})</small></td>
+        <td>
+          <a class="btn small secondary" href="{{ url_for('appointments.reschedule', appt_id=a['id']) }}">Reschedule</a>
+          <form class="inline" method="post" action="{{ url_for('appointments.cancel', appt_id=a['id']) }}"
+                onsubmit="return confirm('Cancel this appointment?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn danger small">Cancel</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p class="empty">No upcoming appointments.</p>
+  {% endif %}
+</div>
+
+<div class="card section">
+  <h2>History</h2>
+  {% if history %}
+  <table>
+    <tr><th>Date</th><th>Time</th><th>Doctor</th><th>Status</th></tr>
+    {% for a in history %}
+      <tr><td>{{ a['appt_date'] }}</td><td>{{ a['time_slot'] }}</td><td>{{ a['doctor'] }}</td>
+          <td><span class="badge {{ a['status'] }}">{{ a['status'] }}</span></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p class="empty">Nothing here yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

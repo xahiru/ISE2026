@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}My bills{% endblock %}
+{% block content %}
+<h1>My bills</h1>
+<div class="card">
+  {% if rows %}
+  <table>
+    <tr><th>Visit date</th><th>Doctor</th><th>Amount</th><th>Status</th><th></th></tr>
+    {% for b in rows %}
+      <tr><td>{{ b['appt_date'] }}</td><td>{{ b['doctor'] }}</td><td>{{ '%.2f'|format(b['amount']) }}</td>
+          <td><span class="badge {{ 'booked' if b['status'] == 'paid' else 'cancelled' }}">{{ b['status'] }}</span></td>
+          <td><a class="btn small secondary" href="{{ url_for('patient.bill_view', bill_id=b['id']) }}">View</a></td></tr>
+    {% endfor %}
+  </table>
+  <p class="hint">Payments are taken at the reception desk.</p>
+  {% else %}
+    <p class="empty">You have no bills yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

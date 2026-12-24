@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>My profile</h1>
+  <p class="hint">Patient ID: <strong>{{ patient['id'] }}</strong> &middot;
+     Date of birth: {{ patient['date_of_birth'] }} &middot; Gender: {{ patient['gender'] }}</p>
+  <form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="full_name">Full name</label>
+    <input id="full_name" name="full_name" value="{{ patient['full_name'] }}" required>
+    <label for="phone">Phone</label>
+    <input id="phone" name="phone" value="{{ patient['phone'] or '' }}" required>
+    <label for="address">Address</label>
+    <input id="address" name="address" value="{{ patient['address'] or '' }}">
+    <button type="submit">Save changes</button>
+  </form>
+</div>
+{% endblock %}

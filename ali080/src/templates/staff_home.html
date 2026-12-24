@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Welcome, {{ g.user['username'] }}</h1>
+  <p>You are logged in as <strong>{{ g.user['role'] }}</strong>.</p>
+  <p class="empty">Your screens will be added in the next stages of the project.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Bill #{{ bill['id'] }}{% endblock %}
+{% block content %}
+<h1>Bill #{{ bill['id'] }}
+  <span class="badge {{ 'booked' if bill['status'] == 'paid' else 'cancelled' }}">{{ bill['status'] }}</span></h1>
+<p class="hint">{{ bill['patient'] }} &middot; visit on {{ bill['appt_date'] }} with {{ bill['doctor'] }}</p>
+
+<div class="two">
+  <section class="card">
+    <h2>Charges</h2>
+    {% if bill['status'] == 'unpaid' %}
+      <form method="post" action="{{ url_for('reception.bill_edit', bill_id=bill['id']) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="consultation_fee">Consultation fee</label>
+        <input id="consultation_fee" name="consultation_fee" value="{{ '%.2f'|format(bill['consultation_fee']) }}" required>
+        <label for="other_charges">Other charges</label>
+        <input id="other_charges" name="other_charges" value="{{ '%.2f'|format(bill['other_charges']) }}">
+        <label for="other_note">Note (what the other charges are for)</label>
+        <input id="other_note" name="other_note" value="{{ bill['other_note'] or '' }}">
+        <button type="submit">Update bill</button>
+      </form>
+    {% else %}
+      <table>
+        <tr><td>Consultation fee</td><td>{{ '%.2f'|format(bill['consultation_fee']) }}</td></tr>
+        <tr><td>Other charges {% if bill['other_note'] %}<small>({{ bill['other_note'] }})</small>{% endif %}</td>
+            <td>{{ '%.2f'|format(bill['other_charges']) }}</td></tr>
+      </table>
+    {% endif %}
+    <p class="total">Total: <strong>{{ '%.2f'|format(bill['amount']) }}</strong></p>
+  </section>
+
+  <section class="card">
+    <h2>Payment</h2>
+    {% if bill['status'] == 'unpaid' %}
+      <form method="post" action="{{ url_for('reception.bill_pay', bill_id=bill['id']) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="method">Payment method (simulated)</label>
+        <select id="method" name="method">
+          {% for key, label in methods.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+        </select>
+        <button type="submit">Take payment of {{ '%.2f'|format(bill['amount']) }}</button>
+      </form>
+    {% else %}
+      <p>Paid on <strong>{{ bill['paid_at'] }}</strong> by {{ methods.get(bill['payment_method'], bill['payment_method']) }}.</p>
+      <p>Reference: <strong>{{ bill['payment_reference'] }}</strong></p>
+    {% endif %}
+    <p class="actions"><a class="btn secondary" href="{{ url_for('reception.bill_print', bill_id=bill['id']) }}">
+      {{ 'Print receipt' if bill['status'] == 'paid' else 'Print bill' }}</a></p>
+  </section>
+</div>
+<p><a href="{{ url_for('reception.patient_detail', patient_id=bill['patient_id']) }}">&larr; Back to patient</a></p>
+{% endblock %}
