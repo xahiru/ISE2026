@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<h1>My orders</h1>
+{% if not orders %}<p>No orders yet. <a href="/">Order something tasty.</a></p>{% else %}
+<table>{% for o in orders %}<tr><td><a href="/order/{{ o.id }}">CB-{{ '%04d'|format(o.id) }}</a></td><td>{{ o.created_at }}</td><td>{{ o.status }}</td><td>{{ o.total|money }}</td></tr>{% endfor %}</table>{% endif %}
+{% endblock %}

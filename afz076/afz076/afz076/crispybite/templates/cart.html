@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<h1>Your cart</h1>
+{% if not cart %}<p>Your cart is empty. <a href="/">Browse the menu</a> to add something.</p>{% else %}
+<table>{% for c in cart %}<tr><td><b>{{ c.name }}</b><br><small>{{ c.details }}</small></td>
+<td><form method="post" action="/cart/update/{{ loop.index0 }}" class="inline"><button name="delta" value="-1">-</button> {{ c.qty }} <button name="delta" value="1">+</button></form></td>
+<td>{{ (c.unit * c.qty)|money }}</td></tr>{% endfor %}
+<tr><th colspan="2">Subtotal</th><th>{{ sub|money }}</th></tr></table><p><a class="btn" href="/checkout">Go to checkout</a></p>{% endif %}
+{% endblock %}

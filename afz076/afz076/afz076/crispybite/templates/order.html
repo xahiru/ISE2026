@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}<h1>Order CB-{{ '%04d'|format(o.id) }}</h1>
+{% if o.status == 'Cancelled' %}<p><b>This order was cancelled.</b></p>{% else %}
+<div class="steps">{% for s in steps %}<div class="{{ 'now' if loop.index0 == idx else ('done' if loop.index0 < idx else '') }}">{{ s }}</div>{% endfor %}</div>{% endif %}
+<p>{{ o.order_type }}{% if o.address %} to {{ o.address }}{% endif %}. Paid by {{ o.payment_method }}.</p>
+<table>{% for i in items %}<tr><td>{{ i.qty }} x {{ i.name }}<br><small>{{ i.details }}</small></td><td>{{ i.line_total|money }}</td></tr>{% endfor %}
+<tr><td>Discount{% if o.promo %} ({{ o.promo }}){% endif %}</td><td>-{{ o.discount|money }}</td></tr>
+<tr><td>Delivery fee</td><td>{{ o.delivery_fee|money }}</td></tr><tr><th>Total</th><th>{{ o.total|money }}</th></tr></table>
+{% if o.status == 'Received' and o.user_id == session.uid %}<form method="post" action="/order/{{ o.id }}/cancel"><button>Cancel order</button></form>{% endif %}
+{% if o.status not in ['Completed','Cancelled'] %}<script>setTimeout(()=>location.reload(),10000)</script>{% endif %}
+{% endblock %}

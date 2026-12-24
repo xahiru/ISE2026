@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<div class="item"><div class="ph"><img src="{{ url_for('static', filename='images/' + item.image) }}" alt="{{ item.name }}" onerror="this.remove()"></div>
+<form method="post"><h1>{{ item.name }}</h1><p>{{ item.description }} <b>{{ item.price|money }}</b></p>
+{% for kind, title, type in [('size','Size','radio'),('extra','Add extras','checkbox'),('remove','Remove','checkbox')] %}
+{% set group = opts|selectattr('kind','equalto',kind)|list %}{% if group %}<fieldset><legend>{{ title }}</legend>
+{% for o in group %}<label class="opt"><input type="{{ type }}" name="{{ kind }}" value="{{ o.name }}" {% if type=='radio' and loop.first %}checked{% endif %}>
+{{ o.name }}{% if o.price %} (+{{ o.price|money }}){% endif %}</label>{% endfor %}</fieldset>{% endif %}{% endfor %}
+<label>Quantity<input type="number" name="qty" value="1" min="1" max="10"></label><br><br><button>Add to cart</button></form></div>
+{% endblock %}

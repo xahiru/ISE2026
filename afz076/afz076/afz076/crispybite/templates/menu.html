@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block mc %}wide{% endblock %}
+{% block hero %}<section class="hero2"><div class="inner"><span class="tag">Open daily 08:00 - 23:00</span>
+<h1>Hot, crispy, ready when you are.</h1><p>Order ahead for pickup or delivery and skip the queue.</p>
+<a class="btn gold" href="#menu">Order now</a> <a class="btn ghost" href="/orders">Track my order</a></div></section>{% endblock %}
+{% block body %}<div class="strip">{% for img, t, d in [('pickup.jpg','Pickup in minutes','Order ahead and collect at the counter.'),('delivery.jpg','Fast delivery','Hot food to your door for just ¥8.'),('counter.jpg','Made fresh to order','Prepared by our kitchen the moment you pay.')] %}
+<div class="tile"><img src="{{ url_for('static', filename='images/' + img) }}" alt="{{ t }}" onerror="this.remove()"><div><b>{{ t }}</b><p>{{ d }}</p></div></div>{% endfor %}</div>
+<div class="cats" id="menu">{% for cat in menu %}<a href="#c-{{ loop.index }}">{{ cat }}</a>{% endfor %}</div>
+{% for cat, items in menu.items() %}<h2 id="c-{{ loop.index }}">{{ cat }}</h2><div class="grid">
+{% for i in items %}<a class="card" href="/item/{{ i.id }}"><div class="ph"><img src="{{ url_for('static', filename='images/' + i.image) }}" alt="{{ i.name }}" onerror="this.remove()"></div>
+<div class="info"><span>{{ i.price|money }}</span><b>{{ i.name }}</b><p>{{ i.description }}</p><small class="add">Customise &amp; add +</small></div></a>{% endfor %}</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zippy</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head><body>
+<header><a class="logo" href="/">Zippy</a><nav>
+<a href="/">Menu</a><a href="/cart">Cart{% if session.cart %} ({{ session.cart|sum(attribute='qty') }}){% endif %}</a>
+{% if session.uid %}<a href="/orders">My orders</a>{% if session.role in ['staff','admin'] %}<a href="/staff">Kitchen</a>{% endif %}{% if session.role == 'admin' %}<a href="/admin/menu">Admin</a>{% endif %}<a href="/logout">Log out ({{ session.name }})</a>
+{% else %}<a href="/login">Log in</a>{% endif %}</nav></header>
+{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+{% block hero %}{% endblock %}<main class="{% block mc %}narrow{% endblock %}">{% block body %}{% endblock %}</main>
+<footer><div class="fi"><div><b class="logo2">Zippy</b><p>Fresh fast food, ordered your way.</p></div>
+<div><b>Order</b><p>Pickup or delivery</p></div><div><b>Open daily</b><p>08:00 - 23:00</p></div></div>
+<div class="copy">&copy; 2026 Zippy. All rights reserved.</div></footer></body></html>
