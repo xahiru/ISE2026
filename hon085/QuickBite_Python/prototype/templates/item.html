@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('menu') }}">Back to menu</a>
+<section class="panel narrow">
+  <div class="item-head">
+    <img src="{{ url_for('static', filename='icons/' ~ item.icon ~ '.svg') }}" alt="" width="80" height="80">
+    <div>
+      <h1>{{ item.name }}</h1>
+      <p class="muted">{{ item.description }}</p>
+      <p class="price">From {{ yuan(item.price) }}</p>
+    </div>
+  </div>
+
+  <form method="post">
+    {% for group in item.groups %}
+    <fieldset>
+      <legend>{{ group.name }}
+        <small>{% if group.min_select == 1 and group.max_select == 1 %}choose one{% elif group.min_select == 0 %}optional, up to {{ group.max_select }}{% else %}choose {{ group.min_select }} to {{ group.max_select }}{% endif %}</small>
+      </legend>
+      {% for option in group.options %}
+      <label class="choice">
+        {# One choice only = radio buttons; several allowed = checkboxes #}
+        <input type="{{ 'radio' if group.max_select == 1 and group.min_select == 1 else 'checkbox' }}"
+               name="group-{{ group.id }}" value="{{ option.id }}"
+               {% if option.id in chosen or (not chosen and group.min_select == 1 and loop.first) %}checked{% endif %}>
+        <span>{{ option.name }}</span>
+        {% if option.extra_price %}<span class="price">+{{ yuan(option.extra_price) }}</span>{% endif %}
+      </label>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+
+    <label class="field small">Quantity
+      <input type="number" name="quantity" value="{{ quantity }}" min="1" max="{{ max_quantity }}" required>
+    </label>
+    <button class="button big">Add to cart</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block head %}<meta http-equiv="refresh" content="15">{% endblock %}
+{% block title %}Order board{% endblock %}
+{% block content %}
+<h1>Order board</h1>
+<p class="muted">New orders appear here once they are paid, or when the customer has chosen cash. The page refreshes every 15 seconds.</p>
+<div class="board">
+  {% for status, column in board.items() %}
+  <section class="column">
+    <h2>{{ LABELS[status] }} <span class="count">{{ column | length }}</span></h2>
+    {% for order in column %}
+    <article class="ticket">
+      <header>
+        <b>{{ order.order_no }}</b>
+        <span class="tag {{ 'delivery' if order.fulfilment == 'DELIVERY' else '' }}">{{ order.fulfilment | lower }}</span>
+      </header>
+      <p class="muted">{{ order.customer_name }} · {{ order.created_at[11:16] }}</p>
+      <ul>
+        {% for line in order.lines %}
+          <li>{{ line.quantity }} × {{ line.name }}{% if line.options %} <span class="muted">({{ line.options | join(', ') }})</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% if order.note %}<p class="note">Note: {{ order.note }}</p>{% endif %}
+      {% if order.address %}<p class="muted">To: {{ order.address }}</p>{% endif %}
+      {% if order.payment_status == 'DUE' %}<p class="cash-due">Collect {{ yuan(order.total) }} in cash</p>{% endif %}
+      <div class="actions">
+        {% for next in order.next %}
+        <form method="post" action="{{ url_for('staff_update_status', order_no=order.order_no) }}">
+          <input type="hidden" name="status" value="{{ next }}">
+          <button class="button {{ 'ghost' if next == 'CANCELLED' else '' }}">{{ 'Cancel' if next == 'CANCELLED' else ('Cash received, completed' if next == 'COMPLETED' and order.payment_status == 'DUE' else LABELS[next]) }}</button>
+        </form>
+        {% endfor %}
+      </div>
+    </article>
+    {% else %}
+      <p class="muted empty-col">No orders.</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

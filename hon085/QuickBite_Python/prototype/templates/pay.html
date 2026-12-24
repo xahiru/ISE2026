@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Pay{% endblock %}
+{% block content %}
+<div class="two-col">
+  <section class="panel">
+    <h1>Pay for order {{ order.order_no }}</h1>
+    <form method="post">
+      <fieldset class="methods">
+        <legend>How would you like to pay?</legend>
+        {% set help = {
+          'WECHAT': 'Scan a QR code with WeChat',
+          'ALIPAY': 'Scan a QR code with Alipay',
+          'CARD': 'Enter your card details below',
+          'CASH': 'Pay the rider when your food arrives' if order.fulfilment == 'DELIVERY' else 'Pay at the counter when you collect',
+        } %}
+        {% for code, name in METHODS.items() %}
+        <label class="method">
+          <input type="radio" name="method" value="{{ code }}" required>
+          <img src="{{ url_for('static', filename='pay/' ~ code | lower ~ '.svg') }}" alt="" width="44" height="44">
+          <span><b>{{ name }}</b><small>{{ help[code] }}</small></span>
+        </label>
+        {% endfor %}
+      </fieldset>
+      {# The stylesheet shows this box only while "Credit card" is selected. #}
+      <div class="card-fields">
+        <label class="field">Card number <input name="card_number" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242"></label>
+        <div class="row">
+          <label class="field">Expiry (MM/YY) <input name="expiry" placeholder="12/28" autocomplete="off"></label>
+          <label class="field">Security code <input name="cvv" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="123"></label>
+        </div>
+      </div>
+      <button class="button big">Continue with {{ yuan(order.total) }}</button>
+      <p class="muted">This is a simulated payment. No money is taken and card numbers are not stored.</p>
+    </form>
+  </section>
+
+  {% include "order_summary.html" %}
+</div>
+{% endblock %}

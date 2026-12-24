@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% block head %}{% endblock %}
+  <title>{% block title %}QuickBite{% endblock %} · QuickBite</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="{{ url_for('menu') }}">Quick<span>Bite</span></a>
+      <nav>
+        {% if request.path.startswith('/staff') %}
+          {% if staff %}
+            <a href="{{ url_for('staff_board') }}">Order board</a>
+            <a href="{{ url_for('staff_all_orders') }}">All orders</a>
+            {% if staff.role == 'MANAGER' %}
+              <a href="{{ url_for('staff_menu') }}">Menu</a>
+              <a href="{{ url_for('staff_sales') }}">Sales</a>
+            {% endif %}
+            <form method="post" action="{{ url_for('staff_logout') }}" class="inline">
+              <button class="link">Sign out ({{ staff.name }})</button>
+            </form>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('menu') }}">Menu</a>
+          <a href="{{ url_for('track_lookup') }}">Track order</a>
+          <a class="cart-link" href="{{ url_for('cart') }}">Cart <b>{{ cart_count }}</b></a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% for kind, message in get_flashed_messages(with_categories=True) %}
+      <p class="flash {{ kind }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

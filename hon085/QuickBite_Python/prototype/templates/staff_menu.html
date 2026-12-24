@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Menu availability{% endblock %}
+{% block content %}
+<h1>Menu availability</h1>
+<p class="muted">Mark an item sold out and customers can no longer add it to their cart.</p>
+<section class="panel">
+  <table class="lines">
+    <tr><th>Item</th><th>Section</th><th>Price</th><th>Status</th><th></th></tr>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.name }}</td>
+      <td class="muted">{{ item.category }}</td>
+      <td class="price">{{ yuan(item.price) }}</td>
+      <td>{% if item.is_available %}<span class="tag ok">Available</span>{% else %}<span class="tag">Sold out</span>{% endif %}</td>
+      <td><form method="post" action="{{ url_for('staff_toggle_item', item_id=item.id) }}">
+        <button class="button small {{ 'ghost' if item.is_available else '' }}">{{ 'Mark sold out' if item.is_available else 'Make available' }}</button>
+      </form></td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}
