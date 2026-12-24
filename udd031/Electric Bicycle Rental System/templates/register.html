@@ -1,0 +1,29 @@
+{% extends "auth_base.html" %}
+{% block title %}Register - E-Bike Rental{% endblock %}
+
+{% block content %}
+<img class="auth-art auth-art-md" src="{{ url_for('static', filename='img/art-register.gif') }}" alt="">
+
+<h1>Create an account</h1>
+<p class="hint">New riders start with a small welcome credit so the payment step can be shown.</p>
+
+<form method="post" action="{{ url_for('register') }}">
+  <label for="name">Full name</label>
+  <input id="name" name="name" type="text" placeholder="Li Wei" required autocomplete="name">
+
+  <label for="phone">Phone number</label>
+  <input id="phone" name="phone" type="text" inputmode="numeric"
+         placeholder="13700000003" required autocomplete="username">
+
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" minlength="6"
+         required autocomplete="new-password">
+  <p class="field-help">At least 6 characters.</p>
+
+  <div style="margin-top: 22px;">
+    <button type="submit" class="btn btn-wide">Create account</button>
+  </div>
+</form>
+
+<p class="form-note">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+{% endblock %}

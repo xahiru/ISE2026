@@ -1,0 +1,32 @@
+{% extends "auth_base.html" %}
+{% block title %}Log in - E-Bike Rental{% endblock %}
+
+{% block content %}
+<img class="auth-art auth-art-lg" src="{{ url_for('static', filename='img/art-login.gif') }}" alt="">
+
+<h1>Welcome back</h1>
+<p class="hint">Log in with the phone number you registered.</p>
+
+<form method="post" action="{{ url_for('login') }}">
+  <label for="phone">Phone number</label>
+  <input id="phone" name="phone" type="text" inputmode="numeric"
+         placeholder="13900000000" required autocomplete="username">
+
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" required autocomplete="current-password">
+
+  <div style="margin-top: 22px;">
+    <button type="submit" class="btn btn-wide">Log in</button>
+  </div>
+</form>
+
+<p class="form-note">New here? <a href="{{ url_for('register') }}">Create a rider account</a>.</p>
+
+<div class="demo">
+  <span class="demo-title">Demo accounts</span>
+  <table class="demo-table">
+    <tr><td>Rider</td><td class="mono">13900000000</td><td class="mono">123456</td></tr>
+    <tr><td>Administrator</td><td class="mono">13800000000</td><td class="mono">admin123</td></tr>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Fleet - E-Bike Rental{% endblock %}
+
+{% block content %}
+
+<section class="ride-hero band" style="padding: 26px 28px;">
+  <svg class="band-art" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/>
+    <path d="M5.5 17.5L9 10h5.5l4 7.5M9 10l-1.6-3.4h2.4M14.5 10l1.3-3.2h2.4"/>
+  </svg>
+  <div class="ride-hero-inner" style="align-items: center;">
+    <div>
+      <span class="live"><span class="pulse-dot"></span> {{ bikes|length }} bicycles</span>
+      <h2 style="margin-top: 12px; font-size: 26px;">Fleet and stations</h2>
+      <p style="margin-top: 4px; font-size: 13.5px; opacity: .85;">
+        Add bicycles and stations, take a bicycle out of service, or move it between stations.
+      </p>
+    </div>
+    <dl class="details">
+      <dt>Stations</dt><dd>{{ stations|length }}</dd>
+      <dt>Bicycles</dt><dd>{{ bikes|length }}</dd>
+    </dl>
+  </div>
+</section>
+
+<div class="grid-2" style="margin-top: 20px;">
+
+  <section class="card">
+    <div class="card-head"><div><h2>Add a bicycle</h2></div></div>
+
+    <form method="post" action="{{ url_for('add_bike') }}">
+      <label for="code">Bicycle code (printed on the QR label)</label>
+      <input id="code" name="code" type="text" placeholder="EB-1011" required autocomplete="off">
+
+      <label for="bike_station">Station</label>
+      <select id="bike_station" name="station_id" required>
+        {% for station in stations %}
+        <option value="{{ station['id'] }}">{{ station['name'] }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="battery">Battery (%)</label>
+      <input id="battery" name="battery" type="number" min="0" max="100" value="100">
+
+      <div style="margin-top: 20px;">
+        <button type="submit" class="btn btn-wide">Add bicycle</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>Add a station</h2></div></div>
+
+    <form method="post" action="{{ url_for('add_station') }}">
+      <label for="name">Station name</label>
+      <input id="name" name="name" type="text" placeholder="West Gate" required>
+
+      <label for="address">Address</label>
+      <input id="address" name="address" type="text"
+             placeholder="Chenggong Campus, west gate" required>
+
+      <label for="capacity">Capacity</label>
+      <input id="capacity" name="capacity" type="number" min="1" max="100" value="20">
+
+      <div style="margin-top: 20px;">
+        <button type="submit" class="btn btn-wide">Add station</button>
+      </div>
+    </form>
+  </section>
+
+</div>
+
+<div class="section-head">
+  <div class="head-row">
+    <img class="head-art" src="{{ url_for('static', filename='img/icon-gears.gif') }}" alt="">
+    <h2>The fleet</h2>
+  </div>
+  <span class="hint">{{ bikes|length }} bicycles</span>
+</div>
+
+<div class="card" style="padding: 8px 8px 4px;">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Station</th>
+          <th class="num">Battery</th>
+          <th>Status</th>
+          <th>Set status</th>
+          <th>Move to</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for bike in bikes %}
+        <tr>
+          <td class="code">{{ bike['code'] }}</td>
+          <td>{{ bike['station_name'] or 'on the road' }}</td>
+          <td class="num">{{ bike['battery'] }} %</td>
+          <td><span class="pill {{ bike['status'] }}">{{ bike['status'] }}</span></td>
+          <td>
+            {% if bike['status'] == 'in_use' %}
+              <span class="muted">&mdash;</span>
+            {% else %}
+            <form method="post" action="{{ url_for('change_bike_status', bike_id=bike['id']) }}"
+                  style="display: flex; gap: 6px;">
+              <select name="status" style="padding: 6px 10px; font-size: 13px; width: auto;">
+                <option value="available">available</option>
+                <option value="maintenance">maintenance</option>
+              </select>
+              <button type="submit" class="btn btn-sm">Save</button>
+            </form>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('move_bike', bike_id=bike['id']) }}"
+                  style="display: flex; gap: 6px;">
+              <select name="station_id" style="padding: 6px 10px; font-size: 13px; width: auto;">
+                {% for station in stations %}
+                <option value="{{ station['id'] }}">{{ station['name'] }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-ghost btn-sm">Move</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

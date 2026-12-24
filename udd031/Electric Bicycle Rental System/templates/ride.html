@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Current ride - E-Bike Rental{% endblock %}
+
+{% block content %}
+
+<section class="ride-hero">
+  <img src="{{ url_for('static', filename='img/detail-handlebar.jpg') }}" alt="">
+
+  <div class="ride-hero-inner">
+    <div class="cost">
+      <span class="live"><span class="pulse-dot"></span> On the road</span>
+
+      <p class="clock-line">
+        <span class="clock" id="ride-clock" data-start="{{ rental['start_time'] }}">{{ minutes }} min</span>
+        <span class="clock-label">elapsed</span>
+      </p>
+
+      <p class="money">
+        <span class="amount" id="ride-fee">{{ '%.2f'|format(fee) }}</span>
+        <span class="unit">CNY billed so far</span>
+      </p>
+
+      <p class="since">Unlocked at {{ rental['start_time'] }}</p>
+    </div>
+
+    <dl class="details">
+      <dt>Bicycle</dt>      <dd class="mono">{{ bike['code'] }}</dd>
+      <dt>Battery</dt>      <dd>{{ bike['battery'] }} %</dd>
+      <dt>From station</dt> <dd>{{ start_station['name'] if start_station else 'unknown' }}</dd>
+    </dl>
+  </div>
+</section>
+
+<div class="grid-2 wide-left" style="margin-top: 20px;">
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>End this ride</h2>
+        <p class="hint">Lock the bicycle at a station, then choose that station here.</p>
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('end_ride') }}">
+      <label for="station_id">Return station</label>
+      <select id="station_id" name="station_id" required>
+        {% for station in stations %}
+        <option value="{{ station['id'] }}">{{ station['name'] }} &mdash; {{ station['address'] }}</option>
+        {% endfor %}
+      </select>
+
+      <div style="margin-top: 18px;">
+        <button type="submit" class="btn btn-wide" id="end-button">
+          End ride and pay {{ '%.2f'|format(fee) }} CNY
+        </button>
+      </div>
+
+      <p class="hint" style="margin-top: 14px;">
+        1.00 CNY per started 30 minutes &middot; minimum 1.00 CNY &middot;
+        the fee is charged when you end the ride.
+      </p>
+    </form>
+  </section>
+
+  <section class="card" style="padding: 0; overflow: hidden;">
+    <div class="bike-photo" style="border-radius: 0;">
+      <img src="{{ url_for('static', filename='img/station-sf.jpg') }}"
+           alt="Bicycles lined up at a return station">
+    </div>
+
+    <div style="padding: 18px 20px 20px;">
+      <h3>Before you lock it</h3>
+      <p class="hint" style="margin-top: 6px;">
+        Return the bicycle inside a station area, check that the battery is at
+        least 10 % and the lock clicks shut.
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<section class="card ride-note">
+  <img src="{{ url_for('static', filename='img/ride-note.gif') }}" alt="A rider pedalling a bicycle">
+
+  <div>
+    <h3>While the meter is running</h3>
+    <ul class="facts walk">
+      <li><b>1.00 CNY</b> for every 30 minutes that have started</li>
+      <li><b>1.00 CNY</b> is the minimum charge for any ride</li>
+      <li>The battery falls <b>1 %</b> per minute and never below 5 %</li>
+    </ul>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='ride.js') }}"></script>
+{% endblock %}
