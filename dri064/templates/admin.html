@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="30">
+  <title>Orders - Taste of Bladi</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Rubik:wght@500;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-body">
+  <header class="topbar">
+    <a class="logo" href="{{ url_for('home') }}">Taste of Bladi</a>
+    <nav>
+      <a href="{{ url_for('home') }}">View website</a>
+      <a href="{{ url_for('admin_logout') }}">Log out</a>
+    </nav>
+  </header>
+
+  <main class="admin-wrap">
+    <h1>Orders</h1>
+    <p class="hint">This page refreshes by itself every 30 seconds.</p>
+
+    <div class="stats">
+      <div><span>{{ orders|length }}</span>All orders</div>
+      <div><span>{{ new_count }}</span>New orders</div>
+      <div><span>${{ "%.2f"|format(revenue) }}</span>Total sales</div>
+    </div>
+
+    {% if orders %}
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Time</th><th>Customer</th><th>Phone</th><th>Address</th><th>Dishes</th><th>Total</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td>{{ order.number }}</td>
+            <td>{{ order.time }}</td>
+            <td>{{ order.name }}</td>
+            <td>{{ order.phone }}</td>
+            <td>{{ order.address }}</td>
+            <td>{% for line in order["items"] %}{{ line.qty }} x {{ line.name }}<br>{% endfor %}</td>
+            <td>${{ "%.2f"|format(order.total) }}</td>
+            <td>
+              {% if order.status == "new" %}
+                <span class="pill new">New</span>
+                <form method="post" action="{{ url_for('admin_done', number=order.number) }}">
+                  <button class="mini" type="submit">Mark as done</button>
+                </form>
+              {% else %}
+                <span class="pill done">Done</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="empty-box">No orders yet. When a customer orders, it appears here.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

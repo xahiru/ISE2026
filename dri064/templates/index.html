@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taste of Bladi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Rubik:wght@500;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="#top">Taste of Bladi</a>
+    <nav>
+      <a href="#menu">Menu</a>
+      <a href="#how">How it works</a>
+      <a class="cart-link" href="#cart">Cart <span id="count">0</span></a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow">Authentic Moroccan food</p>
+          <h1>Eat Well,<br>Live Well</h1>
+          <p class="lede">Slow-cooked tagines, fresh couscous and warm bread, made from traditional Moroccan recipes.</p>
+          <a class="btn" href="#menu">Order now &rarr;</a>
+        </div>
+        <div class="hero-plate">
+          {% if hero_photo %}
+            <img src="{{ url_for('static', filename=hero_photo) }}" alt="Chicken tagine">
+          {% else %}
+            <span class="emoji">🍲</span>
+          {% endif %}
+          <span class="price">$15</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="menu" id="menu">
+      <h2>Our menus and dishes</h2>
+      <p class="sub">Traditional recipes made with saffron, cumin and fresh herbs.</p>
+      <div class="filters">
+        <button class="filter active" data-filter="all">All</button>
+        <button class="filter" data-filter="breakfast">Breakfast</button>
+        <button class="filter" data-filter="lunch">Lunch</button>
+        <button class="filter" data-filter="dinner">Dinner</button>
+      </div>
+
+      <div class="grid">
+        {% for item in menu %}
+        <article class="card" data-category="{{ item.category }}">
+          <div class="photo">
+            {% if item.photo %}
+              <img src="{{ url_for('static', filename=item.photo) }}" alt="{{ item.name }}" loading="lazy">
+            {% else %}
+              <span class="emoji">{{ item.emoji }}</span>
+            {% endif %}
+          </div>
+          <div class="card-body">
+            <h3>{{ item.name }}</h3>
+            <p>{{ item.desc }}</p>
+            <div class="row">
+              <strong class="amount">${{ "%.2f"|format(item.price) }}</strong>
+              <button class="add" data-id="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ item.price }}">Add to cart</button>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="steps" id="how">
+      <h2>From our kitchen to your door</h2>
+      <div class="steps-grid">
+        <div><b>1</b><h3>Choose your dishes</h3><p>Browse breakfast, lunch and dinner and add what you like.</p></div>
+        <div><b>2</b><h3>Check out</h3><p>Check your order, change the quantities and place it.</p></div>
+        <div><b>3</b><h3>Eat it hot</h3><p>Your tagine is cooked to order and brought to you.</p></div>
+      </div>
+    </section>
+
+    <section class="cart" id="cart">
+      <h2>Your order</h2>
+      <ul id="cart-list"></ul>
+      <p class="empty" id="empty">Your cart is empty. Add a dish from the menu.</p>
+      <p class="total">Total: <strong id="total">$0.00</strong></p>
+      <form id="order-form">
+        <input id="name" placeholder="Your name" autocomplete="name" required>
+        <input id="phone" placeholder="Phone number" autocomplete="tel" required>
+        <input id="address" placeholder="Delivery address" autocomplete="street-address" required>
+        <button class="btn" type="submit">Place order</button>
+      </form>
+      <p id="message" role="status"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Taste of Bladi. Bladi means &ldquo;my country&rdquo; in Moroccan Arabic.</p>
+    <p><a href="{{ url_for('admin_login') }}">Staff login</a></p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
