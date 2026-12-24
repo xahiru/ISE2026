@@ -1,0 +1,107 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<style>
+    .shared-brand {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .shared-brand > i {
+        font-size: 42px;
+        color: #38bdf8;
+        margin-bottom: 12px;
+    }
+
+    .shared-brand h2 {
+        color: white;
+        font-size: 30px;
+    }
+
+    .shared-brand h2 span {
+        color: #38bdf8;
+    }
+
+    .shared-brand p {
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        color: #94a3b8;
+    }
+
+    .sidebar nav a {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .sidebar nav a i {
+        width: 22px;
+        text-align: center;
+    }
+
+    .main-content > header {
+        margin-bottom: 25px;
+    }
+
+    .main-content > header p {
+        color: #64748b;
+        margin-top: 8px;
+    }
+</style>
+
+<div class="sidebar">
+
+    <div class="shared-brand">
+        <i class="fa-solid fa-car-side"></i>
+        <h2>Auto<span>Care</span></h2>
+        <p>CAR SERVICE MANAGEMENT</p>
+    </div>
+
+    <nav>
+        <a href="/" class="{{ 'active' if request.path == '/' else '' }}">
+            <i class="fa-solid fa-house"></i>
+            Dashboard
+        </a>
+
+        <a href="/customers" class="{{ 'active' if request.path == '/customers' else '' }}">
+            <i class="fa-solid fa-users"></i>
+            Customers
+        </a>
+
+        <a href="/vehicles" class="{{ 'active' if request.path == '/vehicles' else '' }}">
+            <i class="fa-solid fa-car"></i>
+            Vehicles
+        </a>
+
+        <a href="/appointments" class="{{ 'active' if request.path == '/appointments' else '' }}">
+            <i class="fa-solid fa-calendar-days"></i>
+            Appointments
+        </a>
+
+        <a href="/repairs" class="{{ 'active' if request.path == '/repairs' else '' }}">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+            Repair Orders
+        </a>
+
+        <a href="/mechanics" class="{{ 'active' if request.path == '/mechanics' else '' }}">
+            <i class="fa-solid fa-user-gear"></i>
+            Mechanics
+        </a>
+
+        <a href="/inventory" class="{{ 'active' if request.path == '/inventory' else '' }}">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            Inventory
+        </a>
+
+        <a href="/invoices" class="{{ 'active' if request.path == '/invoices' else '' }}">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+            Invoices
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <i class="fa-solid fa-circle-user"></i>
+        AutoCare Management
+        <span>Administrator</span>
+    </div>
+
+</div>
