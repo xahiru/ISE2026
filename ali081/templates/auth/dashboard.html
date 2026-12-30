@@ -1,0 +1,57 @@
+{% extends 'layout_app.html' %}
+{% from 'components/macros.html' import stat_card, icon, status_badge %}
+{% block title %}{{ role|title }} dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-workspace dashboard-{{ role }}">
+<section class="dashboard-hero card"><div><p class="eyebrow">MEDIFLOW / {{ role|upper }}</p><h1>{{ "Hospital overview" if role == "administrator" else "Welcome, " ~ current_user.full_name }}</h1><p class="muted">{% if role == "administrator" %}Welcome, {{ current_user.full_name }} · {% endif %}{{ {"administrator":"Hospital operations", "doctor":"Your clinical workspace", "receptionist":"Patient services", "patient":"Your personal care portal"}[role] }} · {{ clinic_timezone }}</p></div><span class="dashboard-date">Academic prototype</span></section>
+<div class="grid section dashboard-metrics metrics-{{ role }}">{% for label,value,ico in metrics %}{{ stat_card(label,value,icon_name=ico) }}{% endfor %}</div>
+{% if role != 'administrator' %}
+<section class="card section workspace-queue">
+  <div class="panel-heading"><div><h2>{{ 'Recent medical visits' if role == 'patient' else 'Checked-in patient queue' }}</h2><p class="muted">{{ 'Your completed appointments' if role == 'patient' else 'Patients ready for consultation · up to eight visits' }}</p></div><a href="{{ url_for('appointments.index') }}">All appointments</a></div>
+  <div class="table-scroll"><table class="table"><thead><tr><th>Visit</th><th>{{ 'Doctor' if role == 'patient' else 'Patient' }}</th><th>Scheduled time</th><th>Action</th></tr></thead><tbody>
+  {% for visit in workspace %}<tr><td>#{{ visit.id }}</td><td>{{ visit.doctor.user.full_name if role == 'patient' else visit.patient.full_name }}</td><td>{{ visit.starts_at|clinic_time }}</td><td>{% if role in ('doctor','patient') %}<a class="btn btn-secondary btn-sm" href="{{ url_for('clinical.detail', appointment_id=visit.id) }}">{{ 'View record' if role == 'patient' else 'Start consultation' }}</a>{% else %}{{ status_badge('Checked in','warning') }}{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">{{ 'No completed visits yet.' if role == 'patient' else 'No patients currently checked in.' }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endif %}
+<div class="analytics-grid section">
+<section class="card analytics-card"><h2>Appointment overview</h2><p class="muted">All scheduled visits in your workspace</p>
+{% set total = statuses|sum(attribute=1) %}{% set ns = namespace(offset=0) %}
+<div class="donut-layout"><svg class="donut-chart" viewBox="0 0 160 160" role="img" aria-label="Appointment status breakdown, {{ total }} total">
+<circle class="chart-track" cx="80" cy="80" r="59" pathLength="100" fill="none" stroke-width="20"/>
+{% for label,count in statuses %}{% set share = count * 100 / (total or 1) %}{% if count %}<circle class="series-{{ loop.index }}" cx="80" cy="80" r="59" pathLength="100" fill="none" stroke-width="20" stroke-dasharray="{{ share }} {{ 100-share }}" stroke-dashoffset="{{ -ns.offset }}" transform="rotate(-90 80 80)"/>{% endif %}{% set ns.offset = ns.offset + share %}{% endfor %}
+<text x="80" y="79" class="donut-number" text-anchor="middle">{{ total }}</text><text x="80" y="97" class="chart-caption" text-anchor="middle">Total visits</text></svg>
+<div class="chart-legend">{% for label,count in statuses %}<div><span class="legend-dot series-{{ loop.index }}"></span><span>{{ label }}</span><strong>{{ count }}</strong></div>{% endfor %}</div></div>
+</section>
+<section class="card analytics-card"><h2>Weekly appointments</h2><p class="muted">Last 7 clinic days · {{ weekly|sum(attribute=1) }} visits</p>
+{% set peak = [weekly|map(attribute=1)|max,1]|max %}
+<svg class="weekly-chart" viewBox="0 0 350 150" role="img" aria-label="Appointments by scheduled date">
+{% for y,tick in [(25,peak),(116,0)] %}<line class="chart-gridline" x1="30" y1="{{ y }}" x2="344" y2="{{ y }}"/><text x="24" y="{{ y+4 }}" text-anchor="end" class="chart-caption">{{ tick }}</text>{% endfor %}
+{% for day,count in weekly %}{% set x = 38+loop.index0*45 %}{% set height = count*91/peak %}<rect class="weekly-bar" x="{{ x }}" y="{{ 116-height }}" width="27" height="{{ height }}" rx="4"><title>{{ day }}: {{ count }} visits</title></rect><text x="{{ x+13.5 }}" y="{{ 110-height }}" text-anchor="middle" class="chart-caption">{{ count }}</text><text x="{{ x+13.5 }}" y="136" text-anchor="middle" class="chart-caption">{{ day }}</text>{% endfor %}</svg>
+</section></div>
+{% if role == 'administrator' and admin %}
+<div class="analytics-grid section admin-panels">
+<section class="card analytics-card"><div class="panel-heading"><div><h2>Billing overview</h2><p class="muted">Simulated invoices · all time</p></div><a href="{{ url_for('billing.index') }}">View billing</a></div>
+{% set invoice_total = admin.paid + admin.unpaid %}
+<div class="billing-summary"><div><span class="muted">Outstanding (CNY)</span><strong>¥{{ admin.outstanding }}</strong></div><div><span class="muted">Total invoices</span><strong>{{ invoice_total }}</strong></div></div>
+<div class="billing-meter" role="img" aria-label="{{ admin.paid }} paid, {{ admin.unpaid }} unpaid">{% if invoice_total %}<svg viewBox="0 0 100 8" preserveAspectRatio="none"><rect width="{{ admin.paid * 100 / invoice_total }}" height="8" class="billing-paid"/><rect x="{{ admin.paid * 100 / invoice_total }}" width="{{ admin.unpaid * 100 / invoice_total }}" height="8" class="billing-unpaid"/></svg>{% endif %}</div>
+<div class="billing-legend"><span>{{ status_badge('Paid', 'success') }} {{ admin.paid }}</span><span>{{ status_badge('Unpaid', 'warning') }} {{ admin.unpaid }}</span></div>
+{% if admin.revenue is defined and admin.revenue %}
+<div class="revenue-heading"><h3>Payment activity</h3><span class="muted">Last 7 clinic days · CNY</span></div>
+{% set max_amount = [admin.revenue|map(attribute=1)|max|float,1]|max %}
+<svg class="revenue-chart" viewBox="0 0 350 130" role="img" aria-label="Recorded simulated payments by clinic date">
+<line class="chart-gridline" x1="30" y1="20" x2="344" y2="20"/><line class="chart-gridline" x1="30" y1="101" x2="344" y2="101"/>
+<polyline class="revenue-line" points="{% for day,amount in admin.revenue %}{{ 41+loop.index0*47 }},{{ 101-(amount|float)*81/max_amount }} {% endfor %}" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+{% for day,amount in admin.revenue %}{% set x = 41+loop.index0*47 %}{% set y = 101-(amount|float)*81/max_amount %}<circle class="revenue-point" cx="{{ x }}" cy="{{ y }}" r="4"><title>{{ day }}: {{ '%.2f'|format(amount) }} CNY</title></circle><text x="{{ x }}" y="{{ y-9 }}" text-anchor="middle" class="chart-caption">{{ '%g'|format(amount) }}</text><text x="{{ x }}" y="119" text-anchor="middle" class="chart-caption">{{ day }}</text>{% endfor %}
+</svg>
+{% endif %}</section>
+<section class="card analytics-card"><div class="panel-heading"><div><h2>Department overview</h2><p class="muted">Registered doctor profiles by department</p></div><a href="{{ url_for('hospital.departments') }}">Manage</a></div>
+{% set peak = [admin.departments|map(attribute=1)|max|default(0),1]|max %}
+{% for name,count in admin.departments %}<div class="department-row"><div><span>{{ name }}</span><strong>{{ count }}</strong></div><progress value="{{ count }}" max="{{ peak }}" aria-label="{{ name }}: {{ count }} doctors"></progress></div>{% else %}<p class="muted">No departments registered yet.</p>{% endfor %}</section>
+</div>
+<section class="card section admin-recent"><div class="panel-heading"><div><h2>Recently created appointments</h2><p class="muted">Operational overview · patient identities and clinical notes excluded</p></div>{{ icon('calendar') }}</div><div class="table-scroll"><table class="table"><thead><tr><th>Visit ID</th><th>Department</th><th>Scheduled time</th><th>Status</th></tr></thead><tbody>{% for visit in admin.recent %}<tr><td>#{{ visit.id }}</td><td>{{ visit.department }}</td><td>{{ visit.starts_at|clinic_time }}</td><td>{{ status_badge(visit.status|replace('_',' ')|title, {'booked':'info','checked_in':'warning','completed':'success','cancelled':'neutral'}.get(visit.status,'neutral')) }}</td></tr>{% else %}<tr><td colspan="4">No appointments recorded yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endif %}
+<section class="card section"><h2>Quick actions</h2><div class="quick-actions dashboard-actions">{% for title,items in nav_sections %}{% for item in items if item.endpoint %}<a class="quick-action" href="{{ url_for(item.endpoint) }}">{{ icon(item.icon) }}<span>{{ item.label }}</span><span aria-hidden="true">›</span></a>{% endfor %}{% endfor %}</div></section>
+{% if role != 'administrator' %}<section class="card section"><h2>Upcoming appointments</h2><div class="table-scroll"><table class="table"><thead><tr><th>Patient</th><th>Doctor</th><th>Time</th><th>Status</th></tr></thead><tbody>{% for a in upcoming %}<tr><td>{{ a.patient.full_name }}</td><td>{{ a.doctor.user.full_name }}</td><td>{{ a.starts_at|clinic_time }}</td><td>{{ status_badge(a.status|replace('_',' ')|title, {'booked':'info','checked_in':'warning'}.get(a.status,'neutral')) }}</td></tr>{% else %}<tr><td colspan="4">No upcoming appointments in your workspace.</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+</div>
+{% endblock %}
