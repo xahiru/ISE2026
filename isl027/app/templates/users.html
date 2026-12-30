@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}<h1>User management</h1>
+<div class="grid">{% for user in users %}<article><small>{{ user.role }} · {{ 'Active' if user.is_active else 'Inactive' }}</small>
+<h2>{{ user.name }}</h2><p>{{ user.university_id }} · {{ user.email }}</p>
+{# Administrators can manage other accounts, not their own access. #}
+{# Hide the access controls for the acting administrator.
+#}{% if user.id != current_user.id %}<form method="post" action="{{ url_for('web.manage_user', user_id=user.id) }}">{{ csrf() }}
+<label>Role<select name="role">{% for role in roles %}<option {% if role == user.role %}selected{% endif %}>{{ role }}</option>{% endfor %}</select></label>
+<label><input type="checkbox" name="active" {% if user.is_active %}checked{% endif %}> Active account</label>
+<button name="action" value="access">Save access</button></form>{% else %}<p><small>Your own administrator access is protected.</small></p>{% endif %}
+<details><summary>Reset password</summary><form method="post" action="{{ url_for('web.manage_user', user_id=user.id) }}">{{ csrf() }}
+<label>New password<input type="password" name="password" minlength="8" maxlength="128" required></label>
+<button name="action" value="password">Reset password</button></form></details></article>{% endfor %}</div>{% endblock %}

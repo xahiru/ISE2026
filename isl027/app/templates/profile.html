@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Account settings | LabReserve{% endblock %}
+{% block content %}
+{% set id_label = {'Student':'Student ID','Teacher':'Teacher ID','Lab Staff':'Staff ID'}.get(current_user.role, 'University ID') %}
+<p class="eyebrow">ACCOUNT SETTINGS</p>
+<h1>My profile</h1>
+<div class="grid profile-grid">
+  {# Show stored account details separately from editable binding fields. #}
+  <article>
+    <h2>Account overview</h2>
+    <h3>{{ current_user.name }}</h3>
+    <p>{{ current_user.role }} · {{ 'Active' if current_user.is_active else 'Inactive' }}</p>
+    <dl class="profile-details">
+      <dt>Email <span class="status {{ 'status-approved' if current_user.email else 'status-pending' }}">{{ 'Linked' if current_user.email else 'Not linked' }}</span></dt>
+      <dd>{{ current_user.email or 'No email linked' }}</dd>
+      <dt>{{ id_label }} <span class="status {{ 'status-approved' if current_user.university_id else 'status-pending' }}">{{ 'Linked' if current_user.university_id else 'Not linked' }}</span></dt>
+      <dd>{{ current_user.university_id or 'No ID linked' }}</dd>
+    </dl>
+  </article>
+  {# Bind only missing identities, using the existing password-protected route. #}
+  <article>
+    <h2>Account binding</h2>
+{# Offer identity fields only while the corresponding account details are missing.
+#}    {% if not current_user.email or not current_user.university_id %}
+    <p>Link a missing email or ID to sign in using either identity.</p>
+    <form method="post" autocomplete="off">{{ csrf() }}
+      {% if not current_user.email %}
+      <label>Bind email<input type="email" name="email" maxlength="160" placeholder="name@example.com" autocomplete="section-binding email" required></label>
+      {% endif %}
+      {% if not current_user.university_id %}
+      <label>Bind {{ id_label }}<input name="university_id" maxlength="40" placeholder="Enter your university ID" autocomplete="off" required></label>
+      {% endif %}
+      <label>Current password<input type="password" name="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
+      <button>{{ 'Bind email' if not current_user.email else 'Bind ID' }}</button>
+    </form>
+    {% else %}
+    <p>Both your email and ID are linked.</p>
+    <p><small>Linked identities cannot be edited here.</small></p>
+    {% endif %}
+    <p><small>Linked email addresses are not verified by email confirmation in this academic prototype.</small></p>
+  </article>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}<article class="narrow"><h1>{{ 'Edit' if item.id else 'Add' }} equipment</h1>
+{# The same form accepts an empty equipment record for creation or a populated one for editing.
+#}<form method="post">{{ csrf() }}<label>Name<input name="name" value="{{ item.name or '' }}" maxlength="80" required></label>
+<label>Category<input name="category" value="{{ item.category or '' }}" maxlength="60" required></label>
+<label>Description<textarea name="description" maxlength="240" required>{{ item.description or '' }}</textarea></label>
+<label>Laboratory<select name="lab_id">{% for lab in labs %}<option value="{{ lab.id }}" {% if lab.id == item.lab_id %}selected{% endif %}>{{ lab.name }}</option>{% endfor %}</select></label>
+<button>Save equipment</button></form></article>{% endblock %}

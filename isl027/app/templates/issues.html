@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Maintenance | LabReserve{% endblock %}
+{% block content %}
+<p class="eyebrow">Equipment management</p>
+<h1>Maintenance reports</h1>
+
+{# Group existing reports by their repair status. #}
+{% set opened = issues|selectattr('status', 'equalto', 'Open')|list %}
+{% set resolved = issues|selectattr('status', 'equalto', 'Resolved')|list %}
+
+<div class="stats-grid">
+  <article><small>Open issues</small><strong>{{ opened|length }}</strong></article>
+  <article><small>Resolved issues</small><strong>{{ resolved|length }}</strong></article>
+</div>
+
+{# Reuse one report card for both groups; only open reports can be resolved. #}
+{# Use the same report layout for both queues and offer resolution only for open reports.
+#}{% for heading, records in [('Open issues', opened), ('Resolved issues', resolved)] %}
+<h2>{{ heading }}</h2>
+<div class="grid">
+  {% for issue in records %}
+  <article>
+    <small class="status {{ 'status-pending' if issue.status == 'Open' else 'status-returned' }}">{{ issue.status }}</small>
+
+    <h3>{{ issue.item.name }}</h3>
+    <small>{{ issue.item.lab.name }} &middot; {{ issue.item.lab.location }}</small>
+    <p>{{ issue.description }}</p>
+
+    <p><small>Reported: {{ issue.created_at.strftime('%d %b %Y %H:%M') if issue.created_at else 'Unavailable' }}</small></p>
+
+    {% if issue.status == 'Open' %}
+    <form method="post" action="{{ url_for('web.resolve', issue_id=issue.id) }}">
+      {{ csrf() }}
+      <button>Mark resolved</button>
+    </form>
+    {% else %}
+    <p><small>Resolved: {{ issue.resolved_at.strftime('%d %b %Y %H:%M') if issue.resolved_at else 'Unavailable' }}</small></p>
+    {% endif %}
+  </article>
+  {% else %}
+  <p>No {{ heading|lower }}.</p>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}<h1>Equipment</h1>
+{# Equipment filters: all options are populated from the database. #}
+<form class="search" method="get">
+  <label>Search by name<input name="q" value="{{ search }}" type="search"></label>
+  <label>Category<select name="category"><option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select></label>
+  <label>Laboratory<select name="lab"><option value="">All laboratories</option>
+    {% for lab in labs %}<option value="{{ lab.id }}" {% if lab.id == lab_id %}selected{% endif %}>{{ lab.name }}</option>{% endfor %}
+  </select></label>
+  <label>Availability<select name="status"><option value="">All statuses</option>
+    {% for st in ('Available', 'Borrowed', 'Maintenance') %}<option value="{{ st }}" {% if st == status %}selected{% endif %}>{{ st }}</option>{% endfor %}
+  </select></label>
+  <button>Apply filters</button><a href="{{ url_for('web.catalog') }}">Reset filters</a>
+</form>
+{% if staff %}<p><a href="{{ url_for('web.edit_item') }}">Add equipment</a></p>{% endif %}
+<div class="grid">{% for item in items %}<article><small>{{ item.lab.name }} · {{ item.lab.location }}</small>
+<h2>{{ item.name }}</h2><p>{{ item.description }}</p><p>{{ item.category }} · {{ states[item.id] }}</p>
+{% if staff %}<a href="{{ url_for('web.edit_item', item_id=item.id) }}">Edit equipment</a>{% endif %}
+{# Show the reservation form only to eligible roles and for items outside maintenance.
+#}{% if current_user.role != 'Admin' and item.status != 'Maintenance' %}
+<details><summary>Reserve equipment</summary><form method="post" action="{{ url_for('web.reserve', item_id=item.id) }}">{{ csrf() }}
+<label>From<input name="start" type="datetime-local" required></label><label>Until<input name="end" type="datetime-local" required></label>
+<button>Submit request</button></form></details>{% endif %}
+<details><summary>Report an issue</summary><form method="post" action="{{ url_for('web.report', item_id=item.id) }}">{{ csrf() }}
+<label>Issue description<textarea name="description" maxlength="240" required></textarea></label><button>Report issue</button></form></details>
+</article>{% else %}<p>No matching equipment.</p>{% endfor %}</div>{% endblock %}

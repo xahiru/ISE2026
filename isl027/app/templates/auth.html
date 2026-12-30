@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{% if recovery %}Forgot password | LabReserve{% else %}{{ 'Create account' if register else 'Sign in' }} | LabReserve{% endif %}{% endblock %}
+{% block content %}
+{# Recovery uses a separate form from the sign-in and registration forms.
+#}{% if recovery %}
+{# Forgot password form #}
+<article class="narrow">
+  <h1>Forgot password?</h1>
+  <p>For active Student, Teacher and Lab Staff demo accounts only. Admin accounts cannot be reset here.</p>
+  <form method="post">{{ csrf() }}
+    <label>Email or ID
+      <input name="identity" maxlength="160" required>
+    </label>
+    <label>New password
+      <input type="password" name="password" minlength="8" maxlength="128" required>
+    </label>
+    <label>Confirm password
+      <input type="password" name="confirm_password" minlength="8" maxlength="128" required>
+    </label>
+    <button>Reset password</button>
+  </form>
+  <p><a href="{{ url_for('web.signin') }}">Back to sign in</a></p>
+</article>
+
+{% else %}
+{# Login and registration forms #}
+<section class="auth-layout">
+  <div class="auth-intro">
+    <!-- logo -->
+    <svg width="52" height="60" viewBox="0 0 60 65" fill="none" aria-hidden="true">
+      <path d="M21 7h18M24 7v22L9 52q-3 7 5 7h32q8 0 5-7L36 29V7"
+        stroke="#9ce8d5" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M16 44h28l7 12H9Z" fill="#9ce8d5" opacity=".35"/>
+    </svg>
+    <h1>LabReserve</h1>
+    <p>Laboratory Reservation System</p>
+  </div>
+  <article class="auth-card">
+    <p class="eyebrow">{{ 'GET STARTED' if register else 'WELCOME BACK' }}</p>
+    <h1>{{ 'Create account' if register else 'Sign in' }}</h1>
+    <form method="post">{{ csrf() }}
+      {% if register %}
+      <label>Full name
+        <input name="name" maxlength="80" required>
+      </label>
+      <label>Account type
+        <select name="role" required>
+          <option value="Student">Student</option>
+          <option value="Teacher">Teacher</option>
+          <option value="Lab Staff">Lab Staff</option>
+        </select>
+      </label>
+      <label>Email or ID
+        <input name="identity" maxlength="160" autocomplete="username" required>
+      </label>
+      {% else %}
+      <label>Account type
+        <select name="role" required>
+          <option value="" disabled {% if not request.form.get('role') %}selected{% endif %}>Select your account type</option>
+          {% for role in ('Student', 'Teacher', 'Lab Staff', 'Admin') %}
+          <option value="{{ role }}" {% if request.form.get('role') == role %}selected{% endif %}>{{ role }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Email or ID
+        <input name="identity" maxlength="160" value="{{ request.form.get('identity', '') }}" placeholder="Enter registered email or ID" autocomplete="username" required>
+      </label>
+      {% endif %}
+      <label>Password
+        <input type="password" name="password" {% if register %}minlength="8"{% endif %} maxlength="128" autocomplete="{{ 'new-password' if register else 'current-password' }}" required>
+      </label>
+      {% if register %}
+      <label>Confirm password
+        <input type="password" name="confirm_password" minlength="8" maxlength="128" autocomplete="new-password" required>
+      </label>
+      {% endif %}
+      <button class="auth-submit">{{ 'Create account' if register else 'Sign in' }}</button>
+    </form>
+    {% if register %}
+    <p class="auth-footer">Already registered? <a href="{{ url_for('web.signin') }}">Sign in</a></p>
+    {% else %}
+    <p class="password-help">
+      <a href="{{ url_for('web.forgot_password') }}">Forgot password?</a>
+    </p>
+    <p class="auth-footer">New to LabReserve? <a href="{{ url_for('web.register') }}">Create account</a></p>
+    {% endif %}
+  </article>
+</section>
+
+{% endif %}
+{% endblock %}

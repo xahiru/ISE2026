@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="eyebrow">{{ current_user.role }} workspace</p>
+<h1>{{ 'Reservation history' if view == 'history' else 'Notifications' if view == 'notifications' else current_user.name + "'s dashboard" }}</h1>
+{% if view == 'dashboard' %}
+<div class="stats-grid">{% for label, count in stats.items() %}<article><small>{{ label }}</small><strong>{{ count }}</strong></article>{% endfor %}</div>
+{% endif %}
+{# Borrowers, lab staff and administrators see different dashboard summaries.
+#}{% if view == 'dashboard' and current_user.role in ('Student', 'Teacher') %}
+{# Student and Teacher quick actions: reuse existing equipment and history pages. #}
+<article id="borrower-quick-actions">
+  <h3>Quick actions</h3>
+  <p><a href="{{ url_for('web.catalog') }}">Browse and reserve equipment</a> &nbsp; | &nbsp;
+     <a href="{{ url_for('web.home', view='history') }}">View reservation history</a></p>
+  <small>To report an equipment issue, open Equipment and select Report an issue.</small>
+</article>
+{% endif %}
+
+{% if view == 'dashboard' and current_user.role == 'Lab Staff' %}
+{# Staff quick actions: reuse existing equipment, maintenance and history pages. #}
+<article id="staff-quick-actions">
+  <h3>Quick actions</h3>
+  <p><a href="{{ url_for('web.catalog') }}">Browse and manage equipment</a> &nbsp; | &nbsp;
+     <a href="{{ url_for('web.issues') }}">Maintenance reports</a> &nbsp; | &nbsp;
+     <a href="{{ url_for('web.home', view='history') }}">Reservation history</a></p>
+</article>
+{% endif %}
+
+{% if view == 'dashboard' and current_user.role == 'Admin' %}
+{# Admin shortcuts: reuse existing management pages. #}
+<article id="admin-quick-actions">
+  <h3>Quick actions</h3>
+  <p><a href="{{ url_for('web.accounts') }}">Manage users</a> &nbsp; | &nbsp;
+     <a href="{{ url_for('web.catalog') }}">Manage equipment</a> &nbsp; | &nbsp;
+     <a href="{{ url_for('web.issues') }}">Maintenance reports</a></p>
+</article>
+{% endif %}
+
+{# Dashboard: show only the unread summary. #}
+{% if view == 'dashboard' %}
+<section id="notification-panel">
+  <article class="notice">
+    <strong>Notifications ({{ unread_count }} unread)</strong>
+    <a href="{{ url_for('web.home', view='notifications') }}">View all notifications</a>
+  </article>
+</section>
+{# Notifications page: retain the complete message list and actions. #}
+{% elif view == 'notifications' %}
+<section id="notification-panel">
+<h2>{{ 'Recent notifications' if view == 'dashboard' else 'All notifications' }} ({{ unread_count }} unread)</h2>
+{% if view == 'notifications' and unread_count %}<form method="post" action="{{ url_for('web.read_all') }}">{{ csrf() }}<button>Mark all as read</button></form>{% endif %}
+{# The dashboard previews three notifications. The inbox shows the full list.
+#}{% for note in (notes[:3] if view == 'dashboard' else notes) %}<article class="notice {{ 'unread' if not note.is_read else '' }}">{{ note.message }}
+<small>{{ note.created_at.strftime('%d %b %Y %H:%M') if note.created_at else '' }}</small>
+{% if not note.is_read %}<form method="post" action="{{ url_for('web.read', note_id=note.id) }}">{{ csrf() }}<button>Mark read</button></form>{% else %}<small>Read</small>{% endif %}
+</article>{% else %}<p>No notifications yet.</p>{% endfor %}
+</section>
+{% endif %}
+{% if view != 'notifications' %}
+{% if view == 'history' %}<p>Completed reservations are visible for 30 days. Older records without a completion date remain visible.</p>{% endif %}
+{# Group staff reservations without changing backend access rules. #}
+{% if view == 'dashboard' and current_user.role == 'Lab Staff' %}
+  {% set own = bookings|selectattr('borrower_id', 'equalto', current_user.id)|list %}
+  {% set others = bookings|rejectattr('borrower_id', 'equalto', current_user.id)|list %}
+  {% set groups = [('My active reservations', own),
+                   ('Requests awaiting review', others|selectattr('status', 'equalto', 'Pending')|list),
+                   ('Checkout and return', others|rejectattr('status', 'equalto', 'Pending')|list)] %}
+{% elif view == 'dashboard' and current_user.role == 'Admin' %}
+  {% set groups = [('Requests awaiting review', bookings|selectattr('status', 'equalto', 'Pending')|list),
+                   ('Checkout and return', bookings|rejectattr('status', 'equalto', 'Pending')|list)] %}
+{% else %}
+  {% set groups = [('Completed reservations' if view == 'history' else 'My active reservations' if current_user.role in ('Student', 'Teacher') else 'Active reservations', bookings)] %}
+{% endif %}
+{# Reuse the same reservation cards and action forms for every group. #}
+{% for heading, records in groups %}
+<h2>{{ heading }}</h2><div class="grid">{% for b in records %}<article><small class="status status-{{ b.status|lower }}">{{ b.status }}</small>
+{% if view == 'history' %}<p><small>Completed: {{ (b.completed_at or b.return_time).strftime('%d %b %Y %H:%M') if b.completed_at or b.return_time else 'Date unavailable' }}</small></p>{% endif %}
+<h3>{{ b.item.name }}</h3>{% if view == 'dashboard' and current_user.role == 'Admin' %}
+<small>{{ b.borrower.role }}{% if b.status == 'Pending' and (b.staff_request or b.borrower.role == 'Lab Staff') %} - Admin approval required{% endif %}</small>
+{% endif %}{% if view == 'dashboard' and current_user.role in ('Student', 'Teacher') %}<small>{{ b.item.lab.name }} &middot; {{ b.item.lab.location }}</small>{% endif %}<p>{{ b.borrower.name }} · {{ b.start_time.strftime('%d %b %Y %H:%M') }} to {{ b.end_time.strftime('%d %b %Y %H:%M') }}</p>
+{# Reservation details: reuse the authorized reservation card; no extra route. #}
+{% if b.status == 'Approved' %}<p class="reservation-review"><small>Reviewed by: {{ b.reviewer.name if b.reviewer else 'Not recorded' }} &middot; Pickup: {{ b.item.lab.name }}, {{ b.item.lab.location }}</small></p>{% endif %}
+<details class="reservation-details" id="reservation-details-{{ b.id }}">
+  <summary>View reservation details</summary>
+  <dl class="reservation-facts">
+    <dt>Reservation ID</dt><dd>#{{ b.id }}</dd>
+    <dt>Borrower</dt><dd>{{ b.borrower.name }} ({{ b.borrower.role }})</dd>
+    <dt>Equipment</dt><dd>{{ b.item.name }}</dd>
+    <dt>Category</dt><dd>{{ b.item.category }}</dd>
+    <dt>Laboratory</dt><dd>{{ b.item.lab.name }}</dd>
+    <dt>Pickup location</dt><dd>{{ b.item.lab.location }}</dd>
+    <dt>Submitted</dt><dd>{{ b.created_at.strftime('%d %b %Y %H:%M') if b.created_at else 'Not recorded' }}</dd>
+    <dt>Start time</dt><dd>{{ b.start_time.strftime('%d %b %Y %H:%M') }}</dd>
+    <dt>End time</dt><dd>{{ b.end_time.strftime('%d %b %Y %H:%M') }}</dd>
+    <dt>Status</dt><dd>{{ 'Checked out' if b.status == 'Out' else b.status }}</dd>
+    <dt>Reviewed by</dt><dd>{{ b.reviewer.name if b.reviewer else 'Not recorded' }}</dd>
+    {% if b.checkout_time %}<dt>Checked out</dt><dd>{{ b.checkout_time.strftime('%d %b %Y %H:%M') }}</dd>{% endif %}
+    {% if b.return_time %}<dt>Returned</dt><dd>{{ b.return_time.strftime('%d %b %Y %H:%M') }}</dd>{% endif %}
+    {% if b.status in ('Returned', 'Rejected', 'Cancelled') %}<dt>Completed</dt><dd>{{ (b.completed_at or b.return_time).strftime('%d %b %Y %H:%M') if b.completed_at or b.return_time else 'Not recorded' }}</dd>{% endif %}
+  </dl>
+  {% if b.status == 'Approved' %}<p><strong>Collection instructions:</strong> Collect equipment from the laboratory during the reserved period. Lab Staff or Admin records checkout.</p>{% endif %}
+</details>
+{# Cancellation, review and circulation each depend on the viewer and the reservation state.
+#}{% if current_user.role != 'Admin' and b.borrower_id == current_user.id and b.status in ('Pending','Approved') %}
+<form method="post" action="{{ url_for('web.cancel', booking_id=b.id) }}">{{ csrf() }}<button>Cancel reservation</button></form>{% endif %}
+{% if staff and b.status == 'Pending' and b.borrower_id != current_user.id and (current_user.role == 'Admin' or (not b.staff_request and b.borrower.role != 'Lab Staff')) %}
+<form method="post" action="{{ url_for('web.review', booking_id=b.id) }}">{{ csrf() }}
+<button name="decision" value="Approved">Approve</button><button name="decision" value="Rejected">Reject</button></form>{% endif %}
+{# Explain checkout eligibility to borrowers and reviewers without granting extra permissions. #}
+{% if view == 'dashboard' and b.status == 'Approved' %}
+<p class="checkout-hint"><strong>{{ 'Checkout unavailable:' if checkout_issues.get(b.id) else 'Checkout ready:' }}</strong> <small>{{ checkout_issues.get(b.id) or 'Ready for checkout at the laboratory.' }}</small></p>
+{% endif %}
+{% if staff and b.status in ('Approved','Out') %}<form method="post" action="{{ url_for('web.circulate', booking_id=b.id) }}">{{ csrf() }}
+<button name="action" value="{{ 'checkout' if b.status == 'Approved' else 'return' }}"{% if b.status == 'Approved' and checkout_issues.get(b.id) %} disabled{% endif %}>{{ 'Check out' if b.status == 'Approved' else 'Record return' }}</button></form>{% endif %}
+</article>{% else %}<p>{{ 'No completed reservations.' if view == 'history' else 'No reservations in this section.' if current_user.role == 'Lab Staff' else 'No active reservations.' }} <a href="{{ url_for('web.catalog') }}">Browse equipment</a></p>{% endfor %}</div>
+{% endfor %}
+{% endif %}{% endblock %}
