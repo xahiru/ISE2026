@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Consultation &middot; MediCare HMS{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>Consultation &middot; {{ appt.patient_name }}</h1>
+    <p class="sub">
+      {{ appt.appointment_date|pretty_date }} at {{ appt.time_slot }}
+      &middot; {{ appt.patient_code }} &middot; {{ appt.gender or '?' }} &middot;
+      blood {{ appt.blood_group or 'unknown' }} &middot; {{ appt.phone or 'no phone' }}
+    </p>
+  </div>
+  <a class="btn outline" href="{{ url_for('doctor.queue') }}">Back to queue</a>
+</div>
+
+{% if appt.reason %}
+<div class="card">
+  <h3>Reason for visit</h3>
+  <p style="margin:0">{{ appt.reason }}</p>
+</div>
+{% endif %}
+
+{% if history %}
+<div class="card">
+  <h3>Previous visits</h3>
+  <table>
+    <thead><tr><th>Date</th><th>Doctor</th><th>Diagnosis</th><th>Notes</th></tr></thead>
+    <tbody>
+    {% for r in history %}
+      <tr>
+        <td>{{ r.visit_date|pretty_date }}</td>
+        <td>{{ r.doctor_name }}</td>
+        <td>{{ r.diagnosis }}</td>
+        <td class="hint">{{ r.notes or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<form method="post" class="card stacked">
+  <h2>Medical record</h2>
+  <label>Diagnosis *</label>
+  <input name="diagnosis" required value="{{ form.get('diagnosis', '') }}"
+         placeholder="e.g. Acute tonsillitis">
+
+  <label>Clinical notes</label>
+  <textarea name="notes" placeholder="Symptoms, examination findings, advice">{{ form.get('notes', '') }}</textarea>
+
+  <div class="form-row">
+    <div>
+      <label>Follow-up date</label>
+      <input type="date" name="follow_up_date" value="{{ form.get('follow_up_date', '') }}">
+    </div>
+  </div>
+
+  <h2>Prescription</h2>
+  <p class="hint">Leave all rows empty if no medicine is needed. The bill is created automatically from the consultation fee and the medicines.</p>
+
+  <table id="rxTable">
+    <thead>
+      <tr>
+        <th style="width:34%">Medicine</th><th>Dosage</th><th>Frequency</th>
+        <th style="width:90px">Days</th><th style="width:90px">Qty</th><th style="width:40px"></th>
+      </tr>
+    </thead>
+    <tbody id="rxBody">
+      {% for i in range(3) %}
+      <tr>
+        <td>
+          <select name="medicine_id[]">
+            <option value="">-- none --</option>
+            {% for m in medicines %}
+              <option value="{{ m.id }}">{{ m.name }} ({{ m.unit_price|money }}/{{ m.unit }})</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td><input name="dosage[]" placeholder="500 mg"></td>
+        <td>
+          <select name="frequency[]">
+            {% for f in ['Once daily', 'Twice daily', 'Three times daily', 'Every 8 hours', 'As needed'] %}
+              <option value="{{ f }}">{{ f }}</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td><input name="duration_days[]" type="number" min="1" value="5"></td>
+        <td><input name="quantity[]" type="number" min="1" value="1"></td>
+        <td>
+          {% if i > 0 %}<button type="button" class="btn small danger remove-row">x</button>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><button type="button" class="btn small outline" id="addRow">+ Add medicine row</button></p>
+
+  <label>Instructions for the patient</label>
+  <textarea name="instructions" placeholder="e.g. Take after meals, return if fever persists">{{ form.get('instructions', '') }}</textarea>
+
+  <div class="inline" style="margin-top:20px;">
+    <button class="btn" type="submit"
+      onclick="return confirm('Complete this visit, issue the prescription and generate the bill?')">
+      Complete visit &amp; generate bill
+    </button>
+    <a class="btn outline" href="{{ url_for('doctor.queue') }}">Cancel</a>
+  </div>
+</form>
+
+<script>
+const body = document.getElementById('rxBody');
+document.getElementById('addRow').addEventListener('click', () => {
+  const row = body.rows[0].cloneNode(true);
+  row.querySelectorAll('input').forEach(i => { if (i.type === 'number') i.value = i.name === 'duration_days[]' ? 5 : 1; else i.value = ''; });
+  row.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+  const cell = row.cells[row.cells.length - 1];
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn small danger remove-row';
+  btn.textContent = 'x';
+  cell.innerHTML = '';
+  cell.appendChild(btn);
+  body.appendChild(row);
+});
+body.addEventListener('click', (e) => {
+  if (e.target.classList.contains('remove-row') && body.rows.length > 1) {
+    e.target.closest('tr').remove();
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My queue &middot; MediCare HMS{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>My queue</h1>
+    <p class="sub">{{ day|pretty_date }} &middot; patients booked or checked in with you.</p>
+  </div>
+  <form method="get" class="inline">
+    <input type="date" name="date" value="{{ day }}" style="max-width:180px;">
+    <button class="btn outline" type="submit">Show</button>
+  </form>
+</div>
+
+<div class="card" style="padding:6px 0;">
+<table>
+  <thead><tr><th>Time</th><th>Patient</th><th>Gender</th><th>Blood</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for a in appointments %}
+    <tr>
+      <td>{{ a.time_slot }}</td>
+      <td>{{ a.patient_name }} <span class="hint">{{ a.patient_code }}</span></td>
+      <td>{{ a.gender or '-' }}</td>
+      <td>{{ a.blood_group or '-' }}</td>
+      <td>{{ a.reason or '-' }}</td>
+      <td><span class="badge status-{{ a.status }}">{{ a.status }}</span></td>
+      <td class="actions">
+        <a class="btn small" href="{{ url_for('doctor.consult', appointment_id=a.id) }}">Consult</a>
+        <a class="btn small outline" href="{{ url_for('doctor.patient_history', patient_id=a.patient_id) }}">History</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">No patients on this day.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

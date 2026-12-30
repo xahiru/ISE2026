@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Book appointment &middot; MediCare HMS{% endblock %}
+{% block content %}
+<h1>Book an appointment</h1>
+<p class="sub">Choose the patient, department, doctor and a free time slot. The system checks availability in real time.</p>
+
+<form method="post" class="card stacked" id="bookingForm">
+  <div class="form-row">
+    <div>
+      <label>Patient *</label>
+      <select name="patient_id" required>
+        <option value="">-- select patient --</option>
+        {% for p in patients %}
+          <option value="{{ p.id }}"
+            {{ 'selected' if (form.get('patient_id')|string) == (p.id|string) or (request.args.get('patient_id')|string) == (p.id|string) }}>
+            {{ p.full_name }} ({{ p.patient_code }})
+          </option>
+        {% endfor %}
+      </select>
+      <p class="hint">Patient not registered yet? <a href="{{ url_for('reception.patient_new') }}">Register first</a>.</p>
+    </div>
+    <div>
+      <label>Department</label>
+      <select id="departmentFilter">
+        <option value="">All departments</option>
+        {% for d in departments %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Doctor *</label>
+      <select name="doctor_id" id="doctorSelect" required>
+        <option value="">-- select doctor --</option>
+        {% for d in doctors %}
+          <option value="{{ d.id }}" data-dept="{{ d.department_id }}"
+            {{ 'selected' if (form.get('doctor_id')|string) == (d.id|string) }}>
+            {{ d.full_name }} &middot; {{ d.department }} ({{ d.consultation_fee|money }} CNY)
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div>
+      <label>Date *</label>
+      <select name="appointment_date" id="dateSelect" required>
+        {% for d in days %}
+          <option value="{{ d.isoformat() }}"
+            {{ 'selected' if form.get('appointment_date') == d.isoformat() }}>
+            {{ d.strftime('%a %d %b %Y') }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Time slot *</label>
+      <select name="time_slot" id="slotSelect" required>
+        <option value="">-- choose doctor and date first --</option>
+      </select>
+      <p class="hint" id="slotHint"></p>
+    </div>
+  </div>
+
+  <label>Reason for visit</label>
+  <textarea name="reason" placeholder="Short description of the problem">{{ form.get('reason', '') }}</textarea>
+
+  <div class="inline" style="margin-top:18px;">
+    <button class="btn" type="submit">Confirm booking</button>
+    <a class="btn outline" href="{{ url_for('reception.appointments') }}">Back to list</a>
+  </div>
+</form>
+
+<script>
+const doctorSelect = document.getElementById('doctorSelect');
+const dateSelect = document.getElementById('dateSelect');
+const slotSelect = document.getElementById('slotSelect');
+const slotHint = document.getElementById('slotHint');
+const deptFilter = document.getElementById('departmentFilter');
+
+deptFilter.addEventListener('change', () => {
+  const dept = deptFilter.value;
+  for (const opt of doctorSelect.options) {
+    const show = !dept || opt.dataset.dept === dept || !opt.value;
+    opt.hidden = !show;
+  }
+  if (doctorSelect.selectedOptions[0] && doctorSelect.selectedOptions[0].hidden) {
+    doctorSelect.value = '';
+    loadSlots();
+  }
+});
+
+async function loadSlots() {
+  const doctorId = doctorSelect.value;
+  const day = dateSelect.value;
+  if (!doctorId || !day) {
+    slotSelect.innerHTML = '<option value="">-- choose doctor and date first --</option>';
+    slotHint.textContent = '';
+    return;
+  }
+  slotSelect.innerHTML = '<option value="">loading...</option>';
+  const res = await fetch(`{{ url_for('reception.api_slots') }}?doctor_id=${doctorId}&date=${day}`);
+  const data = await res.json();
+  if (!data.slots.length) {
+    slotSelect.innerHTML = '<option value="">-- fully booked --</option>';
+    slotHint.textContent = 'This doctor has no free slot on that day. Try another date.';
+    return;
+  }
+  slotSelect.innerHTML = '<option value="">-- select a time --</option>' +
+    data.slots.map(s => `<option value="${s}">${s}</option>`).join('');
+  slotHint.textContent = `${data.slots.length} free slot(s) available.`;
+}
+
+doctorSelect.addEventListener('change', loadSlots);
+dateSelect.addEventListener('change', loadSlots);
+loadSlots();
+</script>
+{% endblock %}

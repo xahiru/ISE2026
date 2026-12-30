@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}My prescriptions &middot; MediCare HMS{% endblock %}
+{% block content %}
+<h1>My prescriptions</h1>
+<p class="sub">Medicines prescribed after each visit.</p>
+
+{% for d in details %}
+  <div class="card">
+    <h3>{{ d.record.visit_date|pretty_date }} &middot; {{ d.record.doctor_name }}</h3>
+    <p><span class="badge">Diagnosis</span> {{ d.record.diagnosis }}</p>
+    {% if d.medicines %}
+      <table>
+        <thead><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Days</th><th>Quantity</th></tr></thead>
+        <tbody>
+        {% for it in d.medicines %}
+          <tr>
+            <td>{{ it.medicine_name }}</td>
+            <td>{{ it.dosage }}</td>
+            <td>{{ it.frequency }}</td>
+            <td>{{ it.duration_days }}</td>
+            <td>{{ it.quantity }} {{ it.unit }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="hint">No medicine was prescribed for this visit.</p>
+    {% endif %}
+    {% if d.instructions %}
+      <p class="hint" style="margin-top:10px;"><strong>Instructions:</strong> {{ d.instructions }}</p>
+    {% endif %}
+    {% if d.record.follow_up_date %}
+      <p class="hint">Follow-up visit: {{ d.record.follow_up_date|pretty_date }}</p>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="card"><p class="empty">No prescriptions yet.</p></div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My profile &middot; MediCare HMS{% endblock %}
+{% block content %}
+<h1>My profile</h1>
+<p class="sub">{{ patient.full_name }} &middot; {{ patient.patient_code }}</p>
+
+<div class="grid two">
+  <div class="card">
+    <h2>Hospital record (read only)</h2>
+    <dl class="detail-list">
+      <dt>Date of birth</dt><dd>{{ patient.date_of_birth or '-' }}</dd>
+      <dt>Gender</dt><dd>{{ patient.gender or '-' }}</dd>
+      <dt>Blood group</dt><dd>{{ patient.blood_group or 'Unknown' }}</dd>
+      <dt>Registered</dt><dd>{{ patient.registered_at|pretty_datetime }}</dd>
+    </dl>
+    <p class="hint">Ask the reception desk to correct these details.</p>
+  </div>
+
+  <form method="post" class="card stacked">
+    <h2>Contact details</h2>
+    <label>Phone</label>
+    <input name="phone" value="{{ patient.phone or '' }}">
+    <label>Address</label>
+    <textarea name="address">{{ patient.address or '' }}</textarea>
+    <label>Emergency contact</label>
+    <input name="emergency_contact" value="{{ patient.emergency_contact or '' }}">
+    <div class="inline" style="margin-top:16px;">
+      <button class="btn" type="submit">Save changes</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

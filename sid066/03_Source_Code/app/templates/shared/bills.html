@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Bills &middot; MediCare HMS{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>Bills</h1>
+    <p class="sub">Every bill is generated automatically when a doctor completes a consultation.</p>
+  </div>
+</div>
+
+<form method="get" class="inline" style="margin-bottom:14px;">
+  <select name="status" style="max-width:190px;">
+    {% for s in ['all', 'Unpaid', 'Paid'] %}
+      <option value="{{ s }}" {{ 'selected' if status == s }}>{{ 'All bills' if s == 'all' else s }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn outline" type="submit">Filter</button>
+</form>
+
+<div class="card" style="padding:6px 0;">
+<table>
+  <thead><tr><th>Bill</th><th>Patient</th><th>Consultation</th><th>Medicines</th><th>Total</th><th>Status</th><th>Issued</th><th></th></tr></thead>
+  <tbody>
+  {% for b in bills %}
+    <tr>
+      <td class="mono">#{{ b.id }}</td>
+      <td>{{ b.patient_name }} <span class="hint">{{ b.patient_code }}</span></td>
+      <td>{{ b.consultation_fee|money }}</td>
+      <td>{{ b.medicine_total|money }}</td>
+      <td><strong>{{ b.total_amount|money }}</strong> CNY</td>
+      <td><span class="badge status-{{ b.status }}">{{ b.status }}</span></td>
+      <td>{{ b.issued_at|pretty_datetime }}</td>
+      <td class="actions">
+        <a class="btn small outline" href="{{ url_for('reception.bill_detail', bill_id=b.id) }}">Open</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="empty">No bills match this filter.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

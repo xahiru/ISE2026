@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Register patient &middot; MediCare HMS{% endblock %}
+{% block content %}
+<h1>Register a new patient</h1>
+<p class="sub">Patient code <span class="mono">{{ code }}</span> will be assigned automatically.</p>
+
+<form method="post" class="card stacked">
+  <div class="form-row">
+    <div>
+      <label>Full name *</label>
+      <input name="full_name" required value="{{ form.get('full_name', '') }}">
+    </div>
+    <div>
+      <label>Phone *</label>
+      <input name="phone" required value="{{ form.get('phone', '') }}" placeholder="13800000000">
+    </div>
+    <div>
+      <label>Date of birth</label>
+      <input type="date" name="date_of_birth" value="{{ form.get('date_of_birth', '') }}">
+    </div>
+  </div>
+  <div class="form-row">
+    <div>
+      <label>Gender</label>
+      <select name="gender">
+        {% for g in ['Male', 'Female', 'Other'] %}
+          <option value="{{ g }}" {{ 'selected' if form.get('gender') == g }}>{{ g }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Blood group</label>
+      <select name="blood_group">
+        {% for b in ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+          <option value="{{ b }}" {{ 'selected' if form.get('blood_group') == b }}>{{ b or 'Unknown' }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Emergency contact</label>
+      <input name="emergency_contact" value="{{ form.get('emergency_contact', '') }}"
+             placeholder="Name and phone">
+    </div>
+  </div>
+  <label>Address</label>
+  <textarea name="address">{{ form.get('address', '') }}</textarea>
+
+  <h3>Patient portal account (optional)</h3>
+  <p class="hint">Create a login so the patient can view appointments, prescriptions and bills online.</p>
+  <div class="form-row">
+    <div>
+      <label>Username</label>
+      <input name="username" value="{{ form.get('username', '') }}" placeholder="e.g. li.na">
+    </div>
+    <div>
+      <label>Initial password</label>
+      <input name="password" value="{{ form.get('password', '') }}" placeholder="default: patient123">
+    </div>
+    <div>
+      <label>Email</label>
+      <input name="email" type="email" value="{{ form.get('email', '') }}">
+    </div>
+  </div>
+
+  <div class="inline" style="margin-top:18px;">
+    <button class="btn" type="submit">Save patient</button>
+    <a class="btn outline" href="{{ url_for('reception.patients') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

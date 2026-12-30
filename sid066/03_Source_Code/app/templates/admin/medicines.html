@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Medicines &middot; MediCare HMS{% endblock %}
+{% block content %}
+<h1>Medicine stock</h1>
+<p class="sub">Prices are used when the system generates a bill; stock is reduced when a doctor prescribes.</p>
+
+<div class="grid two">
+  <div class="card" style="padding:6px 0;">
+    <table>
+      <thead><tr><th>Medicine</th><th>Unit</th><th>Price</th><th>Stock</th><th>Restock</th></tr></thead>
+      <tbody>
+      {% for m in medicines %}
+        <tr>
+          <td>{{ m.name }}</td>
+          <td>{{ m.unit }}</td>
+          <td>{{ m.unit_price|money }}</td>
+          <td>
+            {% if m.stock < 100 %}<span class="badge status-Unpaid">{{ m.stock }}</span>
+            {% else %}{{ m.stock }}{% endif %}
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('admin.medicine_stock', medicine_id=m.id) }}" class="inline">
+              <input name="amount" type="number" value="100" style="width:78px;">
+              <button class="btn small outline" type="submit">Add</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <form method="post" class="card stacked">
+    <h2>Add medicine</h2>
+    <label>Name *</label>
+    <input name="name" required placeholder="e.g. Metformin 500mg">
+    <div class="form-row">
+      <div>
+        <label>Unit</label>
+        <select name="unit">
+          {% for u in ['tablet', 'capsule', 'bottle', 'tube', 'inhaler', 'injection'] %}
+            <option value="{{ u }}">{{ u }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Unit price (CNY)</label>
+        <input name="unit_price" type="number" step="0.10" min="0" value="1.00">
+      </div>
+      <div>
+        <label>Initial stock</label>
+        <input name="stock" type="number" min="0" value="100">
+      </div>
+    </div>
+    <div class="inline" style="margin-top:16px;">
+      <button class="btn" type="submit">Add medicine</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
