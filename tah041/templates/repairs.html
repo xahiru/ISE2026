@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repair Orders | AutoCare</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .repair-status {
+            font-weight: 600;
+            font-size: 12px;
+            border: none;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-in-progress {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-completed {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-form {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .status-form button {
+            padding: 10px 14px;
+            font-size: 12px;
+        }
+
+        .repair-cost {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .record-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .record-actions form {
+            display: inline-flex;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .edit-btn,
+        .delete-btn,
+        .cancel-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .edit-btn {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .edit-btn:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        .record-actions .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .record-actions .delete-btn:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .cancel-btn:hover {
+            background: #cbd5e1;
+        }
+
+        .message-success {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .message-error {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .edit-note {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'sidebar.html' %}
+
+    <div class="main-content">
+
+        <header class="top-header">
+            <div>
+                <h1>Repair Orders</h1>
+                <p>Manage vehicle repair operations</p>
+            </div>
+
+            <span class="admin-label">
+                <i class="fa-solid fa-circle-user"></i>
+                Administrator
+            </span>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="message-{{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <section class="welcome">
+
+            {% if edit_repair %}
+
+            <h2>
+                <i class="fa-solid fa-pen-to-square" style="color: #2563eb; margin-right: 10px;"></i>
+                Edit Repair Order
+            </h2>
+
+            <p class="edit-note">
+                Update the repair description and cost.
+                The original appointment remains linked to this repair.
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('edit_repair', id=edit_repair[0]) }}">
+
+                <input type="text"
+                       name="description"
+                       value="{{ edit_repair[1] }}"
+                       placeholder="Repair Description"
+                       required>
+
+                <input type="number"
+                       name="cost"
+                       value="{{ edit_repair[2] }}"
+                       placeholder="Repair Cost"
+                       min="0"
+                       step="0.01"
+                       required>
+
+                <button type="submit">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Save Changes
+                </button>
+
+                <a href="/repairs" class="cancel-btn">
+                    <i class="fa-solid fa-xmark"></i>
+                    Cancel
+                </a>
+
+            </form>
+
+            {% else %}
+
+            <h2>
+                <i class="fa-solid fa-screwdriver-wrench" style="color: #2563eb; margin-right: 10px;"></i>
+                Create Repair Order
+            </h2>
+
+            {% if appointments %}
+
+            <form method="POST" action="/repairs">
+
+                <select name="appointment_id" required>
+
+                    <option value="">Select Appointment</option>
+
+                    {% for appointment in appointments %}
+
+                    <option value="{{ appointment[0] }}">
+                        {{ appointment[1] }} - {{ appointment[2] }}
+                        {{ appointment[3] }} ({{ appointment[4] }})
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <input type="text"
+                       name="description"
+                       placeholder="Repair Description"
+                       required>
+
+                <input type="number"
+                       name="cost"
+                       placeholder="Repair Cost"
+                       min="0"
+                       step="0.01"
+                       required>
+
+                <button type="submit">
+                    <i class="fa-solid fa-plus"></i>
+                    Create Repair Order
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <p>No available appointments. Please create an appointment first.</p>
+
+            <div class="quick-actions">
+
+                <a href="/appointments">
+                    <i class="fa-solid fa-calendar-plus"></i>
+                    Go to Appointments
+                </a>
+
+            </div>
+
+            {% endif %}
+
+            {% endif %}
+
+        </section>
+
+        <section class="welcome">
+
+            <h2>
+                <i class="fa-solid fa-clipboard-list" style="color: #2563eb; margin-right: 10px;"></i>
+                Repair Records
+            </h2>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Vehicle</th>
+                            <th>Description</th>
+                            <th>Cost</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for repair in repairs %}
+
+                        <tr>
+
+                            <td>{{ repair[0] }}</td>
+
+                            <td>{{ repair[1] }}</td>
+
+                            <td>{{ repair[2] }} {{ repair[3] }}</td>
+
+                            <td>{{ repair[4] }}</td>
+
+                            <td class="repair-cost">
+                                {{ "%.2f"|format(repair[5]) }}
+                            </td>
+
+                            <td>
+
+                                <form class="status-form"
+                                      method="POST"
+                                      action="{{ url_for('update_repair', id=repair[0]) }}">
+
+                                    <select name="status"
+                                            class="repair-status status-{{ repair[6]|lower|replace(' ', '-') }}">
+
+                                        {% for status in ['Pending', 'In Progress', 'Completed'] %}
+
+                                        <option value="{{ status }}"
+                                            {% if repair[6] == status %}selected{% endif %}>
+
+                                            {{ status }}
+
+                                        </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                    <button type="submit">
+                                        <i class="fa-solid fa-rotate"></i>
+                                        Update
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                            <td>
+
+                                <div class="record-actions">
+
+                                    <a href="{{ url_for('edit_repair', id=repair[0]) }}"
+                                       class="edit-btn">
+
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                        Edit
+
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{{ url_for('delete_repair', id=repair[0]) }}"
+                                          onsubmit="return confirm('Are you sure you want to delete this repair order?');">
+
+                                        <button type="submit" class="delete-btn">
+
+                                            <i class="fa-solid fa-trash"></i>
+                                            Delete
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7">No repair orders yet.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>
