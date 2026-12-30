@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#faf9f7">
+  <title>{% block title %}Online Banking System{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="{{ url_for('auth.index') }}">Online Banking System</a>
+      {% set ep = request.endpoint or '' %}
+      <nav class="nav-links" aria-label="Main navigation">
+        {% if g.user %}
+          <a class="nav-link {{ 'is-active' if ep == 'banking.dashboard' }}" {% if ep == 'banking.dashboard' %}aria-current="page"{% endif %} href="{{ url_for('banking.dashboard') }}">Dashboard</a>
+          <a class="nav-link {{ 'is-active' if ep == 'banking.deposit' }}" {% if ep == 'banking.deposit' %}aria-current="page"{% endif %} href="{{ url_for('banking.deposit') }}">Deposit</a>
+          <a class="nav-link {{ 'is-active' if ep == 'banking.history' }}" {% if ep == 'banking.history' %}aria-current="page"{% endif %} href="{{ url_for('banking.history') }}">History</a>
+          <a class="nav-link {{ 'is-active' if ep == 'banking.beneficiaries' }}" {% if ep == 'banking.beneficiaries' %}aria-current="page"{% endif %} href="{{ url_for('banking.beneficiaries') }}">Beneficiaries</a>
+          <a class="nav-link {{ 'is-active' if ep == 'banking.transfer' }}" {% if ep == 'banking.transfer' %}aria-current="page"{% endif %} href="{{ url_for('banking.transfer') }}">Transfer</a>
+          <span class="nav-user">Signed in as {{ g.user['username'] }}</span>
+          <a class="nav-link nav-logout" href="{{ url_for('auth.logout') }}">Log out</a>
+        {% else %}
+          <a class="nav-link {{ 'is-active' if ep == 'auth.login' }}" {% if ep == 'auth.login' %}aria-current="page"{% endif %} href="{{ url_for('auth.login') }}">Log in</a>
+          <a class="btn btn-small" href="{{ url_for('auth.register') }}">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; Online Banking System</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}OTP Verification - Online Banking System{% endblock %}
+{% block content %}
+<section class="card form-card narrow center">
+  <h1>Check your code</h1>
+  <p class="muted small form-intro">
+    This step is simulated. In a real deployment the code would arrive by SMS or email.
+  </p>
+
+  <div class="otp-demo">
+    <span class="otp-label">Demo code</span>
+    <strong class="otp-code">{{ demo_otp }}</strong>
+  </div>
+
+  <form method="post" class="form-grid">
+    <label>One-time code
+      <input type="text" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code" autocomplete="one-time-code">
+    </label>
+    <div class="form-actions">
+      <button class="btn" type="submit">Verify and continue</button>
+      <a class="btn btn-secondary" href="{{ url_for('auth.login') }}">Back to login</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

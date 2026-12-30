@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Transaction History - Online Banking System{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Transaction history</h1>
+    <p class="page-sub">
+      Account <span class="mono">{{ account['account_number'] }}</span>
+      &middot; Balance <span class="mono">{{ account['balance']|money }}</span>
+    </p>
+  </div>
+</section>
+
+<section class="card">
+  {% if transactions %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Details</th>
+            <th class="hide-sm">Counterparty</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in transactions %}
+            {% set incoming = tx['type'] == 'TRANSFER_IN' or tx['type'] == 'DEPOSIT' %}
+            <tr>
+              <td class="tx-date">
+                {{ tx['created_at']|humandate }}
+                <span class="tx-time">{{ tx['created_at'][11:16] }}</span>
+              </td>
+              <td>
+                <span class="tx-title">{{ tx['description'] or 'Transaction' }}</span>
+                <span class="tx-meta">{{ tx['type']|replace('_', ' ')|title }}</span>
+              </td>
+              <td class="mono small hide-sm">
+                {% if tx['type'] == 'TRANSFER_OUT' %}
+                  <span class="tx-meta inline">To</span>{{ tx['recipient_account_number'] }}
+                {% elif tx['type'] == 'TRANSFER_IN' %}
+                  <span class="tx-meta inline">From</span>{{ tx['sender_account_number'] }}
+                {% else %}
+                  <span class="muted">&mdash;</span>
+                {% endif %}
+              </td>
+              <td class="num {{ 'amount-in' if incoming else 'amount-out' }}">
+                {{ '+' if incoming else '−' }}{{ tx['amount']|money }}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted small">No transactions yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

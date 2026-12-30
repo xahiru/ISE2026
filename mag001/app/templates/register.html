@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Register - Online Banking System{% endblock %}
+{% block content %}
+<section class="card form-card center">
+  <h1>Create an account</h1>
+  <p class="muted small form-intro">A bank account number will be generated for you.</p>
+  <form method="post" class="form-grid">
+    <label>Full name
+      <input type="text" name="full_name" required value="{{ request.form.get('full_name', '') }}" autocomplete="name">
+    </label>
+    <label>Username
+      <input type="text" name="username" required value="{{ request.form.get('username', '') }}" autocomplete="username">
+    </label>
+    <label>Password
+      <input type="password" name="password" required minlength="6" autocomplete="new-password">
+    </label>
+    <label>Confirm password
+      <input type="password" name="confirm_password" required minlength="6" autocomplete="new-password">
+    </label>
+    <label>Initial deposit (USD)
+      <input type="number" name="initial_deposit" min="0" step="0.01" value="{{ request.form.get('initial_deposit', '1000.00') }}">
+    </label>
+    <div class="form-actions">
+      <button class="btn" type="submit">Create account</button>
+      <a class="btn btn-secondary" href="{{ url_for('auth.login') }}">I already have an account</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Deposit Funds - Online Banking System{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Deposit funds</h1>
+    <p class="page-sub">
+      Add money to account <span class="mono">{{ account['account_number'] }}</span>
+      &middot; Current balance <span class="mono">{{ account['balance']|money }}</span>
+    </p>
+  </div>
+</section>
+
+<section class="card form-card">
+  <h2>Deposit amount</h2>
+  <p class="muted small form-intro">
+    Enter the amount you want to add to your account. The deposit is recorded in your transaction history.
+  </p>
+  <form method="post" class="form-grid">
+    <label>Amount (USD)
+      <input type="number" name="amount" min="0.01" step="0.01" required value="{{ request.form.get('amount', '') }}" placeholder="0.00" autofocus>
+    </label>
+    <div class="form-actions">
+      <button class="btn" type="submit">Deposit</button>
+      <a class="btn btn-secondary" href="{{ url_for('banking.dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

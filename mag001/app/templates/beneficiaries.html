@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Beneficiaries - Online Banking System{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Beneficiaries</h1>
+    <p class="page-sub">Saved recipients you can send money to.</p>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Add beneficiary</h2>
+    <form method="post" class="form-grid">
+      <input type="hidden" name="action" value="add">
+      <label>Name
+        <input type="text" name="beneficiary_name" required placeholder="e.g. Jane Doe">
+      </label>
+      <label>Account number
+        <input type="text" name="beneficiary_account_number" required placeholder="10-digit account number">
+      </label>
+      <div class="form-actions">
+        <button class="btn" type="submit">Add beneficiary</button>
+      </div>
+    </form>
+    <p class="muted small form-note">
+      Your account number: <span class="mono">{{ account['account_number'] }}</span>
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Saved beneficiaries</h2>
+    {% if beneficiaries %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Account number</th>
+              <th class="num">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in beneficiaries %}
+              <tr>
+                <td>{{ b['beneficiary_name'] }}</td>
+                <td class="mono small">{{ b['beneficiary_account_number'] }}</td>
+                <td class="num">
+                  <form method="post" class="inline-form" onsubmit="return confirm('Remove this beneficiary?');">
+                    <input type="hidden" name="action" value="remove">
+                    <input type="hidden" name="beneficiary_id" value="{{ b['id'] }}">
+                    <button type="submit" class="btn btn-danger">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted small">No beneficiaries saved yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

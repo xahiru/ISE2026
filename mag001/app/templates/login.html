@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Login - Online Banking System{% endblock %}
+{% block content %}
+<section class="card form-card narrow center">
+  <h1>Log in</h1>
+  <p class="muted small form-intro">Enter your credentials, then verify the one-time code.</p>
+  <form method="post" class="form-grid">
+    <label>Username
+      <input type="text" name="username" required value="{{ request.form.get('username', '') }}" autocomplete="username">
+    </label>
+    <label>Password
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <div class="form-actions">
+      <button class="btn" type="submit">Log in</button>
+      <a class="btn btn-secondary" href="{{ url_for('auth.register') }}">Create an account</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

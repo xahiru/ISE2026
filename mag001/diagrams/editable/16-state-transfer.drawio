@@ -1,0 +1,117 @@
+<mxfile host="app.diagrams.net" agent="OpenCode">
+  <diagram id="16-state-transfer" name="State - Transfer">
+    <mxGraphModel dx="1152" dy="917" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="353" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="init" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#1a1a1a;strokeColor=#1a1a1a;" value="" vertex="1">
+          <mxGeometry height="22" width="22" x="50" y="31.5" as="geometry" />
+        </mxCell>
+        <mxCell id="s-initiated" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#00B0F0;strokeWidth=2.5;fontSize=16;fontStyle=1;" value="Initiated&lt;hr&gt;&lt;div style=&quot;text-align:left; font-size: 12px; font-weight: normal;&quot;&gt;do: validate input&lt;/div&gt;" vertex="1">
+          <mxGeometry height="85" width="190" x="200" as="geometry" />
+        </mxCell>
+        <mxCell id="s-open" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#00B0F0;strokeWidth=2.5;fontSize=16;fontStyle=1;" value="Transaction Open&lt;hr&gt;&lt;div style=&quot;text-align:left; font-size: 12px; font-weight: normal;&quot;&gt;do: begin transaction&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="210" x="565" y="-5" as="geometry" />
+        </mxCell>
+        <mxCell id="s-validated" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#00B0F0;strokeWidth=2.5;fontSize=16;fontStyle=1;" value="Validated&lt;hr&gt;&lt;div style=&quot;text-align:left; font-size: 12px; font-weight: normal;&quot;&gt;do: check funds&lt;/div&gt;" vertex="1">
+          <mxGeometry height="85" width="170" x="940" as="geometry" />
+        </mxCell>
+        <mxCell id="s-committed" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#00B0F0;strokeWidth=2.5;fontSize=16;fontStyle=1;" value="Committed&lt;hr&gt;&lt;div style=&quot;text-align:left; font-size: 12px; font-weight: normal;&quot;&gt;do: commit ledger&lt;/div&gt;" vertex="1">
+          <mxGeometry height="85" width="170" x="940" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="s-rolled" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#00B0F0;strokeWidth=2.5;fontSize=16;fontStyle=1;" value="Rolled Back&lt;hr&gt;&lt;div style=&quot;text-align:left; font-size: 12px; font-weight: normal;&quot;&gt;do: rollback&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="170" x="585" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="s-rejected" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#00B0F0;strokeWidth=2.5;fontSize=16;fontStyle=1;" value="Rejected&lt;hr&gt;&lt;div style=&quot;text-align:left; font-size: 12px; font-weight: normal;&quot;&gt;do: show error&lt;/div&gt;" vertex="1">
+          <mxGeometry height="71" width="170" x="205" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="final-outer" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#1a1a1a;strokeWidth=2.5;" value="" vertex="1">
+          <mxGeometry height="32" width="32" x="654" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="final-inner" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#1a1a1a;strokeColor=#1a1a1a;" value="" vertex="1">
+          <mxGeometry height="16" width="16" x="662" y="448" as="geometry" />
+        </mxCell>
+        <mxCell id="t-start" edge="1" parent="1" source="init" style="endArrow=block;html=1;rounded=0;strokeColor=#1a1a1a;strokeWidth=1.7;fontSize=13;labelBackgroundColor=#ffffff;" target="s-initiated" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t-reject" edge="1" parent="1" source="s-initiated" style="endArrow=block;html=1;rounded=0;strokeColor=#1a1a1a;strokeWidth=1.7;fontSize=13;labelBackgroundColor=#ffffff;" target="s-rejected" value="invalid input">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t-accept" edge="1" parent="1" source="s-initiated" style="endArrow=block;html=1;rounded=0;strokeColor=#1a1a1a;strokeWidth=1.7;fontSize=13;labelBackgroundColor=#ffffff;" target="s-open" value="input accepted">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t-checks" edge="1" parent="1" source="s-open" style="endArrow=block;html=1;rounded=0;strokeColor=#1a1a1a;strokeWidth=1.7;fontSize=13;labelBackgroundColor=#ffffff;" target="s-validated" value="checks pass">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t-rollback" edge="1" parent="1" source="s-open" style="endArrow=block;html=1;rounded=0;strokeColor=#1a1a1a;strokeWidth=1.7;fontSize=13;labelBackgroundColor=#ffffff;" target="s-rolled" value="invalid recipient / insufficient funds">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t-dberr" edge="1" parent="1" source="s-validated" style="endArrow=block;html=1;rounded=0;strokeColor=#1a1a1a;strokeWidth=1.7;fontSize=13;labelBackgroundColor=#ffffff;exitX=0.226;exitY=1.008;exitDx=0;exitDy=0;exitPerimeter=0;" target="s-rolled" value="database error">
+          <mxGeometry relative="1" x="0.2249" as="geometry">
+            <Array as="points">
+              <mxPoint x="978.42" y="160" />
+              <mxPoint x="880" y="160" />
+              <mxPoint x="880" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t-commit" edge="1" parent="1" source="s-validated" style="endArrow=block;html=1;rounded=0;strokeColor=#1a1a1a;strokeWidth=1.7;fontSize=13;labelBackgroundColor=#ffffff;" target="s-committed" value="commit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t-commit-end" edge="1" parent="1" source="s-committed" style="endArrow=block;html=1;rounded=0;strokeColor=#1a1a1a;strokeWidth=1.7;fontSize=13;labelBackgroundColor=#ffffff;" target="final-outer" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1025" y="460" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t-rollback-end" edge="1" parent="1" source="s-rolled" style="endArrow=block;html=1;rounded=0;strokeColor=#1a1a1a;strokeWidth=1.7;fontSize=13;labelBackgroundColor=#ffffff;" target="final-outer" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t-reject-end" edge="1" parent="1" source="s-rejected" style="endArrow=block;html=1;rounded=0;strokeColor=#1a1a1a;strokeWidth=1.7;fontSize=13;labelBackgroundColor=#ffffff;" target="final-outer" value="">
+          <mxGeometry relative="1" x="0.0458" as="geometry">
+            <Array as="points">
+              <mxPoint x="290" y="460" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="MDk3CRpoRyJXVJB89UEF-4" edge="1" parent="1" source="s-initiated" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=3;" target="s-initiated" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="660" y="300" as="sourcePoint" />
+            <mxPoint x="710" y="250" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="MDk3CRpoRyJXVJB89UEF-5" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=3;" target="s-open" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="565" y="42.5" as="sourcePoint" />
+            <mxPoint x="755" y="42.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="MDk3CRpoRyJXVJB89UEF-6" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=3;" target="s-validated" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="940" y="42.5" as="sourcePoint" />
+            <mxPoint x="1130" y="42.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="MDk3CRpoRyJXVJB89UEF-7" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=3;" target="s-committed" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="940" y="285" as="sourcePoint" />
+            <mxPoint x="1130" y="285" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="MDk3CRpoRyJXVJB89UEF-8" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=3;" target="s-rolled" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="585" y="285" as="sourcePoint" />
+            <mxPoint x="775" y="285" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="MDk3CRpoRyJXVJB89UEF-9" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=3;" target="s-rejected" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="205" y="235.5" as="sourcePoint" />
+            <mxPoint x="395" y="235.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

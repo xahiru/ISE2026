@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Online Banking System{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Online banking.</h1>
+  <p class="lead">
+    Sign in to manage your accounts, review transactions, and transfer funds.
+  </p>
+  <div class="actions">
+    {% if g.user %}
+      <a class="btn" href="{{ url_for('banking.dashboard') }}">Go to dashboard</a>
+    {% else %}
+      <a class="btn" href="{{ url_for('auth.register') }}">Create an account</a>
+      <a class="btn btn-secondary" href="{{ url_for('auth.login') }}">Log in</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
