@@ -1,0 +1,163 @@
+{% extends 'layout_app.html' %}
+{% from 'components/macros.html' import icon %}
+
+{% block title %}Edit Staff{% endblock %}
+
+{% block content %}
+
+<section class="card dashboard-hero">
+    <div>
+        <span class="eyebrow">Hospital / Staff Management</span>
+        <h1>{{ member.full_name }}</h1>
+        <p class="muted">View and update staff account information.</p>
+    </div>
+
+    <a class="btn btn-secondary" href="{{ url_for('hospital.staff') }}">
+        Back to Staff
+    </a>
+</section>
+
+{% if error %}
+<div class="alert alert-danger" role="alert">
+    {{ error }}
+</div>
+{% endif %}
+
+<section class="grid grid-3 section">
+
+    <div class="card stat-card">
+        <div class="stat-icon">{{ icon('user') }}</div>
+        <div>
+            <div class="stat-label">Account ID</div>
+            <div class="stat-value">#{{ member.id }}</div>
+        </div>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-icon">{{ icon('users') }}</div>
+        <div>
+            <div class="stat-label">Account role</div>
+            <div class="stat-value">{{ member.role.name|title }}</div>
+        </div>
+    </div>
+
+    <div class="card stat-card">
+        <div class="stat-icon">{{ icon('check') }}</div>
+        <div>
+            <div class="stat-label">Account status</div>
+            {% if member.is_active %}
+            <span class="badge badge-success">Active</span>
+            {% else %}
+            <span class="badge badge-danger">Inactive</span>
+            {% endif %}
+        </div>
+    </div>
+
+</section>
+
+<section class="card section">
+
+    <h2>Staff Information</h2>
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="grid grid-2 section">
+
+            <div class="field">
+                <label for="full_name">Full name</label>
+                <input id="full_name" name="full_name" value="{{ member.full_name }}" maxlength="100" required>
+            </div>
+
+            <div class="field">
+                <label for="email">Email address</label>
+                <input id="email" name="email" type="email" value="{{ member.email }}" maxlength="120" required>
+            </div>
+
+            <div class="field">
+                <label>Staff role</label>
+                <input value="{{ member.role.name|title }}" readonly>
+            </div>
+
+            {% if member.role.name == 'doctor' %}
+
+            {% set profile = member.doctor_profile %}
+
+            <div class="field">
+                <label for="department_id">Department</label>
+                <select id="department_id" name="department_id" required>
+
+                    <option value="">Select department</option>
+
+                    {% for department in departments %}
+                    <option value="{{ department.id }}" {% if profile and profile.department_id==department.id %}
+                        selected {% endif %}>
+                        {{ department.name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="specialty">Specialty</label>
+                <input id="specialty" name="specialty" value="{{ profile.specialty if profile else '' }}"
+                    maxlength="100" required>
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <button class="btn btn-primary" type="submit">
+            Save Changes
+        </button>
+
+        <a class="btn btn-secondary" href="{{ url_for('hospital.staff') }}">
+            Cancel
+        </a>
+
+    </form>
+
+</section>
+
+<section class="card section">
+
+    <h2>Reset Password</h2>
+
+    <p class="muted">
+        Set a new password for this staff account.
+        Existing passwords cannot be displayed.
+        Existing login sessions are not revoked by a password reset.
+    </p>
+
+    <form method="POST" action="{{ url_for('hospital.reset_staff_password', user_id=member.id) }}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="grid grid-2 section">
+
+            <div class="field">
+                <label for="new_password">New password</label>
+                <input id="new_password" name="password" type="password" minlength="15" maxlength="128"
+                    autocomplete="new-password" required>
+            </div>
+
+            <div class="field">
+                <label for="confirm_password">Confirm password</label>
+                <input id="confirm_password" name="confirm_password" type="password" minlength="15" maxlength="128"
+                    autocomplete="new-password" required>
+            </div>
+
+        </div>
+
+        <button class="btn btn-primary" type="submit">
+            Reset Password
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

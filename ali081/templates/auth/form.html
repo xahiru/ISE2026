@@ -1,0 +1,49 @@
+{% extends 'layout_public.html' %}
+{% from 'components/macros.html' import icon, alert %}
+{% block title %}{{ 'Create patient account' if register else 'Sign in' }}{% endblock %}
+{% block content %}
+<section class="auth-workspace {{ 'auth-register' if register else 'auth-login' }}" aria-label="Account access">
+  <aside class="auth-welcome">
+    <span class="auth-eyebrow">{{ icon('activity') }} MEDIFLOW · PATIENT CARE</span>
+    <h2>Better care starts with a connected hospital.</h2>
+    <p>One workspace for patients, doctors, receptionists and administrators.</p>
+    <div class="auth-illustration" aria-hidden="true">
+      <svg viewBox="0 0 360 180" fill="none">
+        <rect x="95" y="20" width="170" height="142" rx="16" fill="#fff" fill-opacity=".12" stroke="#b8f4ec" stroke-opacity=".6"/>
+        <rect x="147" y="38" width="66" height="66" rx="15" fill="#c5f6ed"/>
+        <path d="M180 53v36m-18-18h36" stroke="#11695e" stroke-width="9" stroke-linecap="round"/>
+        <path d="M20 129h68l17-21 19 40 18-19h26m24 0h35l15-24 20 39 14-15h64" stroke="#a1f5e7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="auth-benefits">
+      <div>{{ icon('calendar') }} <span>Manage appointments and schedules</span></div>
+      <div>{{ icon('clipboard') }} <span>Access authorized care records</span></div>
+      <div>{{ icon('shield') }} <span>Role-based account access</span></div>
+    </div>
+    <small>Academic prototype · Fictional demonstration data only</small>
+  </aside>
+  <div class="auth-panel">
+    <span class="auth-kicker">{{ 'PATIENT REGISTRATION' if register else 'ACCOUNT ACCESS' }}</span>
+    <h1>{{ 'Create patient account' if register else 'Welcome back' }}</h1>
+    <p class="muted">{{ 'Register to book appointments and view your own records.' if register else 'Sign in to your MediFlow workspace.' }}</p>
+    {% for message in get_flashed_messages() %}{{ alert(message, 'success') }}{% endfor %}
+    {% if error %}{{ alert(error, 'danger') }}{% endif %}
+    <form method="post" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if register %}<label for="full_name">Full name</label><input id="full_name" name="full_name" required maxlength="100" autocomplete="name" placeholder="Your full name" value="{{ request.form.get('full_name', '') }}">{% endif %}
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="name@example.com" value="{{ request.form.get('email', '') }}">
+      <label for="password">Password</label>
+      <div class="auth-password"><input id="password" name="password" type="password" required maxlength="128" autocomplete="{{ 'new-password' if register else 'current-password' }}" {% if register %}minlength="15" aria-describedby="password-help"{% endif %}><button type="button" class="password-toggle" data-password-toggle="password" aria-controls="password" aria-pressed="false" hidden>Show</button></div>
+      {% if register %}
+      <small id="password-help" class="muted">Use 15–128 characters.</small>
+      <label for="confirm">Confirm password</label>
+      <div class="auth-password"><input id="confirm" name="confirm" type="password" required maxlength="128" autocomplete="new-password"><button type="button" class="password-toggle" data-password-toggle="confirm" aria-controls="confirm" aria-pressed="false" hidden>Show</button></div>
+      {% endif %}
+      <button class="btn btn-primary auth-submit" type="submit">{{ 'Create account' if register else 'Sign in' }}</button>
+    </form>
+    <p class="auth-switch">{% if register %}Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>{% else %}New patient? <a href="{{ url_for('auth.register') }}">Create a patient account</a>{% endif %}</p>
+    <p class="auth-note">{{ icon('info') }} {{ 'Staff accounts are created by an authorized operator.' if register else 'All four user roles sign in using this same form.' }}</p>
+  </div>
+</section>
+{% endblock %}
