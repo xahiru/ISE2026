@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<div class="card" style="max-width:520px"><h1>Receipt</h1>
+<table><tr><th>Rental</th><td>#{{ r.rental_id }}</td></tr><tr><th>Start</th><td>{{ r.start_time }}</td></tr><tr><th>End</th><td>{{ r.end_time }}</td></tr>
+<tr><th>Paid</th><td><b>{{ total|money }}</b> at {{ p.paid_at }}</td></tr><tr><th>Payment reference</th><td>PAY-{{ '%05d' % p.payment_id }}</td></tr></table>
+<p><a class="btn" href="{{ url_for('stations') }}">Back to stations</a></p></div>
+{% endblock %}

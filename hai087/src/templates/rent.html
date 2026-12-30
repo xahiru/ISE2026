@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<div class="card" style="max-width:480px"><h1>Rent a power bank</h1>
+<p>Step 1: enter or scan the QR code printed on the power bank (simulated). Step 2: confirm.</p>
+<form method="post"><label>QR code</label><input name="qr_code" value="{{ qr }}" placeholder="PB-0001" required>
+<button>Unlock power bank</button></form>
+<p class="muted">Price: 2.50 CNY per 20 minutes, capped at 20 CNY per 24 hours. Over 24 hours: 10 CNY penalty. Over 72 hours: counted as lost (99 CNY).</p></div>
+{% endblock %}

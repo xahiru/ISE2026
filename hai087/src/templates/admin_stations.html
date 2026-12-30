@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<div class="card"><h1>Manage stations</h1>
+<form method="post"><input name="name" placeholder="Name" required> <input name="area" placeholder="Area" required>
+<input name="slots" type="number" min="1" placeholder="Slots" required style="width:90px"> <button>Add station</button></form></div>
+<div class="card scroll"><table><tr><th>Name</th><th>Area</th><th>Slots</th><th>Available</th><th>Free slots</th><th>Status</th><th>Actions</th></tr>
+{% for s in stations %}<tr><form method="post" action="{{ url_for('admin_station_edit', sid=s.station_id) }}">
+<td><input name="name" value="{{ s.name }}"></td><td><input name="area" value="{{ s.area }}"></td>
+<td><input name="slots" type="number" value="{{ s.total_slots }}" style="width:70px"></td><td>{{ s.available }}</td><td>{{ s.free_slots }}</td>
+<td><span class="tag {{ s.status }}">{{ s.status }}</span></td><td><button>Save</button></form>
+<form class="inline" method="post" action="{{ url_for('admin_station_toggle', sid=s.station_id) }}"><button class="gray">{{ 'Deactivate' if s.status == 'active' else 'Activate' }}</button></form></td></tr>{% endfor %}</table></div>
+{% endblock %}

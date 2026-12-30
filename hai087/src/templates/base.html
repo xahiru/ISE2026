@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Power Bank Rental{% endblock %}</title>
+<style>
+ *{box-sizing:border-box} body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f4f6fa;color:#1b1f24}
+ nav{background:#1f3864;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+ nav a{color:#fff;text-decoration:none} nav .brand{font-weight:bold;margin-right:auto} nav a:hover{text-decoration:underline}
+ main{max-width:960px;margin:20px auto;padding:0 14px}
+ .card{background:#fff;border:1px solid #d5dae1;border-radius:8px;padding:16px;margin-bottom:14px}
+ h1{font-size:22px;margin:0 0 12px} h2{font-size:17px;margin:0 0 8px}
+ table{width:100%;border-collapse:collapse;font-size:14px} th,td{padding:7px 8px;border-bottom:1px solid #e5e8ee;text-align:left;vertical-align:top}
+ th{background:#eef2f9} .scroll{overflow-x:auto}
+ input,select,button{font-size:14px;padding:8px;border:1px solid #b8c0cc;border-radius:6px;max-width:100%}
+ button,.btn{background:#2f5597;color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-block}
+ button.red{background:#c9302c} button.gray{background:#6b7380}
+ .flash{padding:10px 14px;border-radius:6px;margin-bottom:12px} .ok{background:#e7f6ec;border:1px solid #8bcb9f} .error{background:#fdecec;border:1px solid #eba3a3}
+ .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;background:#eef2f9}
+ .tag.overdue,.tag.lost,.tag.faulty,.tag.inactive{background:#fdecec} .tag.active,.tag.available,.tag.completed{background:#e7f6ec} .tag.payment_pending{background:#fff6e0}
+ form.inline{display:inline} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px} .stat{font-size:26px;font-weight:bold}
+ .muted{color:#5a626e;font-size:13px} label{display:block;margin:8px 0 4px;font-size:14px}
+</style></head><body>
+<nav><span class="brand">&#9889; Power Bank Rental</span>
+{% if g.user %}
+  {% if g.user.role == 'admin' %}
+    <a href="{{ url_for('admin_dashboard') }}">Dashboard</a><a href="{{ url_for('admin_stations') }}">Stations</a>
+    <a href="{{ url_for('admin_banks') }}">Power banks</a><a href="{{ url_for('admin_rentals') }}">Rentals</a><a href="{{ url_for('admin_overdue') }}">Overdue</a>
+  {% else %}
+    <a href="{{ url_for('stations') }}">Stations</a><a href="{{ url_for('rent') }}">Rent</a>
+    <a href="{{ url_for('rental') }}">My rental</a><a href="{{ url_for('history') }}">History</a>
+  {% endif %}
+  <span class="muted" style="color:#cfd8ea">{{ g.user.full_name }}</span><a href="{{ url_for('logout') }}">Log out</a>
+{% else %}<a href="{{ url_for('login') }}">Log in</a><a href="{{ url_for('register') }}">Register</a>{% endif %}
+</nav>
+<main>
+{% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main></body></html>

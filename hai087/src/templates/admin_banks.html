@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<div class="card"><h1>Manage power banks</h1>
+<form method="post"><input name="qr_code" placeholder="QR code e.g. PB-0007" required>
+<select name="station_id">{% for s in stations %}<option value="{{ s.station_id }}">{{ s.name }} ({{ s.free_slots }} free)</option>{% endfor %}</select>
+<button>Add power bank</button></form></div>
+<div class="card scroll"><table><tr><th>QR code</th><th>Station</th><th>Status</th><th>Change status</th></tr>
+{% for b in banks %}<tr><td>{{ b.qr_code }}</td><td>{{ b.station_name or '-' }}</td><td><span class="tag {{ b.status }}">{{ b.status }}</span></td>
+<td>{% if b.status != 'rented' %}<form class="inline" method="post" action="{{ url_for('admin_bank_status', bid=b.bank_id) }}">
+<select name="status">{% for st in ['available','faulty','maintenance','lost'] %}<option {{ 'selected' if st == b.status }}>{{ st }}</option>{% endfor %}</select> <button>Set</button></form>{% else %}<span class="muted">rented out</span>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

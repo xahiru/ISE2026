@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<div class="card"><h1>Stations and availability</h1>
+<form method="get"><input name="q" value="{{ q }}" placeholder="Search by name or area"> <button>Search</button></form></div>
+{% for s in stations %}
+<div class="card"><h2>{{ s.name }} <span class="muted">({{ s.area }})</span></h2>
+<p>Available power banks: <b>{{ s.available }}</b> &nbsp; Free return slots: <b>{{ s.free_slots }}</b></p>
+{% if banks[s.station_id] %}<p class="muted">Simulated QR codes at this station:
+ {% for b in banks[s.station_id] %}<a class="btn gray" style="padding:3px 8px;margin:2px" href="{{ url_for('rent', qr=b.qr_code) }}">{{ b.qr_code }}</a>{% endfor %}</p>
+{% else %}<p class="muted">No power banks available here right now.</p>{% endif %}</div>
+{% else %}<div class="card">No stations match your search.</div>{% endfor %}
+{% endblock %}

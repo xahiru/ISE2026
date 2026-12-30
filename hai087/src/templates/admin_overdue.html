@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block content %}
+<div class="card"><h1>Overdue rentals</h1>
+<form method="post" action="{{ url_for('admin_check') }}"><button>Run overdue check now</button> <span class="muted">The check also runs automatically.</span></form></div>
+<div class="card scroll"><table><tr><th>#</th><th>User</th><th>Power bank</th><th>Elapsed</th><th>Current total</th><th>Actions</th></tr>
+{% for r in overdue %}<tr><td>{{ r.rental_id }}</td><td>{{ r.full_name }}<br><span class="muted">{{ r.email }}</span></td><td>{{ r.qr_code }}</td><td>{{ r.minutes|mins }}</td><td>{{ r.fee.total|money }}</td>
+<td><form class="inline" method="post" action="{{ url_for('admin_rental_action', rid=r.rental_id, action='close') }}"><button>Close (recovered)</button></form>
+<form class="inline" method="post" action="{{ url_for('admin_rental_action', rid=r.rental_id, action='lost') }}"><button class="red">Mark lost</button></form></td></tr>
+{% else %}<tr><td colspan="6">No overdue rentals.</td></tr>{% endfor %}</table></div>
+<div class="card scroll"><h2>Active rentals (demo tool)</h2><p class="muted">"Backdate" moves the start time back so you can show overdue handling without waiting 24 hours.</p>
+<table><tr><th>#</th><th>User</th><th>Power bank</th><th>Elapsed</th><th>Demo</th></tr>
+{% for r in active %}<tr><td>{{ r.rental_id }}</td><td>{{ r.full_name }}</td><td>{{ r.qr_code }}</td><td>{{ r.minutes|mins }}</td>
+<td><form class="inline" method="post" action="{{ url_for('admin_rental_action', rid=r.rental_id, action='backdate') }}"><input name="hours" type="number" value="25" style="width:70px"> hours <button class="gray">Backdate</button></form></td></tr>
+{% else %}<tr><td colspan="5">No active rentals.</td></tr>{% endfor %}</table></div>
+{% endblock %}

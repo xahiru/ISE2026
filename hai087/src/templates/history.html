@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<div class="card"><h1>My rental history</h1><div class="scroll"><table>
+<tr><th>#</th><th>Power bank</th><th>From</th><th>To</th><th>Start</th><th>End</th><th>Total</th><th>Status</th><th></th></tr>
+{% for r in rentals %}<tr><td>{{ r.rental_id }}</td><td>{{ r.qr_code }}</td><td>{{ r.start_name }}</td><td>{{ r.end_name or '-' }}</td>
+<td>{{ r.start_time }}</td><td>{{ r.end_time or '-' }}</td><td>{{ (r.base_fee + r.overdue_penalty + r.compensation_fee)|money }}</td>
+<td><span class="tag {{ r.status }}">{{ r.status }}</span></td>
+<td>{% if r.status == 'completed' %}<a href="{{ url_for('receipt', rental_id=r.rental_id) }}">Receipt</a>{% elif r.status in ('payment_pending','lost') %}<a href="{{ url_for('pay', rental_id=r.rental_id) }}">Pay</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="9">No rentals yet.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<div class="card" style="max-width:520px"><h1>Pay for rental #{{ r.rental_id }}</h1>
+<table><tr><th>Rental fee</th><td>{{ r.base_fee|money }}</td></tr>
+<tr><th>Overdue penalty</th><td>{{ r.overdue_penalty|money }}</td></tr>
+<tr><th>Lost-device compensation</th><td>{{ r.compensation_fee|money }}</td></tr>
+<tr><th>Total</th><td><b>{{ total|money }}</b></td></tr><tr><th>Status</th><td><span class="tag {{ r.status }}">{{ r.status }}</span></td></tr></table>
+{% if r.status in ('payment_pending','lost') %}
+<form method="post"><label><input type="checkbox" name="decline" style="width:auto"> Simulate a declined payment (demo)</label><br>
+<button>Confirm payment (simulated)</button></form>
+{% else %}<p><a class="btn" href="{{ url_for('receipt', rental_id=r.rental_id) }}">View receipt</a></p>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<div class="card" style="max-width:420px;margin:auto"><h1>Log in</h1>
+<form method="post"><label>Email</label><input name="email" type="email" required style="width:100%">
+<label>Password</label><input name="password" type="password" required style="width:100%"><br><br>
+<button>Log in</button> <a href="{{ url_for('register') }}">Create an account</a></form>
+<p class="muted">Demo accounts: user@demo.com / User@123 &nbsp;|&nbsp; admin@powerbank.local / Admin@123</p></div>
+{% endblock %}

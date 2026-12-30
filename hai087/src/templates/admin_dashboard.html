@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<div class="card"><h1>Dashboard</h1><div class="grid">
+<div><div class="stat">{{ s.active }}</div>Active rentals</div><div><div class="stat">{{ s.overdue }}</div>Overdue rentals</div>
+<div><div class="stat">{{ s.available }} / {{ s.banks }}</div>Power banks available</div>
+<div><div class="stat">{{ s.revenue|money }}</div>Revenue (approved)</div><div><div class="stat">{{ s.users }}</div>Registered users</div></div></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<div class="card"><h1>Rental records</h1>
+<form method="get">Filter: <select name="status"><option value="">all</option>
+{% for st in ['active','overdue','payment_pending','completed','lost'] %}<option {{ 'selected' if st == status }}>{{ st }}</option>{% endfor %}</select> <button>Apply</button></form></div>
+<div class="card scroll"><table><tr><th>#</th><th>User</th><th>Power bank</th><th>Start</th><th>End</th><th>Total</th><th>Status</th></tr>
+{% for r in rentals %}<tr><td>{{ r.rental_id }}</td><td>{{ r.full_name }}<br><span class="muted">{{ r.email }}</span></td><td>{{ r.qr_code }}</td><td>{{ r.start_time }}</td><td>{{ r.end_time or '-' }}</td>
+<td>{{ (r.base_fee + r.overdue_penalty + r.compensation_fee)|money }}</td><td><span class="tag {{ r.status }}">{{ r.status }}</span></td></tr>
+{% else %}<tr><td colspan="7">No rentals.</td></tr>{% endfor %}</table></div>
+{% endblock %}
