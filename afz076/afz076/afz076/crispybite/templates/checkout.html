@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}<h1>Checkout</h1>
+<form method="post" class="box"><div class="two"><img src="{{ url_for('static', filename='images/pickup.jpg') }}" alt="Pickup" onerror="this.remove()"><img src="{{ url_for('static', filename='images/delivery.jpg') }}" alt="Delivery" onerror="this.remove()"></div>
+<fieldset><legend>How do you want your order?</legend>
+<label class="opt"><input type="radio" name="order_type" value="Pickup" checked> Pickup (free)</label>
+<label class="opt"><input type="radio" name="order_type" value="Delivery"> Delivery (+{{ fee|money }})</label></fieldset>
+<div id="addr" hidden><label>Delivery address<textarea name="address" rows="2"></textarea></label></div>
+<label>Promo code<input name="promo" placeholder="Try SAVE10"></label>
+<label>Payment method<select name="method"><option>Card</option><option>Wallet</option></select></label>
+<div id="card"><label>Card number (simulated)<input name="card" placeholder="4242 4242 4242 4242"></label></div>
+<p>Subtotal: <b>{{ sub|money }}</b></p><button>Pay and place order</button></form>
+<script>
+const f=document.forms[0];
+f.addEventListener('change',()=>{addr.hidden=f.order_type.value!=='Delivery';card.hidden=f.method.value!=='Card'});
+</script>{% endblock %}

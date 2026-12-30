@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block mc %}wide{% endblock %}{% block body %}
+<h1>Admin: menu management</h1>
+<p>Orders (not cancelled): <b>{{ stats.n }}</b> &nbsp; Sales: <b>{{ stats.rev|money }}</b></p>
+<p><a class="btn" href="/admin/item">+ Add menu item</a></p>
+<table><tr><th>Name</th><th>Category</th><th>Price</th><th>Status</th><th></th></tr>
+{% for i in items %}<tr><td>{{ i.name }}</td><td>{{ i.category }}</td><td>{{ i.price|money }}</td><td>{{ 'Visible' if i.available else 'Hidden' }}</td>
+<td><a href="/admin/item/{{ i.id }}">Edit</a>
+<form method="post" action="/admin/item/{{ i.id }}/toggle" class="inline" style="display:inline"><button>{{ 'Hide' if i.available else 'Show' }}</button></form></td></tr>{% endfor %}</table>
+{% endblock %}

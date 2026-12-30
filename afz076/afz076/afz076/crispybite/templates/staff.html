@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block mc %}wide{% endblock %}{% block body %}<h1>Kitchen board</h1><div class="board">
+{% for s, orders in cols.items() %}<div class="col"><h3>{{ s }} ({{ orders|length }})</h3>
+{% for o in orders %}<div class="ticket"><b>CB-{{ '%04d'|format(o.id) }}</b> - {{ o.order_type }}<br>
+{% for it in o["items"] %}{{ it.qty }} x {{ it.name }}<br><small>{{ it.details }}</small><br>{% endfor %}
+<form method="post" action="/staff/advance/{{ o.id }}"><button>Move to {{ o.nxt }}</button></form></div>{% endfor %}</div>{% endfor %}</div>
+<script>setTimeout(()=>location.reload(),15000)</script>{% endblock %}
