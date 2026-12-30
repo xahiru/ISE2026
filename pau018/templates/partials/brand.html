@@ -1,0 +1,10 @@
+{% load static %}
+<a class="brand{% if inverse %} brand--inverse{% endif %}{% if compact %} brand--compact{% endif %}" href="{% url 'dashboard' %}" aria-label="SathiPay home">
+  <img class="brand__mark" src="{% static 'brand-mark.svg' %}" width="46" height="46" alt="">
+  <span class="brand__text">
+    <span class="brand__name"><span class="brand__sathi">Sathi</span><span class="brand__pay">Pay</span></span>
+    {% if not compact %}
+      <span class="brand__tagline">Your Money. Your Sathi.</span>
+    {% endif %}
+  </span>
+</a>

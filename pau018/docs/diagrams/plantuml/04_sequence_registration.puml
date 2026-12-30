@@ -1,0 +1,66 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 14
+skinparam ArrowColor #1F3A5F
+skinparam ArrowThickness 1.2
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #1F3A5F
+skinparam ParticipantBackgroundColor #F2F7FB
+skinparam ParticipantBorderColor #1F3A5F
+skinparam DatabaseBackgroundColor #F2F7FB
+skinparam DatabaseBorderColor #1F3A5F
+skinparam LifeLineBorderColor #5B6B7C
+skinparam SequenceMessageFontColor #111111
+skinparam SequenceMessageAlign center
+skinparam SequenceGroupBackgroundColor #FFFFFF
+skinparam SequenceGroupBorderColor #1F3A5F
+skinparam SequenceGroupFontColor #1F3A5F
+skinparam wrapWidth 220
+skinparam dpi 300
+
+hide footbox
+autonumber
+title Sequence Diagram - User Registration
+
+actor Customer
+participant "Browser" as Browser
+participant "Register View + Form" as View
+database "MySQL" as DB
+
+Customer -> Browser: Open registration page
+Browser -> View: GET /register/
+View --> Browser: registration form
+Browser --> Customer: display form
+Customer -> Browser: submit name, phone, password, confirm
+Browser -> View: POST /register/ + CSRF
+activate View
+View -> View: validate RegisterForm
+View -> DB: check duplicate phone
+DB --> View: no existing user
+
+alt invalid form or duplicate phone
+  View --> Browser: 200 form with errors
+  Browser --> Customer: form with errors
+else valid
+  View -> DB: BEGIN
+  View -> DB: INSERT auth_user
+  View -> DB: INSERT wallet (0 paisa)
+  alt write failure: IntegrityError (duplicate race)
+    View -> DB: ROLLBACK
+    View --> Browser: 200 form with phone error
+    Browser --> Customer: form with phone error
+  else write failure: unexpected database error
+    View -> DB: ROLLBACK
+    View --> Browser: HTTP 500 error
+    Browser --> Customer: error response
+  else both writes succeed
+    View -> DB: COMMIT
+    View --> Browser: 302 /dashboard (auto sign-in)
+    Browser --> Customer: dashboard
+  end
+end
+deactivate View
+@enduml

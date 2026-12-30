@@ -1,0 +1,146 @@
+{% extends "layouts/app.html" %}
+{% load sathipay %}
+
+{% block title %}Send money · SathiPay{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">Transfer</p>
+    <h1 class="page-title">Send money, simply.</h1>
+    <p class="page-subtitle">Use a registered SathiPay phone number and check the details before you send.</p>
+  </div>
+</header>
+
+{% if via_qr %}
+  <div class="qr-flow-banner" role="status">
+    <span class="qr-flow-banner__icon">
+      <svg class="icon"><use href="#icon-qr"></use></svg>
+    </span>
+    <div>
+      <strong>QR payment simulation</strong>
+      <p>The recipient was prefilled from the demo QR. Nothing has been charged yet.</p>
+    </div>
+  </div>
+{% endif %}
+
+<div class="action-layout">
+  <section class="panel form-panel">
+    {% include "partials/form_errors.html" %}
+
+    <form method="post" action="{% url 'send_money' %}" class="form-stack">
+      {% csrf_token %}
+      <input type="hidden" name="request_id" value="{{ request_token }}">
+      {{ form.source }}
+
+      <div class="field{% if form.phone.errors %} has-error{% endif %}">
+        <label class="field__label" for="{{ form.phone.id_for_label }}">Recipient phone</label>
+        <div class="icon-field">
+          <svg class="icon"><use href="#icon-phone"></use></svg>
+          {{ form.phone|add_class:"input" }}
+        </div>
+        {% for error in form.phone.errors %}
+          <p class="field__error">{{ error }}</p>
+        {% endfor %}
+        {% if form.recipient %}
+          <div class="recipient-found">
+            <span class="recipient-found__icon"><svg class="icon icon--sm"><use href="#icon-check"></use></svg></span>
+            <span><strong>{{ form.recipient.get_full_name }}</strong> · {{ form.recipient.wallet.wallet_id }}</span>
+          </div>
+        {% else %}
+          <p class="field__hint">Only a registered SathiPay customer can receive these funds.</p>
+        {% endif %}
+      </div>
+
+      {% if contacts %}
+        <div class="contact-picks">
+          <span class="contact-picks__label">Demo customers</span>
+          <div class="contact-picks__row">
+            {% for contact in contacts %}
+              <span class="contact-pick">
+                {% include "partials/avatar.html" with person=contact size="xs" %}
+                <span>{{ contact.get_full_name }} · {{ contact.username|phone }}</span>
+              </span>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="field{% if form.amount.errors %} has-error{% endif %}">
+        <label class="field__label" for="{{ form.amount.id_for_label }}">Amount</label>
+        <div class="money-field">
+          <span class="money-field__prefix">NPR</span>
+          {{ form.amount|add_class:"input money-field__input" }}
+        </div>
+        {% for error in form.amount.errors %}
+          <p class="field__error">{{ error }}</p>
+        {% endfor %}
+        <p class="field__hint">Available to send: NPR {{ request.user.wallet.balance_paisa|npr }}</p>
+      </div>
+
+      <div class="field{% if form.note.errors %} has-error{% endif %}">
+        <label class="field__label" for="{{ form.note.id_for_label }}">Note <span>optional</span></label>
+        {{ form.note|add_class:"input" }}
+        {% for error in form.note.errors %}
+          <p class="field__error">{{ error }}</p>
+        {% endfor %}
+        <p class="field__hint">A little context, like “Dinner split”, appears in both histories.</p>
+      </div>
+
+      <div class="field field--checkbox{% if form.confirm.errors %} has-error{% endif %}">
+        <label class="checkbox-label" for="{{ form.confirm.id_for_label }}">
+          {{ form.confirm }}
+          <span>I have checked the recipient, phone number, and amount.</span>
+        </label>
+        {% for error in form.confirm.errors %}
+          <p class="field__error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <button class="btn btn--primary btn--lg form-submit" type="submit">
+        <svg class="icon"><use href="#icon-send"></use></svg>
+        Send money
+      </button>
+    </form>
+  </section>
+
+  <aside class="action-side">
+    <section class="panel source-card">
+      <p class="eyebrow">Sending from</p>
+      <div class="source-person">
+        {% include "partials/avatar.html" with person=request.user size="md" %}
+        <div>
+          <strong>{{ request.user.get_full_name }}</strong>
+          <span>Wallet {{ request.user.wallet.wallet_id }}</span>
+        </div>
+      </div>
+      <div class="source-balance">
+        <span>Available balance</span>
+        <strong>NPR {{ request.user.wallet.balance_paisa|npr }}</strong>
+      </div>
+    </section>
+
+    <section class="panel info-panel">
+      <div class="panel-heading">
+        <h2 class="panel-title panel-title--sm">Before you send</h2>
+      </div>
+      <ul class="check-list">
+        <li><svg class="icon icon--sm"><use href="#icon-check-circle"></use></svg> Check the phone number twice.</li>
+        <li><svg class="icon icon--sm"><use href="#icon-check-circle"></use></svg> You cannot send to your own wallet.</li>
+        <li><svg class="icon icon--sm"><use href="#icon-check-circle"></use></svg> Both demo balances update together.</li>
+        <li><svg class="icon icon--sm"><use href="#icon-check-circle"></use></svg> Practice transfers cannot be undone.</li>
+      </ul>
+      <p class="info-panel__note">
+        <svg class="icon icon--sm"><use href="#icon-lock"></use></svg>
+        Protected by a secure session and CSRF checks.
+      </p>
+    </section>
+
+    <section class="support-note">
+      <svg class="icon icon--sm"><use href="#icon-sparkles"></use></svg>
+      Need a recipient? Try the second demo account, Nima.
+    </section>
+  </aside>
+</div>
+
+{% endblock %}

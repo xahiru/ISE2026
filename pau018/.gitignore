@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local environment and secrets
+.venv/
+.env
+
+# Runtime database and uploaded/generated files
+instance/
+node_modules/
+
+# Submission artefacts and reference files
+SathiPay_Final_Submission_Ready/
+SathiPay_Final_Submission_Ready.zip
+Final Project(1).docx
+sathipay_er.sql

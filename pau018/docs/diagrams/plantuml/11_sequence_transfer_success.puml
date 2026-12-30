@@ -1,0 +1,62 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 14
+skinparam ArrowColor #1F3A5F
+skinparam ArrowThickness 1.2
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #1F3A5F
+skinparam ParticipantBackgroundColor #F2F7FB
+skinparam ParticipantBorderColor #1F3A5F
+skinparam DatabaseBackgroundColor #F2F7FB
+skinparam DatabaseBorderColor #1F3A5F
+skinparam LifeLineBorderColor #5B6B7C
+skinparam SequenceMessageFontColor #111111
+skinparam SequenceMessageAlign center
+skinparam SequenceGroupBorderColor #1F3A5F
+skinparam SequenceGroupFontColor #1F3A5F
+skinparam wrapWidth 220
+skinparam maxMessageSize 180
+skinparam dpi 300
+hide footbox
+autonumber
+
+title Sequence Diagram - Money Transfer (Successful Transaction)
+
+actor Customer
+participant "Browser" as Browser
+participant "Send Money View" as View
+participant "TransferForm" as Form
+participant "Transfer Service" as Service
+database "MySQL" as DB
+
+Customer -> Browser: Open transfer page
+Browser -> View: GET /send/
+View --> Browser: form + available balance
+Browser --> Customer: display form
+Customer -> Browser: submit recipient, amount, note, confirm
+Browser -> View: POST /send/ + CSRF
+activate View
+View -> View: consume one-use token
+View -> Form: bind and validate
+activate Form
+Form -> DB: lookup recipient phone
+DB --> Form: recipient row
+Form --> View: validation result
+deactivate Form
+View -> Service: transfer_money(..., request_id)
+activate Service
+Service -> DB: BEGIN; INSERT ledger; UPDATE sender (1 row)
+activate DB
+DB --> Service: rows
+Service -> DB: UPDATE receiver (1 row)
+Service -> DB: COMMIT
+deactivate DB
+Service --> View: ledger entry
+deactivate Service
+View --> Browser: 302 /history
+Browser --> Customer: history
+deactivate View
+@enduml

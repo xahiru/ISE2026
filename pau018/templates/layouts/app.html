@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load static sathipay %}
+
+{% block body_class %}app-page{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      {% include "partials/brand.html" %}
+    </div>
+
+    {% with active=request.resolver_match.url_name %}
+      <nav class="side-nav" aria-label="Wallet navigation">
+        <p class="side-nav__label">Wallet</p>
+
+        <a class="side-nav__link{% if active == 'dashboard' %} is-active{% endif %}"
+           href="{% url 'dashboard' %}"
+           {% if active == 'dashboard' %}aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#icon-home"></use></svg>
+          <span>Overview</span>
+        </a>
+
+        <a class="side-nav__link{% if active == 'send_money' %} is-active{% endif %}"
+           href="{% url 'send_money' %}"
+           {% if active == 'send_money' %}aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#icon-send"></use></svg>
+          <span>Send money</span>
+        </a>
+
+        <a class="side-nav__link{% if active == 'add_funds' %} is-active{% endif %}"
+           href="{% url 'add_funds' %}"
+           {% if active == 'add_funds' %}aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#icon-plus"></use></svg>
+          <span>Add funds</span>
+        </a>
+
+        <a class="side-nav__link{% if active == 'history' %} is-active{% endif %}"
+           href="{% url 'history' %}"
+           {% if active == 'history' %}aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#icon-history"></use></svg>
+          <span>History</span>
+        </a>
+
+        <a class="side-nav__link{% if active == 'qr' %} is-active{% endif %}"
+           href="{% url 'qr' %}"
+           {% if active == 'qr' %}aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#icon-qr"></use></svg>
+          <span>QR pay</span>
+          <span class="side-nav__tag">Demo</span>
+        </a>
+
+        <p class="side-nav__label side-nav__label--second">Manage</p>
+
+        <a class="side-nav__link{% if active == 'account' %} is-active{% endif %}"
+           href="{% url 'account' %}"
+           {% if active == 'account' %}aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#icon-user"></use></svg>
+          <span>Account</span>
+        </a>
+      </nav>
+    {% endwith %}
+
+    <div class="sidebar__bottom">
+      <div class="practice-note">
+        <span class="practice-note__icon">
+          <svg class="icon"><use href="#icon-shield"></use></svg>
+        </span>
+        <div>
+          <strong>Practice mode</strong>
+          <p>Simulated NPR only. No real money moves here.</p>
+        </div>
+      </div>
+
+      <div class="sidebar-user">
+        <a class="sidebar-user__link" href="{% url 'account' %}">
+          {% include "partials/avatar.html" with person=request.user size="sm" %}
+          <span class="sidebar-user__copy">
+            <strong>{{ request.user.get_full_name }}</strong>
+            <span>Wallet {{ request.user.wallet.wallet_id }}</span>
+          </span>
+        </a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="icon-button" type="submit" aria-label="Sign out of SathiPay" title="Sign out">
+            <svg class="icon"><use href="#icon-logout"></use></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app-frame">
+    <header class="app-topbar">
+      <div class="app-topbar__start">
+        <div class="topbar-brand">
+          {% include "partials/brand.html" with compact=True %}
+        </div>
+        <div class="topbar-context">
+          <span class="topbar-context__label">Personal wallet</span>
+          <span class="topbar-context__divider" aria-hidden="true"></span>
+          <span class="topbar-context__state"><i aria-hidden="true"></i> Simulation active</span>
+        </div>
+      </div>
+
+      <div class="app-topbar__end">
+        <a class="topbar-profile" href="{% url 'account' %}" aria-label="Open account details">
+          <span class="topbar-profile__name">{{ request.user.first_name|default:request.user.get_full_name }}</span>
+          {% include "partials/avatar.html" with person=request.user size="sm" %}
+        </a>
+      </div>
+    </header>
+
+    <main class="page-main" id="main-content">
+      <div class="page-container">
+        {% include "partials/flashes.html" %}
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <span>SathiPay · Academic prototype</span>
+      <span>Your Money. Your Sathi.</span>
+    </footer>
+
+    {% with active=request.resolver_match.url_name %}
+      <nav class="bottom-nav" aria-label="Mobile navigation">
+        <a class="bottom-nav__link{% if active == 'dashboard' %} is-active{% endif %}"
+           href="{% url 'dashboard' %}"
+           {% if active == 'dashboard' %}aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#icon-home"></use></svg>
+          <span>Home</span>
+        </a>
+        <a class="bottom-nav__link{% if active == 'history' %} is-active{% endif %}"
+           href="{% url 'history' %}"
+           {% if active == 'history' %}aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#icon-history"></use></svg>
+          <span>History</span>
+        </a>
+        <a class="bottom-nav__send{% if active == 'send_money' %} is-active{% endif %}"
+           href="{% url 'send_money' %}"
+           {% if active == 'send_money' %}aria-current="page"{% endif %}>
+          <span class="bottom-nav__fab">
+            <svg class="icon"><use href="#icon-send"></use></svg>
+          </span>
+          <span>Send</span>
+        </a>
+        <a class="bottom-nav__link{% if active == 'qr' %} is-active{% endif %}"
+           href="{% url 'qr' %}"
+           {% if active == 'qr' %}aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#icon-qr"></use></svg>
+          <span>QR pay</span>
+        </a>
+        <a class="bottom-nav__link{% if active == 'account' %} is-active{% endif %}"
+           href="{% url 'account' %}"
+           {% if active == 'account' %}aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#icon-user"></use></svg>
+          <span>Account</span>
+        </a>
+      </nav>
+    {% endwith %}
+  </div>
+</div>
+{% endblock %}

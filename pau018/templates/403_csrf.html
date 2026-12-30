@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}403 · SathiPay{% endblock %}
+{% block body_class %}error-page{% endblock %}
+{% block body %}
+  {% include "errors/error.html" with error_code="403" error_title="That form expired." error_message="For your safety, the form could not be verified. Reload the page, sign in if needed, and try once more." %}
+{% endblock %}

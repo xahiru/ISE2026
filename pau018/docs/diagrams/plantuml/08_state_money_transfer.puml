@@ -1,0 +1,39 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 14
+skinparam ArrowColor #1F3A5F
+skinparam ArrowThickness 1.2
+skinparam stateBackgroundColor #F2F7FB
+skinparam stateBorderColor #1F3A5F
+skinparam stateFontColor #111111
+skinparam stateFontSize 14
+skinparam stateStartColor #111111
+skinparam stateEndColor #111111
+skinparam dpi 300
+
+title Conceptual Money Transfer State Diagram
+
+left to right direction
+state "Draft" as Draft
+state "Submitted" as Submitted
+state "Validating" as Validating
+state "Rejected" as Rejected
+state "Processing" as Processing
+state "Completed" as Completed
+state "Rolled Back" as RolledBack
+
+[*] --> Draft
+Draft --> Submitted : submit
+Submitted --> Validating : token valid
+Submitted --> Draft : invalid token
+Validating --> Rejected : invalid details
+Validating --> Processing : valid
+Rejected --> Draft : correctDetails / resubmit
+Processing --> Completed : debit and credit succeed / commit
+Processing --> RolledBack : debit or credit fails
+RolledBack --> Draft : retry / resubmit
+Completed --> [*]
+@enduml

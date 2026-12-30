@@ -1,0 +1,52 @@
+@startgantt
+title SathiPay Project Gantt Chart (December 1-15, 2026)
+
+Project starts 2026-12-01
+printscale daily
+skinparam dpi 300
+
+[T1 Requirements analysis and scope] starts at 2026-12-01
+[T1 Requirements analysis and scope] lasts 3 days
+[T1 Requirements analysis and scope] is colored in #1F77B4
+[T2 WBS, resources and risk planning] starts at 2026-12-02
+[T2 WBS, resources and risk planning] lasts 3 days
+[T2 WBS, resources and risk planning] is colored in #2CA02C
+[T3 UML and database design] starts at 2026-12-03
+[T3 UML and database design] lasts 5 days
+[T3 UML and database design] is colored in #9467BD
+[T4 Django backend implementation] starts at 2026-12-04
+[T4 Django backend implementation] lasts 8 days
+[T4 Django backend implementation] is colored in #FF7F0E
+[T5 Interface and responsive design] starts at 2026-12-06
+[T5 Interface and responsive design] lasts 7 days
+[T5 Interface and responsive design] is colored in #FF7F0E
+[T6 Testing, debugging and verification] starts at 2026-12-09
+[T6 Testing, debugging and verification] lasts 6 days
+[T6 Testing, debugging and verification] is colored in #D62728
+[T7 Report and diagram refinement] starts at 2026-12-10
+[T7 Report and diagram refinement] lasts 6 days
+[T7 Report and diagram refinement] is colored in #8C564B
+[T8 Presentation and submission] starts at 2026-12-14
+[T8 Presentation and submission] lasts 2 days
+[T8 Presentation and submission] is colored in #8C564B
+
+[M1 Requirements baseline] happens at [T1 Requirements analysis and scope]'s end
+[M2 Plan baseline] happens at [T2 WBS, resources and risk planning]'s end
+[M3 Design baseline] happens at [T3 UML and database design]'s end
+[M4 Backend complete] happens at [T4 Django backend implementation]'s end
+[M5 Interface complete] happens at [T5 Interface and responsive design]'s end
+[M6 Tested build] happens at [T6 Testing, debugging and verification]'s end
+[M7 Report complete] happens at [T7 Report and diagram refinement]'s end
+[M8 Final submission] happens at [T8 Presentation and submission]'s end
+
+legend right
+|= RGB colour |= Phase |
+|<#1F77B4>| Requirements — RGB 31,119,180 |
+|<#2CA02C>| Planning — RGB 44,160,44 |
+|<#9467BD>| Design — RGB 148,103,189 |
+|<#FF7F0E>| Implementation — RGB 255,127,14 |
+|<#D62728>| Testing — RGB 214,39,40 |
+|<#8C564B>| Documentation and presentation — RGB 140,86,75 |
+|◆| Milestone |
+endlegend
+@endgantt

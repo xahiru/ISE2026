@@ -1,0 +1,18 @@
+{% if messages %}
+  <div class="flash-stack" aria-live="polite">
+    {% for message in messages %}
+      <div class="flash flash--{{ message.tags|default:'info' }}">
+        <span class="flash__icon" aria-hidden="true">
+          {% if message.tags == 'success' %}
+            <svg class="icon"><use href="#icon-check-circle"></use></svg>
+          {% elif message.tags == 'error' %}
+            <svg class="icon"><use href="#icon-alert-triangle"></use></svg>
+          {% else %}
+            <svg class="icon"><use href="#icon-info"></use></svg>
+          {% endif %}
+        </span>
+        <p class="flash__message">{{ message }}</p>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

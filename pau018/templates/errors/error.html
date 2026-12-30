@@ -1,0 +1,24 @@
+<main class="error-shell" id="main-content">
+  <div class="error-card">
+    <div class="error-brand">
+      {% include "partials/brand.html" %}
+    </div>
+    <div class="error-art" aria-hidden="true">
+      <span class="error-art__code">{{ error_code }}</span>
+      <span class="error-art__ring error-art__ring--one"></span>
+      <span class="error-art__ring error-art__ring--two"></span>
+      <span class="error-art__mark">S</span>
+    </div>
+    <p class="eyebrow">A small detour</p>
+    <h1>{{ error_title }}</h1>
+    <p class="error-copy">{{ error_message }}</p>
+    <div class="error-actions">
+      <a class="btn btn--primary" href="/">
+        Back to SathiPay
+        <svg class="icon"><use href="#icon-arrow-right"></use></svg>
+      </a>
+      <a class="btn btn--secondary" href="{% url 'login' %}">Sign-in page</a>
+    </div>
+    <p class="error-footnote">SathiPay · Your Money. Your Sathi.</p>
+  </div>
+</main>

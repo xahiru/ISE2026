@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block body %}
+<main class="auth-shell" id="main-content">
+  <section class="auth-story" aria-label="About SathiPay">
+    <div class="auth-story__brand-chip">
+      <img src="{% static 'brand-mark.svg' %}" width="34" height="34" alt="">
+      <span>Made for everyday Nepal</span>
+    </div>
+
+    <div class="auth-story__content">
+      <p class="eyebrow eyebrow--light">A calmer money experience</p>
+      <h1>Money that moves<br><span>with a sathi.</span></h1>
+      <p class="auth-story__lead">
+        A considered little wallet for sending, topping up, and keeping every
+        practice transaction in view.
+      </p>
+    </div>
+
+    <div class="auth-story__preview" aria-hidden="true">
+      <div class="auth-preview">
+        <div class="auth-preview__top">
+          <span>Wallet preview</span>
+          <span class="preview-pill"><i></i> Simulated</span>
+        </div>
+        <div class="auth-preview__balance">
+          <span>Available balance</span>
+          <strong><small>NPR</small> 12,500.00</strong>
+        </div>
+        <div class="auth-preview__row">
+          <span class="auth-preview__avatar">NG</span>
+          <span class="auth-preview__details">
+            <strong>Nima Gurung</strong>
+            <small>Money received · just now</small>
+          </span>
+          <span class="auth-preview__amount">+ 2,000.00</span>
+        </div>
+        <div class="auth-preview__actions">
+          <span><svg class="icon icon--sm"><use href="#icon-send"></use></svg> Send</span>
+          <span><svg class="icon icon--sm"><use href="#icon-plus"></use></svg> Add funds</span>
+          <span><svg class="icon icon--sm"><use href="#icon-qr"></use></svg> QR pay</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-story__footer">
+      <span class="auth-story__rule"></span>
+      <p>Academic prototype · Simulated funds · No real bank connection</p>
+    </div>
+
+    <svg class="auth-contours" viewBox="0 0 720 520" aria-hidden="true">
+      <g fill="none" stroke="currentColor">
+        <path d="M-40 470C96 344 144 390 244 286s180-118 298-60 180 166 230 134" opacity=".2"/>
+        <path d="M-20 507c144-124 192-83 292-185s190-112 300-52 170 158 226 130" opacity=".15"/>
+        <path d="M20 544c132-116 194-87 292-182s174-99 280-44 156 142 218 123" opacity=".1"/>
+      </g>
+    </svg>
+  </section>
+
+  <section class="auth-panel" aria-label="SathiPay account access">
+    <div class="auth-card">
+      <div class="auth-card__brand">
+        {% include "partials/brand.html" %}
+      </div>
+
+      {% include "partials/flashes.html" %}
+
+      {% block auth_content %}{% endblock %}
+
+      <p class="auth-legal">
+        <svg class="icon icon--sm"><use href="#icon-lock"></use></svg>
+        Academic prototype. All balances and payments are simulated.
+      </p>
+    </div>
+  </section>
+</main>
+{% endblock %}

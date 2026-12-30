@@ -1,0 +1,60 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 14
+skinparam ArrowColor #1F3A5F
+skinparam ArrowThickness 1.2
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #1F3A5F
+skinparam ParticipantBackgroundColor #F2F7FB
+skinparam ParticipantBorderColor #1F3A5F
+skinparam DatabaseBackgroundColor #F2F7FB
+skinparam DatabaseBorderColor #1F3A5F
+skinparam LifeLineBorderColor #5B6B7C
+skinparam SequenceMessageFontColor #111111
+skinparam SequenceMessageAlign center
+skinparam SequenceGroupBackgroundColor #FFFFFF
+skinparam SequenceGroupBorderColor #1F3A5F
+skinparam SequenceGroupFontColor #1F3A5F
+skinparam wrapWidth 220
+skinparam dpi 300
+
+hide footbox
+autonumber
+title Sequence Diagram - User Authentication
+
+actor Customer
+participant "Browser" as Browser
+participant "Login View + Form" as View
+participant "Django Auth" as Auth
+database "MySQL" as DB
+
+Customer -> Browser: Open sign-in page
+Browser -> View: GET /login/
+View --> Browser: login form
+Browser --> Customer: display form
+Customer -> Browser: submit phone and password
+Browser -> View: POST /login/ + CSRF
+activate View
+View -> View: validate LoginForm
+View -> Auth: authenticate(phone, password)
+activate Auth
+Auth -> DB: SELECT user by username
+activate DB
+DB --> Auth: user row or none
+deactivate DB
+Auth --> View: auth result
+deactivate Auth
+
+alt invalid credentials
+  View --> Browser: generic error
+  Browser --> Customer: login form with error
+else valid
+  View -> View: create session
+  View --> Browser: 302 /dashboard
+  Browser --> Customer: dashboard
+end
+deactivate View
+@enduml
