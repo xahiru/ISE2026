@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% import "_icons.html" as ic %}
+{% block title %}Stations - E-Bike Rental{% endblock %}
+
+{% block content %}
+
+{% if ride %}
+<div class="callout">
+  <span>You have a ride in progress &middot; one bicycle is still unlocked.</span>
+  <a href="{{ url_for('ride') }}">Open the ride page &rarr;</a>
+</div>
+{% endif %}
+
+{# --- hero: what the service does, and the one action a rider takes ---- #}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="pulse-dot"></span> Chenggong campus &middot; {{ stations|length }} stations</p>
+
+    <h1>Unlock.<br>Ride.<br><em>Done.</em></h1>
+
+    <p class="hero-sub">
+      A shared electric bicycle for the last kilometre. Find a station, scan the
+      QR label or type the code on the frame, and pay only for the half hours
+      you actually ride.
+    </p>
+
+    {% if me and me['role'] == 'admin' %}
+    <p class="hint" style="max-width: 42ch;">
+      This account looks after the fleet. Renting is done from a rider account.
+    </p>
+    <a class="btn" style="margin-top: 14px;" href="{{ url_for('admin') }}">Open the dashboard</a>
+    {% else %}
+
+    <form class="unlock" id="unlock-form" method="post" action="{{ url_for('unlock') }}">
+      <button type="button" class="scan-open" id="scan-open"
+              title="Scan the QR label with the camera" aria-label="Scan the QR label">
+        {{ ic.camera() }}
+      </button>
+      <input id="code" name="code" type="text" placeholder="Bicycle code - EB-1001 or 1001"
+             required autocomplete="off" aria-label="Bicycle code">
+      <button type="submit" class="btn">Unlock bicycle</button>
+    </form>
+
+    <div class="scan-live" id="scan-live" hidden>
+      <video id="scan-video" playsinline muted></video>
+      <div class="scan-live-foot">
+        <p class="scan-note" id="scan-note">Starting the camera...</p>
+        <button type="button" class="btn btn-ghost btn-sm" id="scan-close">Cancel</button>
+      </div>
+    </div>
+    {% endif %}
+
+    <ul class="hero-facts walk">
+      <li>{{ ic.clock() }} 1.00 CNY / 30 min</li>
+      <li>{{ ic.battery() }} Battery above 10%</li>
+      <li>{{ ic.check() }} One ride at a time</li>
+    </ul>
+  </div>
+
+  <div class="hero-art">
+    <img src="{{ url_for('static', filename='img/station-beijing.jpg') }}"
+         alt="A row of shared electric bicycles docked on a city street">
+
+    <div class="float-card float-1">
+      <span class="pulse-dot"></span>
+      <span><b>{{ stations|sum(attribute='available') }}</b> bicycles ready</span>
+    </div>
+
+    <div class="float-card float-2">
+      {{ ic.bolt(color='#1466e8') }}
+      <span>Full battery on <b>{{ stations|length }}</b> stations</span>
+    </div>
+  </div>
+</section>
+
+{# --- the rider's own totals ------------------------------------------- #}
+{% if not (me and me['role'] == 'admin') %}
+<div class="card">
+  <div class="card-head" style="align-items: center;">
+    <div>
+      <h2>Your riding so far</h2>
+      <p class="hint">Every finished ride on this account.</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('history') }}">Full history</a>
+  </div>
+
+  <div class="mini-stats walk">
+    <div class="mini">
+      <span class="mini-ico">{{ ic.bike2() }}</span>
+      <span>
+        <span class="mini-value">{{ summary['rides'] }}</span>
+        <span class="mini-label">rides taken</span>
+      </span>
+    </div>
+
+    <div class="mini">
+      <span class="mini-ico">{{ ic.clock(18, 8.5) }}</span>
+      <span>
+        <span class="mini-value">{{ summary['minutes'] }}</span>
+        <span class="mini-label">minutes on the road</span>
+      </span>
+    </div>
+
+    <div class="mini">
+      <span class="mini-ico">{{ ic.coin() }}</span>
+      <span>
+        <span class="mini-value">{{ '%.2f'|format(summary['spent']) }}</span>
+        <span class="mini-label">CNY spent</span>
+      </span>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# --- how the service works, in three steps ---------------------------- #}
+<div class="section-head">
+  <h2>How it works</h2>
+  <span class="hint">Three steps, nothing to install.</span>
+</div>
+
+<div class="steps walk">
+  <article class="step">
+    <img src="{{ url_for('static', filename='img/station-chengdu.jpg') }}" alt="Bicycles parked along a campus street">
+    <span class="step-no">01</span>
+    <h3>Find a station</h3>
+    <p>Four stations on campus. Each card shows how many bicycles are waiting there.</p>
+  </article>
+
+  <article class="step">
+    <img src="{{ url_for('static', filename='img/scan.jpg') }}" alt="A phone scanning the code on a bicycle">
+    <span class="step-no">02</span>
+    <h3>Scan or type the code</h3>
+    <p>Press the small camera at the left of the box and hold the QR label in front of it, or type the code under the label.</p>
+  </article>
+
+  <article class="step">
+    <img src="{{ url_for('static', filename='img/station-bixi.jpg') }}" alt="Bicycles locked at a station dock">
+    <span class="step-no">03</span>
+    <h3>Ride and pay</h3>
+    <p>Lock it at any station. The fee is charged when you end the ride.</p>
+  </article>
+</div>
+
+{# --- the four stations ------------------------------------------------ #}
+{% set station_photos = ['station-bixi.jpg', 'station-sf.jpg', 'station-beijing.jpg', 'station-chengdu.jpg'] %}
+
+<div class="section-head">
+  <div class="head-row">
+    <img class="head-art" src="{{ url_for('static', filename='img/icon-pin.gif') }}" alt="">
+    <h2>Rental stations</h2>
+  </div>
+  <span class="hint">{{ stations|length }} stations on campus</span>
+</div>
+
+<div class="station-grid walk">
+  {% for station in stations %}
+  <article class="station {{ 'is-empty' if station['available'] == 0 else '' }}">
+    <div class="station-photo">
+      <img src="{{ url_for('static', filename='img/' + station_photos[loop.index0 % 4]) }}"
+           alt="Bicycles at {{ station['name'] }}">
+      <span class="station-badge">{{ station['capacity'] }} docks</span>
+    </div>
+
+    <div class="station-body">
+      <h3>{{ station['name'] }}</h3>
+      <p class="address">{{ station['address'] }}</p>
+
+      <div class="station-foot">
+        <p class="count">{{ station['available'] }}<span>available</span></p>
+        <p class="cap">of {{ station['capacity'] }} docks</p>
+      </div>
+
+      <div class="cap-track">
+        <div class="cap-fill" style="width: {{ (100 * station['available'] / (station['capacity'] or 1))|round|int }}%"></div>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+{# --- the last three rides --------------------------------------------- #}
+{% if recent %}
+<div class="section-head">
+  <h2>Your latest rides</h2>
+  <a class="hint" href="{{ url_for('history') }}">See all &rarr;</a>
+</div>
+
+<div class="card" style="padding: 8px 8px 4px;">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Bicycle</th>
+          <th>Started</th>
+          <th>Returned to</th>
+          <th class="num">Min</th>
+          <th class="num">Fee</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rental in recent %}
+        <tr>
+          <td class="code">{{ rental['code'] }}</td>
+          <td class="mono">{{ rental['start_time'] }}</td>
+          <td>{{ rental['end_name'] or '&mdash;'|safe }}</td>
+          <td class="num">{{ rental['minutes'] }}</td>
+          <td class="num">{{ '%.2f'|format(rental['fee']) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='jsQR.js') }}"></script>
+<script src="{{ url_for('static', filename='scan.js') }}"></script>
+{% endblock %}

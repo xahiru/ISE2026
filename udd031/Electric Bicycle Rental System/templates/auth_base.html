@@ -1,0 +1,65 @@
+{% import "_icons.html" as ic %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}E-Bike Rental{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231466e8'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='10' cy='21' r='4'/%3E%3Ccircle cx='22' cy='21' r='4'/%3E%3Cpath d='M10 21l4-9h4l4 9M14 21h6'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body class="auth-page">
+
+{# photo on the left, the form on the right #}
+<main class="auth-split">
+
+  <section class="auth-photo">
+    <img src="{{ url_for('static', filename='img/rider-street.jpg') }}"
+         alt="A rider on a tree-lined city street">
+
+    <a class="brand brand-light" href="{{ url_for('login') }}">
+      {{ ic.mark() }}
+      <span class="brand-text">E-Bike<span>Rental</span></span>
+    </a>
+
+    <div class="auth-copy">
+      <h2>Unlock, ride, lock, done.</h2>
+      <p>
+        A shared electric bicycle service for the Chenggong campus: find a
+        station, type the code on the frame, and pay only for the half hours
+        you actually ride.
+      </p>
+    </div>
+
+    <dl class="auth-facts walk">
+      <div><dt>4</dt><dd>stations</dd></div>
+      <div><dt>1.00</dt><dd>CNY / 30 min</dd></div>
+      <div><dt>10</dt><dd>bicycles</dd></div>
+    </dl>
+
+    <p style="font-size: 12px; opacity: .7;">
+      Introduction to Software Engineering (YN3012180058) &middot;
+      School of Software, Yunnan University
+    </p>
+  </section>
+
+  <section class="auth-form">
+    <div class="auth-card">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="toasts">
+          {% for category, message in messages %}
+          <p class="flash {{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </section>
+
+</main>
+
+</body>
+</html>

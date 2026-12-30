@@ -1,0 +1,129 @@
+<mxfile host="app.diagrams.net" version="24.0.0">
+  <diagram id="02-activity-rental" name="Activity - Rental">
+    <mxGraphModel dx="1100" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="1120" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="s0" value="" style="ellipse;html=1;fillColor=#333333;strokeColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="398" y="56" width="24" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1" value="Open the station page" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontColor=#333333;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="310" y="104" width="200" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="Type the code, or scan the QR label" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontColor=#333333;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="310" y="192" width="200" height="56" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d1" value="Code known, bicycle available,&#10;battery at least 10 %?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontColor=#333333;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="290" y="284" width="240" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b1" value="Show the reason&#10;no rental is created" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontColor=#333333;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="311" width="200" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="136" y="400" width="28" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e1dot" value="" style="ellipse;html=1;fillColor=#333333;strokeColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="144" y="408" width="12" height="12" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3" value="A rental is created and the bicycle leaves its station" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontColor=#333333;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="310" y="430" width="200" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" value="Ride; the meter counts minutes and fare" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontColor=#333333;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="310" y="532" width="200" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a5" value="Lock the bicycle and choose the return station" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontColor=#333333;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="630" y="532" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="a6" value="Compute the minutes and the fare" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontColor=#333333;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="630" y="630" width="210" height="52" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d2" value="Balance covers the fare?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontColor=#333333;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="620" y="716" width="230" height="104" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b2" value="Show the shortfall&#10;nothing is written" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontColor=#333333;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="920" y="738" width="180" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="996" y="828" width="28" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e2dot" value="" style="ellipse;html=1;fillColor=#333333;strokeColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="1004" y="836" width="12" height="12" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a7" value="Complete the rental, take the fare, return the bicycle to the station" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontColor=#333333;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="620" y="852" width="230" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="a8" value="Profile page shows the finished ride" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontColor=#333333;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="620" y="950" width="230" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="721" y="1036" width="28" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e3dot" value="" style="ellipse;html=1;fillColor=#333333;strokeColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="729" y="1044" width="12" height="12" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;endArrow=open;endFill=0;" edge="1" parent="1" source="s0" target="a1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;endArrow=open;endFill=0;" edge="1" parent="1" source="a1" target="a2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;endArrow=open;endFill=0;" edge="1" parent="1" source="a2" target="d1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f4" value="[no]" style="edgeStyle=none;html=1;strokeColor=#333333;endArrow=open;endFill=0;fontColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="d1" target="b1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-12" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="f5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;endArrow=open;endFill=0;" edge="1" parent="1" source="b1" target="e1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f6" value="[yes]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;endArrow=open;endFill=0;fontColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;align=right;" edge="1" parent="1" source="d1" target="a3">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="f7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;endArrow=open;endFill=0;" edge="1" parent="1" source="a3" target="a4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;endArrow=open;endFill=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="a4" target="a5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;endArrow=open;endFill=0;" edge="1" parent="1" source="a5" target="a6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;endArrow=open;endFill=0;" edge="1" parent="1" source="a6" target="d2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f11" value="[no]" style="edgeStyle=none;html=1;strokeColor=#333333;endArrow=open;endFill=0;fontColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="d2" target="b2">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-12" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="f12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;endArrow=open;endFill=0;" edge="1" parent="1" source="b2" target="e2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f13" value="[yes]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;endArrow=open;endFill=0;fontColor=#555555;fontSize=10;labelBackgroundColor=#ffffff;align=right;" edge="1" parent="1" source="d2" target="a7">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="f14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;endArrow=open;endFill=0;" edge="1" parent="1" source="a7" target="a8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;endArrow=open;endFill=0;" edge="1" parent="1" source="a8" target="e3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

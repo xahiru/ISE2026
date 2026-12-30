@@ -1,0 +1,130 @@
+{% import "_icons.html" as ic %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}E-Bike Rental{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231466e8'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='10' cy='21' r='4'/%3E%3Ccircle cx='22' cy='21' r='4'/%3E%3Cpath d='M10 21l4-9h4l4 9M14 21h6'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body class="app">
+
+{# --- menu ------------------------------------------------------------- #}
+<aside class="side">
+
+  <a class="side-brand" href="{{ url_for('home') }}">
+    {{ ic.mark() }}
+    <span class="brand-text">E-Bike<span>Rental</span></span>
+  </a>
+
+  <nav class="side-nav">
+    <span class="side-label">Ride</span>
+
+    <a class="side-link {{ 'is-active' if request.endpoint in ['home', 'ride'] else '' }}"
+       href="{{ url_for('home') }}">
+      <span class="ico">{{ ic.pin() }}</span>
+      Stations
+    </a>
+
+    <a class="side-link {{ 'is-active' if request.endpoint == 'history' else '' }}"
+       href="{{ url_for('history') }}">
+      <span class="ico">{{ ic.user() }}</span>
+      My profile
+    </a>
+
+    {% if me and me['role'] == 'admin' %}
+    <span class="side-label">Admin</span>
+
+    <a class="side-link {{ 'is-active' if request.endpoint == 'admin' else '' }}"
+       href="{{ url_for('admin') }}">
+      <span class="ico">{{ ic.grid() }}</span>
+      Dashboard
+    </a>
+
+    <a class="side-link {{ 'is-active' if request.endpoint == 'admin_bikes' else '' }}"
+       href="{{ url_for('admin_bikes') }}">
+      <span class="ico">{{ ic.bike() }}</span>
+      Fleet
+    </a>
+    {% endif %}
+  </nav>
+
+  {% if not (me and me['role'] == 'admin') %}
+  <a class="side-card" href="{{ url_for('home') }}">
+    <img src="{{ url_for('static', filename='img/rail-loop.gif') }}" alt="A rider on a tree-lined street">
+    <span class="side-card-body">
+      <strong>1.00 CNY / 30 min</strong>
+      <span>Lock it at any station</span>
+    </span>
+  </a>
+  {% endif %}
+
+  <div class="side-user">
+    {% if me %}
+    <div class="side-me">
+      <a class="avatar" href="{{ url_for('history') }}" title="Open my profile">{{ initials }}</a>
+      <a class="side-me-meta" href="{{ url_for('history') }}">
+        <strong>{{ me['name'] }}</strong>
+        <small>{{ 'Administrator' if me['role'] == 'admin' else 'Rider' }}</small>
+      </a>
+      <a class="side-out" href="{{ url_for('logout') }}" title="Log out" aria-label="Log out">
+        {{ ic.logout() }}
+      </a>
+    </div>
+    {% else %}
+    <a class="btn btn-sm" href="{{ url_for('login') }}">Log in</a>
+    {% endif %}
+  </div>
+
+</aside>
+
+{# --- page ------------------------------------------------------------- #}
+<div class="main">
+
+  <main class="page">
+    <div class="wrap">
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="toasts">
+          {% for category, message in messages %}
+          <p class="flash {{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+      <div class="footer-about">
+        <span class="brand">
+          {{ ic.mark() }}
+          <span class="brand-text">E-Bike<span>Rental</span></span>
+        </span>
+
+        <p class="footer-note">
+          Prototype for Introduction to Software Engineering (YN3012180058),
+          School of Software, Yunnan University.
+        </p>
+      </div>
+
+      <div class="footer-end">
+        <img class="footer-art" src="{{ url_for('static', filename='img/foot-courier.gif') }}" alt="">
+        <span class="footer-note footer-date">{{ today }}</span>
+      </div>
+
+    </div>
+  </footer>
+
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

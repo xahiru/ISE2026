@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}My profile - E-Bike Rental{% endblock %}
+
+{% block content %}
+
+{# finished rides only, so the totals below are real numbers #}
+{% set done = rentals|selectattr('status', 'equalto', 'completed')|list %}
+
+<section class="card">
+  <div class="profile">
+
+    <span class="profile-avatar">{{ initials }}</span>
+
+    <div class="profile-who">
+      <h1>{{ me['name'] }}</h1>
+
+      <div class="profile-lines walk">
+        <span>Phone <b>{{ me['phone'] }}</b></span>
+        <span>Member since <b>{{ me['created_at'][:10] }}</b></span>
+        <span>Role <b>{{ 'Administrator' if me['role'] == 'admin' else 'Rider' }}</b></span>
+      </div>
+    </div>
+
+    {% if me['role'] != 'admin' %}
+    <div class="profile-stats">
+      <div><span>Rides</span><b>{{ done|length }}</b></div>
+      <div><span>Minutes</span><b>{{ done|sum(attribute='minutes') }}</b></div>
+      <div><span>Spent</span><b>{{ '%.2f'|format(done|sum(attribute='fee')) }}</b></div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<div class="section-head">
+  <h2>Ride history</h2>
+  <span class="hint">{{ rentals|length }} record(s) &middot; 1.00 CNY per started 30 minutes</span>
+</div>
+
+<section class="card" style="padding: 8px 8px 4px;">
+  {% if rentals %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Bicycle</th>
+          <th>From</th>
+          <th>To</th>
+          <th>Started</th>
+          <th class="num">Min</th>
+          <th class="num">Fee</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rental in rentals %}
+        <tr>
+          <td class="code">{{ rental['code'] }}</td>
+          <td>{{ rental['start_name'] or '&mdash;'|safe }}</td>
+          <td>{{ rental['end_name'] or '&mdash;'|safe }}</td>
+          <td class="mono">{{ rental['start_time'] }}</td>
+          <td class="num">{{ rental['minutes'] if rental['minutes'] is not none else '&mdash;'|safe }}</td>
+          <td class="num">{% if rental['fee'] is not none %}{{ '%.2f'|format(rental['fee']) }}{% else %}&mdash;{% endif %}</td>
+          <td><span class="pill {{ rental['status'] }}">{{ rental['status'] }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">{% if me['role'] == 'admin' %}This account looks after the fleet, so it takes no rides.{% else %}No rides yet. Unlock a bicycle from the stations page to start one.{% endif %}</p>
+  {% endif %}
+</section>
+
+{% endblock %}
