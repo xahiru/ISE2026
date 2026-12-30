@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ error_title or 'Access denied' }} · Campus Crunch{% endblock %}
+{% block page_id %}error-page{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <span class="error-code">{{ code or 403 }}</span>
+    <p class="eyebrow">Permission check</p>
+    <h1>{{ error_title or 'Access denied' }}</h1>
+    <p>{{ error_message or 'Your account does not have permission to open that page.' }}</p>
+    <div class="error-actions">
+        <a class="btn btn-primary" href="{{ url_for('menu') }}">Back to the menu</a>
+        {% if current_username %}
+            <a class="btn btn-outline" href="{{ url_for('my_orders') }}">My Orders</a>
+        {% else %}
+            <a class="btn btn-outline" href="{{ url_for('login') }}">Log in</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

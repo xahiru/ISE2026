@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders · Campus Crunch{% endblock %}
+{% block page_id %}my-orders{% endblock %}
+
+{% block content %}
+<div class="account-page">
+    <div class="page-intro">
+        <div>
+            <p class="eyebrow">Your account</p>
+            <h1>My Orders</h1>
+            <p>Every order you have placed with Campus Crunch, newest first.</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('menu') }}">
+            Order again
+            <svg><use href="#i-arrow"></use></svg>
+        </a>
+    </div>
+
+    {% if not order_rows %}
+        <section class="dashboard-empty">
+            <div class="state-icon" aria-hidden="true">🧾</div>
+            <h2>No orders yet</h2>
+            <p>Your first order will appear here. The menu is waiting.</p>
+            <a class="btn btn-primary" href="{{ url_for('menu') }}">Browse the menu</a>
+        </section>
+    {% else %}
+        <div class="account-order-list">
+            {% for row in order_rows %}
+                {% set order = row.order %}
+                <article class="account-order-card">
+                    <header class="account-order-head">
+                        <div>
+                            <div class="account-order-title">
+                                <span class="status-badge status-{{ order['status']|lower }}">{{ order['status'] }}</span>
+                                <h2>Order #{{ order['id'] }}</h2>
+                            </div>
+                            <p>{{ order['created_at'] }} · {{ order['order_type']|capitalize }} · {{ order['payment_status'] }}</p>
+                        </div>
+                        <div class="account-order-total">
+                            <span>Total</span>
+                            <strong>{{ order['total']|money }}</strong>
+                        </div>
+                    </header>
+
+                    <div class="account-order-body">
+                        <div class="account-order-items">
+                            {% for item in row['items'] %}
+                                <div class="account-order-item">
+                                    <div>
+                                        <strong>{{ item.quantity }} × {{ item.name }}</strong>
+                                        <small>{{ item.customisation }}</small>
+                                    </div>
+                                    <span>{{ item.line_total|money }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="account-order-meta">
+                            <span>Payment <strong>{{ order['payment_status'] }}</strong></span>
+                            {% if order['delivery_fee'] == 0 %}
+                                <span>Delivery <strong class="free-text">Free</strong></span>
+                            {% else %}
+                                <span>Delivery <strong>{{ order['delivery_fee']|money }}</strong></span>
+                            {% endif %}
+                            {% if order['kitchen_note'] %}
+                                <span>Note <strong>{{ order['kitchen_note'] }}</strong></span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <footer class="account-order-actions">
+                        <a class="btn btn-outline btn-sm" href="{{ url_for('order_detail', order_id=order['id']) }}">
+                            View receipt
+                        </a>
+                        <button type="button" class="btn btn-dark btn-sm"
+                                data-reorder="{{ order['id'] }}">
+                            Reorder
+                        </button>
+                        {% if order['status'] == 'Received' %}
+                            <form method="post" action="{{ url_for('cancel_my_order', order_id=order['id']) }}"
+                                  class="inline-cancel-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="hidden" name="next" value="{{ url_for('my_orders') }}">
+                                <button type="submit" class="btn btn-outline btn-danger-outline btn-sm">
+                                    Cancel order
+                                </button>
+                            </form>
+                        {% endif %}
+                    </footer>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

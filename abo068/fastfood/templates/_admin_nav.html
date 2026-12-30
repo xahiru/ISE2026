@@ -1,0 +1,20 @@
+<nav class="admin-subnav" aria-label="Admin navigation">
+    <a class="admin-subnav-link {% if request.endpoint == 'admin_dashboard' %}is-active{% endif %}"
+       href="{{ url_for('admin_dashboard') }}">
+        <svg><use href="#i-spark"></use></svg>
+        Dashboard
+    </a>
+    <a class="admin-subnav-link {% if request.endpoint in ('admin_menu', 'admin_menu_add', 'admin_menu_edit') %}is-active{% endif %}"
+       href="{{ url_for('admin_menu') }}">
+        <svg><use href="#i-utensils"></use></svg>
+        Menu management
+    </a>
+    <a class="admin-subnav-link" href="{{ url_for('staff_dashboard') }}">
+        <svg><use href="#i-clock"></use></svg>
+        Kitchen board
+    </a>
+    <a class="admin-subnav-link" href="{{ url_for('menu') }}">
+        <svg><use href="#i-bike"></use></svg>
+        View restaurant
+    </a>
+</nav>

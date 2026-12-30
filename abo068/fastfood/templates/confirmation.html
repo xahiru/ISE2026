@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order['id'] }} confirmed · Campus Crunch{% endblock %}
+{% block page_id %}confirmation{% endblock %}
+
+{% block content %}
+<canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
+
+<div class="confirmation-page">
+    <section class="success-card">
+        <div class="success-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+                <circle class="success-circle" cx="32" cy="32" r="28"></circle>
+                <path class="success-check" d="m18 33 9 9 19-20"></path>
+            </svg>
+        </div>
+        <p class="eyebrow">Order confirmed</p>
+        <h1>Thanks, {{ order['customer_name'] }}!</h1>
+        <p class="success-lead">
+            Your order is in the kitchen. We will have it ready for you in about
+            30–40 minutes.
+        </p>
+
+        <div class="order-code">
+            <span>Order number</span>
+            <strong>#{{ order['id'] }}</strong>
+            <span class="status-badge status-{{ order['status']|lower }}">{{ order['status'] }}</span>
+        </div>
+
+        <div class="success-actions">
+            <a href="{{ url_for('track_order', order_number=order['id']) }}" class="btn btn-primary btn-ripple" data-ripple>
+                Track this order
+                <svg><use href="#i-arrow"></use></svg>
+            </a>
+            <a href="{{ url_for('menu') }}" class="btn btn-outline">Order something else</a>
+        </div>
+
+        <div class="success-assurance">
+            <svg><use href="#i-bike"></use></svg>
+            <span>
+                {% if order['order_type'] == 'delivery' %}
+                    Delivering to {{ order['address'] }}
+                {% else %}
+                    Ready for pickup at the counter
+                {% endif %}
+            </span>
+        </div>
+    </section>
+
+    <div class="receipt-layout">
+        <section class="receipt-card">
+            <div class="card-heading">
+                <h2>Your items</h2>
+                <span>{{ items|length }} line{% if items|length != 1 %}s{% endif %}</span>
+            </div>
+            <div class="receipt-items">
+                {% for item in items %}
+                    <div class="receipt-item">
+                        <div class="receipt-qty">{{ item.quantity }}×</div>
+                        <div class="receipt-item-copy">
+                            <strong>{{ item.name }}</strong>
+                            <small>{{ item.customisation }}</small>
+                        </div>
+                        <strong>{{ item.line_total|money }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="summary-divider"></div>
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>{{ order['subtotal']|money }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Delivery</span>
+                <span>
+                    {% if order['delivery_fee'] == 0 %}
+                        <span class="free-text">Free</span>
+                    {% else %}
+                        {{ order['delivery_fee']|money }}
+                    {% endif %}
+                </span>
+            </div>
+            {% if order['discount'] > 0 %}
+                <div class="summary-row discount-row">
+                    <span>Discount{% if order['promo_code'] %} ({{ order['promo_code'] }}){% endif %}</span>
+                    <strong class="discount-value">−{{ order['discount']|money }}</strong>
+                </div>
+            {% endif %}
+            <div class="summary-row">
+                <span>Tax (16%)</span>
+                <span>{{ order['tax']|money }}</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row summary-row-total">
+                <span>Total paid</span>
+                <strong>{{ order['total']|money }}</strong>
+            </div>
+        </section>
+
+        <aside class="order-info-card">
+            <h2>Order details</h2>
+            <div class="info-list">
+                <div>
+                    <span>Status</span>
+                    <span class="status-badge status-{{ order['status']|lower }}">{{ order['status'] }}</span>
+                </div>
+                <div>
+                    <span>Payment</span>
+                    <strong>{{ order['payment_status'] }}</strong>
+                </div>
+                <div>
+                    <span>Order type</span>
+                    <strong>{{ order['order_type']|capitalize }}</strong>
+                </div>
+                <div>
+                    <span>Placed</span>
+                    <strong>{{ order['created_at'] }}</strong>
+                </div>
+                {% if order['order_type'] == 'delivery' %}
+                    <div>
+                        <span>Address</span>
+                        <strong>{{ order['address'] }}</strong>
+                    </div>
+                {% endif %}
+                <div>
+                    <span>Cutlery &amp; napkins</span>
+                    <strong>{{ 'Yes' if order['cutlery'] else 'No' }}</strong>
+                </div>
+            </div>
+
+            {% if order['kitchen_note'] %}
+                <div class="info-note">
+                    <svg><use href="#i-pencil"></use></svg>
+                    <div>
+                        <span>Kitchen note</span>
+                        <p>{{ order['kitchen_note'] }}</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="info-help">
+                <svg><use href="#i-shield"></use></svg>
+                <p>Keep your order number handy. You can track progress any time.</p>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/confirmation.js') }}" defer></script>
+{% endblock %}

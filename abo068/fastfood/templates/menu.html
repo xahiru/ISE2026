@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Campus Crunch · Order food online{% endblock %}
+{% block page_id %}menu{% endblock %}
+
+{% block content %}
+<section class="hero-banner" style="--hero-image: url('{{ url_for('static', filename='img/hero.jpg') }}');">
+    <div class="hero-shade"></div>
+    <div class="hero-content">
+        <span class="open-pill"><span class="pulse-dot"></span> Open now · Delivering until 2 AM</span>
+        <h1>Smash burgers, <span>stone-baked</span><br>pizza and charcoal grills.</h1>
+        <p class="hero-subtitle">
+            Your campus favourites, cooked fresh and delivered hot. Build your
+            perfect plate and we will handle the rest.
+        </p>
+        <div class="hero-meta">
+            <span class="rating-pill">
+                <svg class="star-icon"><use href="#i-star"></use></svg>
+                <strong>4.7</strong>
+                <span>(2,100+ reviews)</span>
+            </span>
+            <span class="hero-dot"></span>
+            <span class="hero-perk">
+                <svg><use href="#i-bike"></use></svg>
+                Free delivery over {{ free_delivery_threshold|money }}
+            </span>
+        </div>
+    </div>
+    <div class="hero-sticker" aria-hidden="true">
+        <span class="hero-sticker-top">FREE</span>
+        <strong>DELIVERY</strong>
+        <small>over {{ free_delivery_threshold|money }}</small>
+    </div>
+</section>
+
+<section class="menu-toolbar" aria-label="Menu filters">
+    <div class="category-shell">
+        <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Menu categories">
+            <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
+            {% for category in menu_categories %}
+                <button type="button"
+                        class="category-tab {% if loop.first %}is-active{% endif %}"
+                        data-category="{{ category.id }}"
+                        role="tab"
+                        aria-selected="{{ 'true' if loop.first else 'false' }}">
+                    <span aria-hidden="true">{{ category.icon }}</span>
+                    {{ category.name }}
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <label class="search-box" for="menuSearch">
+        <svg><use href="#i-search"></use></svg>
+        <input type="search" id="menuSearch" placeholder="Search dishes…"
+               autocomplete="off" aria-label="Search the menu">
+        <kbd>/</kbd>
+    </label>
+</section>
+
+<noscript>
+    <div class="inline-state">
+        <h2>JavaScript is required</h2>
+        <p>Please enable JavaScript to browse the interactive menu and use the cart.</p>
+    </div>
+</noscript>
+
+<div class="skeleton-menu" id="menuSkeleton" aria-hidden="true">
+    <div class="skeleton-section-title">
+        <span class="skeleton skeleton-title"></span>
+        <span class="skeleton skeleton-subtitle"></span>
+    </div>
+    <div class="skeleton-grid">
+        {% for _ in range(8) %}
+            <div class="skeleton-card">
+                <span class="skeleton skeleton-image"></span>
+                <span class="skeleton skeleton-line skeleton-line-lg"></span>
+                <span class="skeleton skeleton-line"></span>
+                <span class="skeleton skeleton-line skeleton-line-sm"></span>
+                <div class="skeleton-card-footer">
+                    <span class="skeleton skeleton-price"></span>
+                    <span class="skeleton skeleton-button"></span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="menu-sections" id="menuSections" hidden></div>
+
+<div class="inline-state" id="menuEmpty" hidden>
+    <div class="state-icon" aria-hidden="true">🔎</div>
+    <h2>No dishes found</h2>
+    <p>Try a different search term or explore another category.</p>
+    <button type="button" class="btn btn-primary" id="clearSearch">Clear search</button>
+</div>
+
+<div class="inline-state" id="menuError" hidden>
+    <div class="state-icon" aria-hidden="true">🍽️</div>
+    <h2>We couldn't load the menu</h2>
+    <p>Please check your connection and try again.</p>
+    <button type="button" class="btn btn-primary" id="retryMenu">Try again</button>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/menu.js') }}" defer></script>
+{% endblock %}

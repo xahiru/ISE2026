@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Receipt for order #{{ order['id'] }} · Campus Crunch{% endblock %}
+{% block page_id %}order-detail{% endblock %}
+
+{% block content %}
+<div class="receipt-page">
+    <div class="page-intro no-print">
+        <div>
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="{{ url_for('my_orders') }}">My Orders</a>
+                <span>/</span>
+                <span>Order #{{ order['id'] }}</span>
+            </nav>
+            <h1>Order receipt</h1>
+            <p>A printable summary of this order.</p>
+        </div>
+        <div class="receipt-actions">
+            <button type="button" class="btn btn-dark" onclick="window.print()">
+                <svg><use href="#i-bag"></use></svg>
+                Print receipt
+            </button>
+            <a class="btn btn-outline" href="{{ url_for('my_orders') }}">Back to My Orders</a>
+        </div>
+    </div>
+
+    <div class="print-receipt">
+        <header class="print-receipt-head">
+            <div>
+                <span class="brand-icon"><svg><use href="#i-utensils"></use></svg></span>
+                <div>
+                    <strong>Campus Crunch</strong>
+                    <small>Burgers · Pizza · Grill</small>
+                </div>
+            </div>
+            <div class="print-order-number">
+                <span>Order</span>
+                <strong>#{{ order['id'] }}</strong>
+            </div>
+        </header>
+
+        <div class="print-meta">
+            <div><span>Date</span><strong>{{ order['created_at'] }}</strong></div>
+            <div><span>Customer</span><strong>{{ order['customer_name'] }}</strong></div>
+            <div><span>Type</span><strong>{{ order['order_type']|capitalize }}</strong></div>
+            <div><span>Status</span><span class="status-badge status-{{ order['status']|lower }}">{{ order['status'] }}</span></div>
+            <div><span>Payment</span><strong>{{ order['payment_status'] }}</strong></div>
+            {% if order['order_type'] == 'delivery' %}
+                <div class="print-address"><span>Deliver to</span><strong>{{ order['address'] }}</strong></div>
+            {% endif %}
+        </div>
+
+        <table class="print-items">
+            <thead>
+                <tr>
+                    <th>Qty</th>
+                    <th>Item</th>
+                    <th class="align-right">Line total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td>{{ item.quantity }}</td>
+                        <td>
+                            <strong>{{ item.name }}</strong>
+                            <small>{{ item.customisation }}</small>
+                        </td>
+                        <td class="align-right">{{ item.line_total|money }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="print-totals">
+            <div><span>Subtotal</span><span>{{ order['subtotal']|money }}</span></div>
+            {% if order['discount'] > 0 %}
+                <div><span>Discount{% if order['promo_code'] %} ({{ order['promo_code'] }}){% endif %}</span><span class="discount-value">−{{ order['discount']|money }}</span></div>
+            {% endif %}
+            <div><span>Delivery</span><span>{{ 'Free' if order['delivery_fee'] == 0 else order['delivery_fee']|money }}</span></div>
+            <div><span>Tax (16%)</span><span>{{ order['tax']|money }}</span></div>
+            <div class="print-grand-total"><span>Total</span><span>{{ order['total']|money }}</span></div>
+        </div>
+
+        {% if order['kitchen_note'] %}
+            <div class="print-note">
+                <strong>Kitchen note</strong>
+                <p>{{ order['kitchen_note'] }}</p>
+            </div>
+        {% endif %}
+
+        <footer class="print-footer">
+            <p>Thank you for ordering from Campus Crunch.</p>
+            <small>This is a demonstration receipt. Payments are simulated.</small>
+        </footer>
+    </div>
+
+    {% if can_cancel %}
+        <form method="post" action="{{ url_for('cancel_my_order', order_id=order['id']) }}"
+              class="receipt-cancel no-print">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="next" value="{{ url_for('order_detail', order_id=order['id']) }}">
+            <button type="submit" class="btn btn-outline btn-danger-outline">Cancel this order</button>
+            <span>Available only while the order status is Received.</span>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

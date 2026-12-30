@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Campus Crunch — smash burgers, stone-baked pizza and charcoal grills.">
+    <meta name="theme-color" content="#FAFAF8">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}Campus Crunch{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='extension.css') }}">
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body data-page="{% block page_id %}page{% endblock %}"
+      data-order-type="{{ current_order_type }}"
+      data-currency="{{ currency }}">
+
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- Reusable inline icon symbols keep the markup compact. -->
+    <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="i-utensils" viewBox="0 0 24 24">
+            <path d="M7 3v7a2 2 0 0 0 2 2h1V3M10 12v9M5 3v5a2 2 0 0 0 2 2h0V3M17 3c-1.7 0-3 2-3 4.5S15.3 12 17 12h0V3M17 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="i-bag" viewBox="0 0 24 24">
+            <path d="M5 8h14l-1 12H6L5 8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24">
+            <path d="M12 21s7-6.1 7-12A7 7 0 0 0 5 9c0 5.9 7 12 7 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="12" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        </symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24">
+            <path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+            <circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="i-close" viewBox="0 0 24 24">
+            <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+            <path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24">
+            <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24">
+            <path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="i-pencil" viewBox="0 0 24 24">
+            <path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="m13.5 7.5 3 3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        </symbol>
+        <symbol id="i-star" viewBox="0 0 24 24">
+            <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z" fill="currentColor"/>
+        </symbol>
+        <symbol id="i-flame" viewBox="0 0 24 24">
+            <path d="M13.5 3c.4 4-2.7 4.7-2.7 8.2 0 1.4.9 2.4 2 2.4 1.4 0 2.2-1.1 2.2-2.5 0-1.7-.9-2.9-.9-2.9 2.7 1.3 4.4 4 4.4 7A6.5 6.5 0 0 1 5.5 15c0-4.4 4.3-6 4.1-10.2.9.4 2.4 1.2 3.9 2.2Z" fill="currentColor"/>
+        </symbol>
+        <symbol id="i-spark" viewBox="0 0 24 24">
+            <path d="m12 3 1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3Z" fill="currentColor"/>
+        </symbol>
+        <symbol id="i-bike" viewBox="0 0 24 24">
+            <circle cx="6" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="18" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="m8 17 3-7h4l2 7M10 7h3M14 10l2-3h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24">
+            <path d="M12 3 20 6v5c0 5.2-3.4 8.2-8 10-4.6-1.8-8-4.8-8-10V6l8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="m8.5 12 2.2 2.2 4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+    </svg>
+
+    {% if staff_area %}
+        <header class="staff-header">
+            <div class="container header-inner">
+                <a class="brand" href="{{ url_for('menu') }}" aria-label="Campus Crunch home">
+                    <span class="brand-icon"><svg><use href="#i-utensils"></use></svg></span>
+                    <span class="brand-copy">
+                        <strong>Campus Crunch</strong>
+                        <small>{{ workspace_label }}</small>
+                    </span>
+                </a>
+                <nav class="staff-nav" aria-label="Staff navigation">
+                    {% if current_username %}
+                        <span class="staff-user">
+                            <span class="status-dot status-dot-live"></span>
+                            {{ current_username }}
+                            <small>{{ current_role }}</small>
+                        </span>
+                        {% if current_role == 'admin' %}
+                            <a class="header-link" href="{{ url_for('admin_dashboard') }}">Admin</a>
+                            <a class="header-link" href="{{ url_for('admin_menu') }}">Menu admin</a>
+                        {% endif %}
+                        <a class="header-link" href="{{ url_for('staff_dashboard') }}">Kitchen</a>
+                        <a class="header-link" href="{{ url_for('menu') }}">View site</a>
+                        <form method="post" action="{{ url_for('staff_logout') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="btn btn-dark btn-sm">Log out</button>
+                        </form>
+                    {% else %}
+                        <a class="header-link" href="{{ url_for('menu') }}">Back to restaurant</a>
+                    {% endif %}
+                </nav>
+            </div>
+        </header>
+    {% else %}
+        <header class="site-header" id="siteHeader">
+            <div class="container header-inner">
+                <a class="brand" href="{{ url_for('menu') }}" aria-label="Campus Crunch home">
+                    <span class="brand-icon"><svg><use href="#i-utensils"></use></svg></span>
+                    <span class="brand-copy">
+                        <strong>Campus Crunch</strong>
+                        <small>Burgers · Pizza · Grill</small>
+                    </span>
+                </a>
+
+                <div class="header-center">
+                    <div class="order-toggle" role="group" aria-label="Delivery or pickup">
+                        <button type="button" class="order-toggle-btn {% if current_order_type == 'delivery' %}is-active{% endif %}"
+                                data-order-type="delivery"
+                                aria-pressed="{{ 'true' if current_order_type == 'delivery' else 'false' }}">Delivery</button>
+                        <button type="button" class="order-toggle-btn {% if current_order_type == 'pickup' %}is-active{% endif %}"
+                                data-order-type="pickup"
+                                aria-pressed="{{ 'true' if current_order_type == 'pickup' else 'false' }}">Pickup</button>
+                    </div>
+
+                    <div class="address-picker" id="addressPicker">
+                        <button type="button" class="info-pill address-pill" id="addressButton"
+                                aria-haspopup="listbox" aria-expanded="false">
+                            <span class="pill-icon"><svg><use href="#i-pin"></use></svg></span>
+                            <span class="pill-copy">
+                                <small>Deliver to</small>
+                                <strong id="addressLabel">Gulberg III, Lahore</strong>
+                            </span>
+                            <span class="pill-chevron"><svg><use href="#i-chevron"></use></svg></span>
+                        </button>
+                        <div class="address-menu" id="addressMenu" role="listbox" aria-label="Saved addresses" hidden>
+                            <button type="button" class="address-option is-selected" data-address="Gulberg III, Lahore" role="option" aria-selected="true">
+                                <span><small>Home</small><strong>Gulberg III, Lahore</strong></span>
+                                <svg><use href="#i-check"></use></svg>
+                            </button>
+                            <button type="button" class="address-option" data-address="DHA Phase 5, Lahore" role="option" aria-selected="false">
+                                <span><small>Work</small><strong>DHA Phase 5, Lahore</strong></span>
+                                <svg><use href="#i-check"></use></svg>
+                            </button>
+                            <button type="button" class="address-option" data-address="Campus Hostel, Lahore" role="option" aria-selected="false">
+                                <span><small>Hostel</small><strong>Campus Hostel, Lahore</strong></span>
+                                <svg><use href="#i-check"></use></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="info-pill eta-pill" aria-label="Estimated delivery time">
+                        <span class="pill-icon"><svg><use href="#i-clock"></use></svg></span>
+                        <span class="pill-copy">
+                            <small>Delivery in</small>
+                            <strong>30–40 min</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <a class="track-link" href="{{ url_for('track_order') }}">
+                        <svg><use href="#i-bike"></use></svg>
+                        <span>Track</span>
+                    </a>
+                    {% if current_username %}
+                        <details class="account-menu">
+                            <summary class="account-trigger" aria-label="Account menu for {{ current_username }}">
+                                <span class="account-avatar">{{ current_username[0]|upper }}</span>
+                                <span class="account-trigger-copy">
+                                    <small>Hello</small>
+                                    <strong>{{ current_username }}</strong>
+                                </span>
+                                <svg><use href="#i-chevron"></use></svg>
+                            </summary>
+                            <div class="account-dropdown">
+                                <a href="{{ url_for('my_orders') }}">My Orders</a>
+                                {% if current_role == 'admin' %}
+                                    <a href="{{ url_for('admin_dashboard') }}">Admin dashboard</a>
+                                    <a href="{{ url_for('admin_menu') }}">Menu management</a>
+                                {% endif %}
+                                {% if current_role in ('staff', 'admin') %}
+                                    <a href="{{ url_for('staff_dashboard') }}">Kitchen board</a>
+                                {% endif %}
+                                <form method="post" action="{{ url_for('logout') }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button type="submit">Logout</button>
+                                </form>
+                            </div>
+                        </details>
+                    {% else %}
+                        <a class="account-login" href="{{ url_for('login') }}">Login / Register</a>
+                    {% endif %}
+                    <button type="button" class="cart-trigger" id="cartTrigger"
+                            aria-controls="cartDrawer" aria-expanded="false">
+                        <span class="cart-trigger-icon">
+                            <svg><use href="#i-bag"></use></svg>
+                            <span class="cart-count" id="cartCount">{{ cart_count }}</span>
+                        </span>
+                        <span>Cart</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+    {% endif %}
+
+    <main class="site-main" id="main-content">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack" id="serverFlashes" aria-live="polite">
+                        {% for category, message in messages %}
+                            <div class="flash-item" data-category="{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    {% if not staff_area %}
+        {% include "_cart_drawer.html" %}
+        {% if request.endpoint == 'menu' %}
+            {% include "_product_modal.html" %}
+        {% endif %}
+    {% endif %}
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <span class="brand-icon brand-icon-sm"><svg><use href="#i-utensils"></use></svg></span>
+                <div>
+                    <strong>Campus Crunch</strong>
+                    <p>Good food, delivered fast.</p>
+                </div>
+            </div>
+            <nav class="footer-links" aria-label="Footer navigation">
+                <a href="{{ url_for('menu') }}">Menu</a>
+                <a href="{{ url_for('track_order') }}">Track an order</a>
+                {% if current_username %}
+                    <a href="{{ url_for('my_orders') }}">My Orders</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Login / Register</a>
+                {% endif %}
+                {% if current_role in ('staff', 'admin') %}
+                    <a href="{{ url_for('staff_dashboard') }}">Kitchen board</a>
+                {% else %}
+                    <a href="{{ url_for('staff_login') }}">Staff login</a>
+                {% endif %}
+            </nav>
+            <p class="footer-note">Demo prototype · Payments are simulated</p>
+        </div>
+    </footer>
+
+    <div class="toast-root" id="toastRoot" aria-live="polite" aria-atomic="true"></div>
+
+    <script>
+        window.APP_CONFIG = {
+            currency: {{ currency|tojson }},
+            freeDeliveryThreshold: {{ free_delivery_threshold|tojson }},
+            deliveryFee: {{ delivery_fee|tojson }},
+            orderType: {{ current_order_type|tojson }},
+            endpoint: {{ request.endpoint|tojson }}
+        };
+    </script>
+    <script src="{{ url_for('static', filename='js/csrf-fetch.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/extensions.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if item else 'Add' }} menu item · Campus Crunch{% endblock %}
+{% block page_id %}admin-menu-form{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    {% include "_admin_nav.html" %}
+
+    <div class="page-intro">
+        <div>
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="{{ url_for('admin_menu') }}">Menu management</a>
+                <span>/</span>
+                <span>{{ 'Edit item' if item else 'Add item' }}</span>
+            </nav>
+            <h1>{{ 'Edit menu item' if item else 'Add menu item' }}</h1>
+            <p>Changes appear on the customer menu immediately.</p>
+        </div>
+    </div>
+
+    <div class="admin-form-layout">
+        <section class="admin-panel">
+            <form method="post"
+                  action="{{ url_for('admin_menu_edit', item_id=item['id']) if item else url_for('admin_menu_add') }}"
+                  enctype="multipart/form-data"
+                  class="admin-menu-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div class="field">
+                    <label for="name">Item name</label>
+                    <input id="name" name="name" type="text" maxlength="100"
+                           value="{{ form_data['name'] }}" required>
+                </div>
+
+                <div class="admin-form-row">
+                    <div class="field">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" required>
+                            {% for category in categories %}
+                                <option value="{{ category }}"
+                                        {% if form_data['category'] == category %}selected{% endif %}>
+                                    {{ category }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="price">Price ({{ currency }})</label>
+                        <input id="price" name="price" type="number" min="0.01" step="0.01"
+                               value="{{ form_data['price'] }}" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="3" maxlength="500"
+                              placeholder="Describe the dish in one or two lines">{{ form_data['description'] }}</textarea>
+                </div>
+
+                <div class="field">
+                    <label for="image">Image</label>
+                    <input id="image" name="image" type="file"
+                           accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                    <p class="field-hint">PNG, JPG, JPEG or WEBP. Maximum 4 MB.</p>
+                </div>
+
+                {% if item and item['image'] %}
+                    <div class="current-image-preview">
+                        <div class="thumb">
+                            <img src="{{ url_for('static', filename=item['image']) }}" alt="{{ item['name'] }}">
+                            <span class="image-fallback" aria-hidden="true">{{ item['emoji'] }}</span>
+                        </div>
+                        <div>
+                            <strong>Current image</strong>
+                            <small>Uploading a new file replaces it. The old file is kept on disk.</small>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <label class="admin-checkbox" for="available">
+                    <input id="available" name="available" type="checkbox"
+                           {% if form_data['available'] %}checked{% endif %}>
+                    <span>
+                        <strong>Available to customers</strong>
+                        <small>Unchecked items disappear from the customer menu.</small>
+                    </span>
+                </label>
+
+                <div class="admin-form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        {{ 'Save changes' if item else 'Add item' }}
+                        <svg><use href="#i-arrow"></use></svg>
+                    </button>
+                    <a class="btn btn-outline" href="{{ url_for('admin_menu') }}">Cancel</a>
+                </div>
+            </form>
+        </section>
+
+        <aside class="admin-panel admin-preview-card">
+            <p class="eyebrow">Preview</p>
+            <h2>Customer menu card</h2>
+            <p>Images are served from <code>static/img/</code>. Missing images fall back to the category emoji.</p>
+            <div class="admin-preview-note">
+                <svg><use href="#i-shield"></use></svg>
+                <span>New items are not featured in Popular automatically.</span>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

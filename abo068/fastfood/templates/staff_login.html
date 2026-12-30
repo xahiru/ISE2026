@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Staff login · Campus Crunch{% endblock %}
+{% block page_id %}staff-login{% endblock %}
+
+{% block content %}
+<div class="staff-auth">
+    <section class="staff-auth-visual">
+        <span class="open-pill"><span class="pulse-dot"></span> Kitchen is online</span>
+        <h1>Keep the kitchen moving.</h1>
+        <p>
+            See incoming orders, move tickets through preparation and keep
+            every customer up to date from one clean dashboard.
+        </p>
+
+        <div class="staff-flow">
+            <span>Received</span>
+            <svg><use href="#i-arrow"></use></svg>
+            <span>Preparing</span>
+            <svg><use href="#i-arrow"></use></svg>
+            <span>Ready</span>
+            <svg><use href="#i-arrow"></use></svg>
+            <span>Completed</span>
+        </div>
+
+        <div class="staff-visual-stat">
+            <strong>30–40</strong>
+            <span>minute average delivery window</span>
+        </div>
+    </section>
+
+    <section class="staff-auth-card">
+        <div class="form-card-head">
+            <span class="step-chip">🔐</span>
+            <div>
+                <h2>Staff login</h2>
+                <p>Authorised accounts only.</p>
+            </div>
+        </div>
+
+        <form method="post" action="{{ url_for('staff_login') }}" class="staff-login-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="next" value="{{ next_url or '' }}">
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text"
+                       value="{{ username_prefill }}" autocomplete="username"
+                       placeholder="staff" autofocus required>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password"
+                       autocomplete="current-password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-ripple" data-ripple>
+                Log in
+                <svg><use href="#i-arrow"></use></svg>
+            </button>
+        </form>
+
+        <div class="demo-credentials">
+            <div>
+                <span>Demo accounts</span>
+                <strong>staff / staff123</strong>
+                <strong>admin / admin123</strong>
+            </div>
+            <svg><use href="#i-shield"></use></svg>
+        </div>
+
+        <a class="text-button auth-back" href="{{ url_for('menu') }}">← Back to the restaurant</a>
+    </section>
+</div>
+{% endblock %}

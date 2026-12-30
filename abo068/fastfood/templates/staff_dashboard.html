@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Staff dashboard · Campus Crunch{% endblock %}
+{% block page_id %}staff-dashboard{% endblock %}
+
+{% block content %}
+<div class="staff-dashboard">
+    <div class="dashboard-head">
+        <div>
+            <p class="eyebrow">Kitchen board</p>
+            <h1>Order board</h1>
+            <p>Newest tickets first. Advance each order one step at a time.</p>
+        </div>
+        <div class="dashboard-live">
+            <span class="live-chip"><span class="pulse-dot"></span> Live kitchen</span>
+            <a class="btn btn-outline btn-sm" href="{{ url_for('staff_dashboard', filter=current_filter) }}">
+                Refresh board
+            </a>
+        </div>
+    </div>
+
+    <div class="staff-stats">
+        <div class="stat-card stat-card-dark">
+            <span>Active orders</span>
+            <strong>{{ active_count }}</strong>
+            <small>In the kitchen right now</small>
+        </div>
+        <div class="stat-card">
+            <span class="status-badge status-received">Received</span>
+            <strong>{{ status_counts['Received'] }}</strong>
+            <small>Waiting to start</small>
+        </div>
+        <div class="stat-card">
+            <span class="status-badge status-preparing">Preparing</span>
+            <strong>{{ status_counts['Preparing'] }}</strong>
+            <small>Being cooked</small>
+        </div>
+        <div class="stat-card">
+            <span class="status-badge status-ready">Ready</span>
+            <strong>{{ status_counts['Ready'] }}</strong>
+            <small>Waiting for pickup</small>
+        </div>
+    </div>
+
+    <nav class="filter-tabs" aria-label="Filter orders">
+        <a class="filter-tab {% if current_filter == 'active' %}is-active{% endif %}"
+           href="{{ url_for('staff_dashboard', filter='active') }}">
+            Active <span>{{ filter_counts['active'] }}</span>
+        </a>
+        <a class="filter-tab {% if current_filter == 'completed' %}is-active{% endif %}"
+           href="{{ url_for('staff_dashboard', filter='completed') }}">
+            Completed <span>{{ filter_counts['completed'] }}</span>
+        </a>
+        <a class="filter-tab {% if current_filter == 'cancelled' %}is-active{% endif %}"
+           href="{{ url_for('staff_dashboard', filter='cancelled') }}">
+            Cancelled <span>{{ filter_counts['cancelled'] }}</span>
+        </a>
+    </nav>
+
+    {% if not order_rows %}
+        <section class="dashboard-empty">
+            <div class="state-icon" aria-hidden="true">
+                {{ '✅' if current_filter == 'active' else '📋' }}
+            </div>
+            <h2>
+                {% if current_filter == 'active' %}All caught up
+                {% elif current_filter == 'completed' %}No completed orders
+                {% else %}No cancelled orders{% endif %}
+            </h2>
+            <p>
+                {% if current_filter == 'active' %}
+                    There are no active orders right now. New tickets will appear here.
+                {% else %}
+                    Nothing in this filter yet.
+                {% endif %}
+            </p>
+            <a class="btn btn-primary" href="{{ url_for('staff_dashboard') }}">Back to active orders</a>
+        </section>
+    {% else %}
+        <div class="staff-order-feed">
+            {% for row in order_rows %}
+                {% set order = row.order %}
+                <article class="staff-order-card" style="--i: {{ loop.index0 }};">
+                    <header class="staff-order-head">
+                        <div class="staff-order-id">
+                            <span class="status-badge status-{{ order['status']|lower }}">{{ order['status'] }}</span>
+                            <div>
+                                <h2>
+                                    <a class="table-link" href="{{ url_for('order_detail', order_id=order['id']) }}">
+                                        Order #{{ order['id'] }}
+                                    </a>
+                                </h2>
+                                <p>{{ order['created_at'] }} · {{ order['order_type']|capitalize }}</p>
+                            </div>
+                        </div>
+                        <div class="staff-order-total">
+                            <span>Total</span>
+                            <strong>{{ order['total']|money }}</strong>
+                        </div>
+                    </header>
+
+                    <div class="staff-order-grid">
+                        <div class="staff-order-items">
+                            <h3>Items</h3>
+                            <div class="staff-item-list">
+                                {% for item in row['items'] %}
+                                    <div class="staff-item">
+                                        <div>
+                                            <strong>{{ item.quantity }} × {{ item.name }}</strong>
+                                            <small>{{ item.customisation }}</small>
+                                        </div>
+                                        <span>{{ item.line_total|money }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            {% if order['kitchen_note'] %}
+                                <div class="kitchen-note">
+                                    <svg><use href="#i-pencil"></use></svg>
+                                    <div>
+                                        <span>Kitchen note</span>
+                                        <p>{{ order['kitchen_note'] }}</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <aside class="staff-customer">
+                            <h3>Customer</h3>
+                            <strong>{{ order['customer_name'] }}</strong>
+                            {% if order['order_type'] == 'delivery' %}
+                                <p class="muted">Deliver to: {{ order['address'] }}</p>
+                            {% else %}
+                                <p class="muted">Pickup at the counter</p>
+                            {% endif %}
+                            <div class="staff-customer-meta">
+                                <span>Payment <strong>{{ order['payment_status'] }}</strong></span>
+                                <span>Cutlery <strong>{{ 'Yes' if order['cutlery'] else 'No' }}</strong></span>
+                            </div>
+                        </aside>
+                    </div>
+
+                    <footer class="staff-order-actions">
+                        <div class="staff-action-hint">
+                            <span class="pulse-dot"></span>
+                            {% if order['status'] in ('Received', 'Preparing', 'Ready') %}
+                                Next step: {{ next_status.get(order['status']) }}
+                            {% else %}
+                                This order is {{ order['status']|lower }}.
+                            {% endif %}
+                        </div>
+                        <div class="staff-action-buttons">
+                            {% if order['status'] in ('Received', 'Preparing', 'Ready') %}
+                                {% set next_step = next_status.get(order['status']) %}
+                                <form method="post" action="{{ url_for('advance_order', order_id=order['id']) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button type="submit" class="btn btn-primary">
+                                        Move to {{ next_step }}
+                                        <svg><use href="#i-arrow"></use></svg>
+                                    </button>
+                                </form>
+                                <form method="post" action="{{ url_for('cancel_order', order_id=order['id']) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button type="submit" class="btn btn-outline btn-danger-outline">
+                                        Cancel order
+                                    </button>
+                                </form>
+                            {% else %}
+                                <a class="btn btn-outline btn-sm" href="{{ url_for('order_detail', order_id=order['id']) }}">
+                                    View receipt
+                                </a>
+                            {% endif %}
+                        </div>
+                    </footer>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

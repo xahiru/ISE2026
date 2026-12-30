@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Menu management · Campus Crunch{% endblock %}
+{% block page_id %}admin-menu{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    {% include "_admin_nav.html" %}
+
+    <div class="dashboard-head">
+        <div>
+            <p class="eyebrow">Admin catalogue</p>
+            <h1>Menu management</h1>
+            <p>Add dishes, update prices and take items off the customer menu.</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('admin_menu_add') }}">
+            <svg><use href="#i-plus"></use></svg>
+            Add menu item
+        </a>
+    </div>
+
+    <section class="admin-panel">
+        {% if items %}
+            <div class="admin-table-wrap">
+                <table class="admin-table menu-admin-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Availability</th>
+                            <th class="align-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr class="{% if not item['available'] %}is-unavailable{% endif %}">
+                                <td>
+                                    <div class="admin-product-cell">
+                                        <div class="thumb thumb-xs">
+                                            {% if item['image'] %}
+                                                <img src="{{ url_for('static', filename=item['image']) }}" alt="" loading="lazy">
+                                            {% endif %}
+                                            <span class="image-fallback" aria-hidden="true">{{ item['emoji'] }}</span>
+                                        </div>
+                                        <div>
+                                            <a class="table-link" href="{{ url_for('admin_menu_edit', item_id=item['id']) }}">{{ item['name'] }}</a>
+                                            <small>{{ item['description']|truncate(70) }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ item['category'] }}</td>
+                                <td>{{ item['price']|money }}</td>
+                                <td>
+                                    <button type="button"
+                                            class="availability-toggle {% if item['available'] %}is-on{% else %}is-off{% endif %}"
+                                            data-admin-toggle="{{ item['id'] }}"
+                                            data-available="{{ 'true' if item['available'] else 'false' }}"
+                                            aria-pressed="{{ 'true' if item['available'] else 'false' }}">
+                                        <span class="toggle-dot"></span>
+                                        {{ 'Available' if item['available'] else 'Unavailable' }}
+                                    </button>
+                                </td>
+                                <td class="align-right">
+                                    <div class="table-actions">
+                                        <a class="btn btn-outline btn-sm" href="{{ url_for('admin_menu_edit', item_id=item['id']) }}">Edit</a>
+                                        <button type="button" class="btn btn-outline btn-danger-outline btn-sm"
+                                                data-delete-item
+                                                data-name="{{ item['name'] }}"
+                                                data-delete-url="{{ url_for('admin_menu_delete', item_id=item['id']) }}">
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="dashboard-empty">
+                <div class="state-icon" aria-hidden="true">🍽️</div>
+                <h2>The menu is empty</h2>
+                <p>Add your first menu item to get started.</p>
+                <a class="btn btn-primary" href="{{ url_for('admin_menu_add') }}">Add menu item</a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+
+<dialog class="confirm-modal" id="deleteItemDialog" aria-labelledby="deleteDialogTitle">
+    <div class="confirm-modal-card">
+        <span class="confirm-icon" aria-hidden="true">
+            <svg><use href="#i-trash"></use></svg>
+        </span>
+        <h2 id="deleteDialogTitle">Delete menu item?</h2>
+        <p>
+            <strong id="deleteItemName">this item</strong> will be deleted if it has
+            never appeared in an order. Otherwise it will be marked unavailable.
+        </p>
+        <form method="post" id="deleteItemForm" action="">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="confirm-actions">
+                <button type="button" class="btn btn-outline" data-delete-cancel>Keep item</button>
+                <button type="submit" class="btn btn-primary">Delete item</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found · Campus Crunch{% endblock %}
+{% block page_id %}error-page{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <span class="error-code">404</span>
+    <p class="eyebrow">Off the menu</p>
+    <h1>Page not found</h1>
+    <p>That page does not exist, or the link has moved. Let's get you back to something delicious.</p>
+    <div class="error-actions">
+        <a class="btn btn-primary" href="{{ url_for('menu') }}">Back to the menu</a>
+        <a class="btn btn-outline" href="{{ url_for('track_order') }}">Track an order</a>
+    </div>
+</section>
+{% endblock %}

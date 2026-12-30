@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Create an account · Campus Crunch{% endblock %}
+{% block page_id %}register{% endblock %}
+
+{% block content %}
+<div class="staff-auth account-auth">
+    <section class="staff-auth-visual">
+        <span class="open-pill"><span class="pulse-dot"></span> Join Campus Crunch</span>
+        <h1>Good food tastes better when it is yours.</h1>
+        <p>
+            Create a free account to keep your order history, save your favourite
+            meals and reorder your usual in seconds.
+        </p>
+
+        <div class="auth-benefits">
+            <span>✓ Order history</span>
+            <span>✓ One-tap reorder</span>
+            <span>✓ Faster checkout</span>
+        </div>
+
+        <div class="staff-visual-stat">
+            <strong>21</strong>
+            <span>dishes ready to explore</span>
+        </div>
+    </section>
+
+    <section class="staff-auth-card">
+        <div class="form-card-head">
+            <span class="step-chip">✨</span>
+            <div>
+                <h2>Create your account</h2>
+                <p>It takes less than a minute.</p>
+            </div>
+        </div>
+
+        <form method="post" action="{{ url_for('register') }}" class="staff-login-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text"
+                       value="{{ form_data['username'] }}" minlength="3" maxlength="30"
+                       autocomplete="username" placeholder="e.g. alex99" required>
+                <p class="field-hint">3–30 letters, numbers, dots, underscores or hyphens.</p>
+            </div>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email"
+                       value="{{ form_data['email'] }}" autocomplete="email"
+                       placeholder="you@example.com" required>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" minlength="6"
+                       autocomplete="new-password" placeholder="At least 6 characters" required>
+            </div>
+
+            <div class="field">
+                <label for="confirm_password">Confirm password</label>
+                <input id="confirm_password" name="confirm_password" type="password"
+                       minlength="6" autocomplete="new-password"
+                       placeholder="Type it again" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-ripple" data-ripple>
+                Create account
+                <svg><use href="#i-arrow"></use></svg>
+            </button>
+        </form>
+
+        <div class="auth-switch">
+            Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

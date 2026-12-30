@@ -1,0 +1,92 @@
+<div class="drawer-backdrop" id="cartBackdrop" data-cart-close hidden></div>
+
+<aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true"
+       aria-labelledby="drawerTitle" aria-hidden="true" inert>
+    <header class="drawer-header">
+        <div>
+            <p class="eyebrow">Your order</p>
+            <h2 id="drawerTitle">Your order</h2>
+            <p class="drawer-count" id="drawerCount">0 items</p>
+        </div>
+        <button type="button" class="icon-btn" data-cart-close aria-label="Close cart">
+            <svg><use href="#i-close"></use></svg>
+        </button>
+    </header>
+
+    <div class="drawer-scroll">
+        <div class="free-delivery-panel" id="freeDeliveryPanel"></div>
+
+        <div class="drawer-items" id="drawerItems">
+            <div class="drawer-loading">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+
+        <section class="upsell-section" id="upsellSection">
+            <div class="drawer-section-head">
+                <h3>Goes well with</h3>
+                <span>Add a little extra</span>
+            </div>
+            <div class="upsell-list" id="upsellList"></div>
+        </section>
+
+        <div class="drawer-utility">
+            <button type="button" class="drawer-row" id="noteToggle">
+                <span class="row-icon"><svg><use href="#i-pencil"></use></svg></span>
+                <span class="row-label">Note for the kitchen</span>
+                <span class="row-value" id="notePreview">Add</span>
+            </button>
+
+            <div class="note-editor" id="noteEditor" hidden>
+                <label for="kitchenNote">Anything we should know?</label>
+                <textarea id="kitchenNote" maxlength="200" rows="2"
+                          placeholder="e.g. no onions, extra napkins"></textarea>
+                <div class="note-editor-actions">
+                    <span class="char-count" id="noteCharCount">0/200</span>
+                    <button type="button" class="btn btn-dark btn-sm" id="saveNote">Save note</button>
+                </div>
+            </div>
+
+            <label class="drawer-row toggle-row" for="cutleryToggle">
+                <span class="row-icon"><svg><use href="#i-spark"></use></svg></span>
+                <span class="row-label">Cutlery and napkins</span>
+                <span class="toggle-switch">
+                    <input type="checkbox" id="cutleryToggle" checked>
+                    <span class="toggle-track"></span>
+                </span>
+            </label>
+        </div>
+
+        <div class="promo-area" id="promoArea"></div>
+    </div>
+
+    <footer class="drawer-footer">
+        <div class="total-row">
+            <span>Subtotal</span>
+            <strong data-cart-subtotal>{{ currency }} 0</strong>
+        </div>
+        <div class="total-row">
+            <span>Delivery</span>
+            <span class="delivery-value" id="deliveryValue">{{ currency }} 0</span>
+        </div>
+        <div class="total-row discount-row" id="discountRow" hidden>
+            <span>Discount</span>
+            <strong class="discount-value" data-cart-discount>{{ currency }} 0</strong>
+        </div>
+        <div class="total-row">
+            <span>Tax (16%)</span>
+            <strong data-cart-tax>{{ currency }} 0</strong>
+        </div>
+        <div class="total-divider"></div>
+        <div class="total-row total-row-grand">
+            <span>Total</span>
+            <strong data-cart-total>{{ currency }} 0</strong>
+        </div>
+        <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-block btn-ripple"
+           id="drawerCheckout" data-ripple>
+            Checkout
+            <svg><use href="#i-arrow"></use></svg>
+        </a>
+        <p class="drawer-fine-print">Demo payment · No real money is taken</p>
+    </footer>
+</aside>

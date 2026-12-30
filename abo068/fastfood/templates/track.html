@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Track your order · Campus Crunch{% endblock %}
+{% block page_id %}track{% endblock %}
+
+{% block content %}
+<div class="track-page">
+    <div class="page-intro">
+        <div>
+            <p class="eyebrow">Live order status</p>
+            <h1>Track your order</h1>
+            <p>Enter your order number and watch it move through the kitchen.</p>
+        </div>
+        <div class="secure-note">
+            <svg><use href="#i-clock"></use></svg>
+            <span><strong>Updates every 10 seconds</strong><small>No refresh needed</small></span>
+        </div>
+    </div>
+
+    <section class="track-search-card">
+        <form method="get" action="{{ url_for('track_order') }}" class="track-search-form">
+            <label for="order_number">Order number</label>
+            <div class="track-search-row">
+                <div class="track-input-wrap">
+                    <span>#</span>
+                    <input id="order_number" name="order_number" type="text"
+                           inputmode="numeric" value="{{ order_number }}"
+                           placeholder="e.g. 12" autocomplete="off" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-ripple" data-ripple>
+                    Find my order
+                    <svg><use href="#i-arrow"></use></svg>
+                </button>
+            </div>
+            <p class="field-hint">You can enter 12 or #12.</p>
+        </form>
+    </section>
+
+    {% if error %}
+        <div class="alert alert-error track-alert" role="alert">
+            <strong>We couldn't find that order</strong>
+            <p>{{ error }}</p>
+        </div>
+    {% endif %}
+
+    {% if order %}
+        <section class="track-result" data-order-id="{{ order['id'] }}" id="trackResult">
+            <div class="track-result-head">
+                <div>
+                    <p class="eyebrow">Order found</p>
+                    <h2>Order #{{ order['id'] }}</h2>
+                    <p>
+                        Placed {{ order['created_at'] }} ·
+                        {{ order['order_type']|capitalize }}
+                    </p>
+                </div>
+                <div class="track-result-status">
+                    <span class="live-chip"><span class="pulse-dot"></span> Live</span>
+                    <span class="status-badge status-{{ order['status']|lower }}"
+                          id="liveStatusBadge">{{ order['status'] }}</span>
+                </div>
+            </div>
+
+            {% if can_cancel %}
+                <form method="post" action="{{ url_for('cancel_my_order', order_id=order['id']) }}"
+                      class="track-cancel-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="next" value="{{ url_for('track_order', order_number=order['id']) }}">
+                    <span>Changed your mind? You can cancel free of charge while the order is Received.</span>
+                    <button type="submit" class="btn btn-outline btn-danger-outline btn-sm">
+                        Cancel order
+                    </button>
+                </form>
+            {% endif %}
+
+            {% if order['status'] == 'Cancelled' %}
+                <div class="alert alert-error" role="alert">
+                    <strong>This order was cancelled</strong>
+                    <p>Please contact the restaurant if you have any questions.</p>
+                </div>
+            {% else %}
+                <div class="live-tracker" id="liveTracker"
+                     data-order-id="{{ order['id'] }}"
+                     data-status-index="{{ status_index }}">
+                    <div class="tracker-rail" aria-hidden="true">
+                        <span class="tracker-fill" id="trackerFill"></span>
+                    </div>
+                    <div class="tracker-steps">
+                        {% for step in status_steps %}
+                            <div class="tracker-step
+                                {% if loop.index0 < status_index %}is-complete{% elif loop.index0 == status_index %}is-current{% endif %}"
+                                 data-index="{{ loop.index0 }}">
+                                <span class="tracker-dot">
+                                    {% if loop.index0 < status_index %}
+                                        <svg><use href="#i-check"></use></svg>
+                                    {% else %}
+                                        {{ loop.index }}
+                                    {% endif %}
+                                </span>
+                                <span class="tracker-label">{{ step }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="track-detail-grid">
+                <section class="receipt-card">
+                    <div class="card-heading">
+                        <h2>Items</h2>
+                        <span>{{ items|length }} line{% if items|length != 1 %}s{% endif %}</span>
+                    </div>
+                    <div class="receipt-items">
+                        {% for item in items %}
+                            <div class="receipt-item">
+                                <div class="receipt-qty">{{ item.quantity }}×</div>
+                                <div class="receipt-item-copy">
+                                    <strong>{{ item.name }}</strong>
+                                    <small>{{ item.customisation }}</small>
+                                </div>
+                                <strong>{{ item.line_total|money }}</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <aside class="track-summary-card">
+                    <h2>Summary</h2>
+                    <div class="summary-row">
+                        <span>Payment</span>
+                        <strong>{{ order['payment_status'] }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Order type</span>
+                        <strong>{{ order['order_type']|capitalize }}</strong>
+                    </div>
+                    {% if order['order_type'] == 'delivery' %}
+                        <div class="summary-row">
+                            <span>Delivery</span>
+                            <strong>{{ 'Free' if order['delivery_fee'] == 0 else order['delivery_fee']|money }}</strong>
+                        </div>
+                    {% endif %}
+                    <div class="summary-divider"></div>
+                    <div class="summary-row summary-row-total">
+                        <span>Total</span>
+                        <strong>{{ order['total']|money }}</strong>
+                    </div>
+
+                    {% if order['kitchen_note'] %}
+                        <div class="info-note">
+                            <svg><use href="#i-pencil"></use></svg>
+                            <div>
+                                <span>Kitchen note</span>
+                                <p>{{ order['kitchen_note'] }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="track-live-note">
+                        <span class="pulse-dot"></span>
+                        This page refreshes the status automatically.
+                    </div>
+                </aside>
+            </div>
+        </section>
+    {% else %}
+        <section class="track-empty">
+            <div class="state-icon" aria-hidden="true">🧾</div>
+            <h2>Find your order</h2>
+            <p>Your order number is on the confirmation page and receipt.</p>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if order %}
+<script src="{{ url_for('static', filename='js/track.js') }}" defer></script>
+{% endif %}
+{% endblock %}

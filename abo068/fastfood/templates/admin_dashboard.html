@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Admin dashboard · Campus Crunch{% endblock %}
+{% block page_id %}admin-dashboard{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    {% include "_admin_nav.html" %}
+
+    <div class="dashboard-head">
+        <div>
+            <p class="eyebrow">Admin overview</p>
+            <h1>Sales dashboard</h1>
+            <p>Today's performance, best sellers and the latest orders.</p>
+        </div>
+        <div class="dashboard-live">
+            <span class="live-chip"><span class="pulse-dot"></span> Live data</span>
+            <a class="btn btn-outline btn-sm" href="{{ url_for('admin_dashboard') }}">Refresh</a>
+        </div>
+    </div>
+
+    <div class="staff-stats admin-stats">
+        <div class="stat-card stat-card-dark">
+            <span>Orders today</span>
+            <strong data-count-up data-value="{{ today_orders }}">{{ today_orders }}</strong>
+            <small>All orders placed today</small>
+        </div>
+        <div class="stat-card">
+            <span>Revenue today</span>
+            <strong data-count-up data-prefix="{{ currency }} " data-value="{{ today_revenue|round|int }}">{{ today_revenue|money }}</strong>
+            <small>Excludes cancelled orders</small>
+        </div>
+        <div class="stat-card">
+            <span>Total orders</span>
+            <strong data-count-up data-value="{{ total_orders }}">{{ total_orders }}</strong>
+            <small>All time</small>
+        </div>
+        <div class="stat-card">
+            <span>Active orders</span>
+            <strong data-count-up data-value="{{ active_orders }}">{{ active_orders }}</strong>
+            <small>Received, preparing or ready</small>
+        </div>
+    </div>
+
+    <div class="admin-grid">
+        <section class="admin-panel">
+            <div class="admin-panel-head">
+                <div>
+                    <h2>Top 5 best sellers</h2>
+                    <p>By total quantity sold, excluding cancelled orders.</p>
+                </div>
+            </div>
+
+            {% if top_items %}
+                <div class="best-seller-list">
+                    {% for row in top_items %}
+                        <div class="best-seller-row">
+                            <div class="best-seller-label">
+                                <span>{{ loop.index }}</span>
+                                <strong>{{ row['name'] }}</strong>
+                                <small>{{ row['quantity'] }} sold</small>
+                            </div>
+                            <div class="best-seller-track">
+                                <span style="width: {{ (row['quantity'] / max_quantity * 100) if max_quantity else 0 }}%;"></span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-copy">No sales data yet. Place an order to see it here.</p>
+            {% endif %}
+        </section>
+
+        <section class="admin-panel">
+            <div class="admin-panel-head">
+                <div>
+                    <h2>Orders by status</h2>
+                    <p>A quick snapshot of the kitchen pipeline.</p>
+                </div>
+            </div>
+            <div class="status-summary">
+                {% for status in ('Received', 'Preparing', 'Ready', 'Completed', 'Cancelled') %}
+                    <div class="status-summary-row">
+                        <span class="status-badge status-{{ status|lower }}">{{ status }}</span>
+                        <strong>{{ status_counts.get(status, 0) }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    <section class="admin-panel recent-orders-panel">
+        <div class="admin-panel-head">
+            <div>
+                <h2>Recent orders</h2>
+                <p>The 10 newest orders across every status.</p>
+            </div>
+            <a class="text-button" href="{{ url_for('staff_dashboard') }}">Open kitchen board</a>
+        </div>
+
+        {% if recent_orders %}
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Type</th>
+                            <th>Placed</th>
+                            <th>Status</th>
+                            <th class="align-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                            <tr>
+                                <td><a class="table-link" href="{{ url_for('order_detail', order_id=order['id']) }}">#{{ order['id'] }}</a></td>
+                                <td>{{ order['customer_name'] }}</td>
+                                <td>{{ order['order_type']|capitalize }}</td>
+                                <td>{{ order['created_at'] }}</td>
+                                <td><span class="status-badge status-{{ order['status']|lower }}">{{ order['status'] }}</span></td>
+                                <td class="align-right">{{ order['total']|money }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-copy">No orders have been placed yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

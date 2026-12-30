@@ -1,0 +1,54 @@
+<dialog class="product-modal" id="productModal" aria-labelledby="modalTitle">
+    <div class="modal-shell">
+        <button type="button" class="icon-btn modal-close" data-modal-close aria-label="Close item options">
+            <svg><use href="#i-close"></use></svg>
+        </button>
+
+        <div class="modal-media">
+            <img id="modalImage" src="" alt="">
+            <div class="image-fallback" id="modalFallback" aria-hidden="true">🍽️</div>
+            <span class="image-badge" id="modalBadge" hidden></span>
+        </div>
+
+        <div class="modal-content">
+            <p class="eyebrow" id="modalCategory">Menu</p>
+            <h2 id="modalTitle">Choose your item</h2>
+            <p class="modal-description" id="modalDescription"></p>
+
+            <div class="modal-base-price">
+                <span>Starting from</span>
+                <strong id="modalBasePrice">{{ currency }} 0</strong>
+            </div>
+
+            <section class="modal-section">
+                <div class="modal-section-head">
+                    <h3>Choose a size</h3>
+                    <span>Required</span>
+                </div>
+                <div class="option-grid" id="modalSizes"></div>
+            </section>
+
+            <section class="modal-section">
+                <div class="modal-section-head">
+                    <h3>Add extras</h3>
+                    <span>Optional</span>
+                </div>
+                <div class="option-grid option-grid-extras" id="modalExtras"></div>
+            </section>
+
+            <div class="modal-footer">
+                <div class="quantity-stepper quantity-stepper-lg" aria-label="Quantity">
+                    <button type="button" id="modalQtyMinus" aria-label="Decrease quantity">−</button>
+                    <span id="modalQty">1</span>
+                    <button type="button" id="modalQtyPlus" aria-label="Increase quantity">+</button>
+                </div>
+
+                <button type="button" class="btn btn-primary modal-add" id="modalAdd">
+                    <span>Add to cart</span>
+                    <strong id="modalTotal">{{ currency }} 0</strong>
+                </button>
+            </div>
+            <p class="modal-error" id="modalError" role="alert" hidden></p>
+        </div>
+    </div>
+</dialog>

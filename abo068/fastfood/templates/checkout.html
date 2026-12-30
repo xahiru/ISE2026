@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout · Campus Crunch{% endblock %}
+{% block page_id %}checkout{% endblock %}
+
+{% block content %}
+<div class="checkout-page">
+    <div class="page-intro">
+        <div>
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="{{ url_for('menu') }}">Menu</a>
+                <span>/</span>
+                <span>Checkout</span>
+            </nav>
+            <h1>Checkout</h1>
+            <p>Almost there. Tell us where this deliciousness is going.</p>
+        </div>
+        <div class="secure-note">
+            <svg><use href="#i-shield"></use></svg>
+            <span><strong>Secure demo checkout</strong><small>No real payment is taken</small></span>
+        </div>
+    </div>
+
+    <div class="checkout-layout">
+        <form method="post" action="{{ url_for('checkout') }}" class="checkout-form" id="checkoutForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            {% if checkout_errors %}
+                <div class="alert alert-error" role="alert">
+                    <strong>Please check your details</strong>
+                    <ul>
+                        {% for error in checkout_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if payment_failed %}
+                <div class="alert alert-error" role="alert">
+                    <strong>Payment failed</strong>
+                    <p>No order was created and you were not charged. Try again or cancel.</p>
+                </div>
+            {% endif %}
+
+            <section class="form-card">
+                <div class="form-card-head">
+                    <span class="step-chip">1</span>
+                    <div>
+                        <h2>Delivery details</h2>
+                        <p>We will use this to get your order to the right place.</p>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="customer_name">Full name</label>
+                    <input id="customer_name" name="customer_name" type="text"
+                           value="{{ form_data['customer_name'] }}"
+                           minlength="2" maxlength="60" autocomplete="name"
+                           placeholder="e.g. Alex Student" required>
+                </div>
+
+                <fieldset class="fieldset">
+                    <legend>How would you like your order?</legend>
+                    <div class="order-type-grid">
+                        <label class="order-type-card">
+                            <input type="radio" name="order_type" value="delivery"
+                                   {% if form_data['order_type'] == 'delivery' %}checked{% endif %} required>
+                            <span class="order-type-icon"><svg><use href="#i-bike"></use></svg></span>
+                            <span class="order-type-copy">
+                                <strong>Delivery</strong>
+                                <small>To your door in 30–40 min</small>
+                            </span>
+                        </label>
+                        <label class="order-type-card">
+                            <input type="radio" name="order_type" value="pickup"
+                                   {% if form_data['order_type'] == 'pickup' %}checked{% endif %} required>
+                            <span class="order-type-icon"><svg><use href="#i-bag"></use></svg></span>
+                            <span class="order-type-copy">
+                                <strong>Pickup</strong>
+                                <small>Collect from the counter</small>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="field address-field {% if form_data['order_type'] != 'delivery' %}is-hidden{% endif %}"
+                     id="addressField">
+                    <label for="address">Delivery address</label>
+                    <textarea id="address" name="address" rows="3" maxlength="200"
+                              autocomplete="street-address"
+                              placeholder="Building, room number and street">{{ form_data['address'] }}</textarea>
+                    <p class="field-hint">Required for delivery only.</p>
+                </div>
+
+                {% if kitchen_note %}
+                    <div class="checkout-note">
+                        <svg><use href="#i-pencil"></use></svg>
+                        <div>
+                            <span>Kitchen note</span>
+                            <p>{{ kitchen_note }}</p>
+                        </div>
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="form-card payment-card">
+                <div class="form-card-head">
+                    <span class="step-chip">2</span>
+                    <div>
+                        <h2>Payment <span class="demo-chip">Demo</span></h2>
+                        <p>Choose a payment outcome to test the prototype.</p>
+                    </div>
+                </div>
+
+                <div class="payment-summary">
+                    <span>Amount to pay</span>
+                    <strong data-pay-total>{{ totals.total|money }}</strong>
+                </div>
+
+                <div class="payment-actions">
+                    <button type="submit" name="payment_action" value="pay"
+                            class="btn btn-primary btn-ripple" data-ripple>
+                        Pay Now
+                        <svg><use href="#i-arrow"></use></svg>
+                    </button>
+                    <button type="submit" name="payment_action" value="fail"
+                            class="btn btn-outline">
+                        Simulate failed payment
+                    </button>
+                </div>
+
+                <div class="payment-assurance">
+                    <svg><use href="#i-shield"></use></svg>
+                    <span>Simulation only. No card details are collected.</span>
+                </div>
+            </section>
+
+            <div class="checkout-cancel">
+                <button type="button" class="text-button" data-open-cart>
+                    <svg><use href="#i-bag"></use></svg>
+                    Edit cart
+                </button>
+                <a class="text-button" href="{{ url_for('menu') }}">Keep browsing</a>
+            </div>
+        </form>
+
+        <aside class="checkout-summary" aria-labelledby="checkoutSummaryTitle">
+            <div class="summary-topline">
+                <h2 id="checkoutSummaryTitle">Your order</h2>
+                <button type="button" class="text-button" data-open-cart>Edit</button>
+            </div>
+            <p class="summary-count">{{ cart_lines|length }} item{% if cart_lines|length != 1 %}s{% endif %} in your bag</p>
+
+            <div class="checkout-items">
+                {% for line in cart_lines %}
+                    <div class="checkout-item">
+                        <div class="thumb thumb-sm">
+                            {% if line.image %}
+                                <img src="{{ url_for('static', filename=line.image) }}"
+                                     alt="" loading="lazy">
+                            {% endif %}
+                            <span class="image-fallback" aria-hidden="true">{{ line.emoji }}</span>
+                        </div>
+                        <div class="checkout-item-copy">
+                            <span>{{ line.quantity }} × {{ line.name }}</span>
+                            <small>{{ line.option_text }}</small>
+                        </div>
+                        <strong>{{ line.line_total|money }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if promo %}
+                <div class="promo-chip">
+                    <svg><use href="#i-spark"></use></svg>
+                    <span>{{ promo }} · {{ totals.promo_percent }}% off</span>
+                </div>
+            {% endif %}
+
+            {% if totals.free_delivery %}
+                <div class="mini-success" id="checkoutDeliveryNotice">
+                    <svg><use href="#i-check"></use></svg>
+                    {% if totals.order_type == 'pickup' %}
+                        Pickup selected — no delivery fee
+                    {% else %}
+                        You've unlocked free delivery
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="mini-success" id="checkoutDeliveryNotice" hidden>
+                    <svg><use href="#i-check"></use></svg>
+                    You've unlocked free delivery
+                </div>
+            {% endif %}
+
+            <div class="summary-divider"></div>
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <strong data-checkout-subtotal>{{ totals.subtotal|money }}</strong>
+            </div>
+            <div class="summary-row">
+                <span>Delivery</span>
+                <span data-checkout-delivery>
+                    {% if totals.delivery_fee == 0 %}
+                        <span class="free-text">Free</span>
+                    {% else %}
+                        {{ totals.delivery_fee|money }}
+                    {% endif %}
+                </span>
+            </div>
+            <div class="summary-row discount-row" id="checkoutDiscountRow"
+                 {% if totals.discount == 0 %}hidden{% endif %}>
+                <span>Discount</span>
+                <strong class="discount-value" data-checkout-discount>−{{ totals.discount|money }}</strong>
+            </div>
+            <div class="summary-row">
+                <span>Tax (16%)</span>
+                <strong data-checkout-tax>{{ totals.tax|money }}</strong>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row summary-row-total">
+                <span>Total</span>
+                <strong data-checkout-total>{{ totals.total|money }}</strong>
+            </div>
+
+            <div class="summary-details">
+                <div>
+                    <span>Cutlery &amp; napkins</span>
+                    <strong>{{ 'Yes' if cutlery else 'No' }}</strong>
+                </div>
+                <div>
+                    <span>Order type</span>
+                    <strong data-summary-order-type>{{ totals.order_type|capitalize }}</strong>
+                </div>
+            </div>
+
+            <div class="summary-footnote">
+                <svg><use href="#i-clock"></use></svg>
+                Estimated arrival: <strong>30–40 min</strong>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
