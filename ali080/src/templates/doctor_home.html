@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}My day{% endblock %}
+{% block content %}
+<h1>{{ doctor['full_name'] }}</h1>
+<p class="hint">{{ doctor['specialty'] }} &middot; Doctor ID {{ doctor['id'] }}</p>
+
+<div class="card">
+  <h2>Today's appointments</h2>
+  {% if todays %}
+  <table>
+    <tr><th>Time</th><th>Patient</th><th>Status</th><th></th></tr>
+    {% for a in todays %}
+      <tr>
+        <td>{{ a['time_slot'] }}</td>
+        <td><a href="{{ url_for('doctor.patient_history', patient_id=a['patient_id']) }}">{{ a['patient'] }}</a></td>
+        <td><span class="badge {{ a['status'] }}">{{ a['status'] }}</span></td>
+        <td>{% if a['status'] == 'booked' %}
+              <a class="btn small" href="{{ url_for('doctor.visit', appt_id=a['id']) }}">Open visit</a>
+            {% endif %}</td>
+      </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p class="empty">No appointments today.</p>
+  {% endif %}
+</div>
+
+{% if overdue %}
+<div class="card section">
+  <h2>Earlier visits not yet recorded</h2>
+  <table>
+    <tr><th>Date</th><th>Time</th><th>Patient</th><th></th></tr>
+    {% for a in overdue %}
+      <tr><td>{{ a['appt_date'] }}</td><td>{{ a['time_slot'] }}</td><td>{{ a['patient'] }}</td>
+          <td><a class="btn small" href="{{ url_for('doctor.visit', appt_id=a['id']) }}">Open visit</a></td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="card section">
+  <h2>Next 14 days</h2>
+  {% if upcoming %}
+  <table>
+    <tr><th>Date</th><th>Time</th><th>Patient</th></tr>
+    {% for a in upcoming %}
+      <tr><td>{{ a['appt_date'] }}</td><td>{{ a['time_slot'] }}</td><td>{{ a['patient'] }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p class="empty">No upcoming appointments.</p>
+  {% endif %}
+</div>
+{% endblock %}

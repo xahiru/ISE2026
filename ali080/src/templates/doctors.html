@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Doctors{% endblock %}
+{% block content %}
+<h1>Our doctors</h1>
+<form method="get" class="card row">
+  <div>
+    <label for="specialty">Filter by specialty</label>
+    <select id="specialty" name="specialty">
+      <option value="">All specialties</option>
+      {% for s in specialties %}
+        <option value="{{ s }}" {{ 'selected' if s == selected }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit">Filter</button>
+</form>
+
+<div class="card section">
+  {% if doctors %}
+  <table>
+    <tr><th>Doctor ID</th><th>Name</th><th>Specialty</th><th>Fee</th><th></th></tr>
+    {% for d in doctors %}
+      <tr>
+        <td>{{ d['id'] }}</td><td>{{ d['full_name'] }}</td><td>{{ d['specialty'] }}</td>
+        <td>{{ '%.2f'|format(d['consultation_fee']) }}</td>
+        <td><a class="btn small" href="{{ url_for('appointments.book', doctor_id=d['id']) }}">Book</a></td>
+      </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p class="empty">No doctors found for this specialty.</p>
+  {% endif %}
+</div>
+{% endblock %}

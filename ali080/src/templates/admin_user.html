@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ user['username'] }}{% endblock %}
+{% block content %}
+<h1>{{ user['username'] }}
+  <span class="badge {{ 'booked' if user['is_active'] else 'cancelled' }}">{{ 'active' if user['is_active'] else 'deactivated' }}</span>
+  {% if locked %}<span class="badge cancelled">locked</span>{% endif %}</h1>
+<p class="hint">Role: {{ user['role'] }}{% if user['full_name'] %} &middot; {{ user['full_name'] }}{% endif %}</p>
+
+<div class="two">
+  <section class="card">
+    <h2>Access</h2>
+    {% if user['is_active'] %}
+      <form method="post" action="{{ url_for('admin.set_active', user_id=user['id']) }}"
+            onsubmit="return confirm('Deactivate this account? The user will not be able to log in.');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="active" value="0">
+        <button type="submit" class="btn danger">Deactivate account</button>
+      </form>
+    {% else %}
+      <form method="post" action="{{ url_for('admin.set_active', user_id=user['id']) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="active" value="1">
+        <button type="submit">Activate account</button>
+      </form>
+    {% endif %}
+    {% if locked %}
+      <form method="post" action="{{ url_for('admin.unlock', user_id=user['id']) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn secondary">Unlock (too many failed logins)</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Reset password</h2>
+    <form method="post" action="{{ url_for('admin.reset_password', user_id=user['id']) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="password">New password (at least 8 characters)</label>
+      <input id="password" name="password" type="password" required>
+      <button type="submit">Change password</button>
+    </form>
+  </section>
+</div>
+<p><a href="{{ url_for('admin.users') }}">&larr; Back to users</a></p>
+{% endblock %}

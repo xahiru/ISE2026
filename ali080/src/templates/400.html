@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Request not accepted{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Request not accepted</h1>
+  <p>Your session may have expired, or the form was not valid. Please go back, reload the page and try again.</p>
+  <a href="{{ url_for('index') }}">Back to home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<h1>Patients</h1>
+<form method="get" class="card row">
+  <div>
+    <label for="q">Name, phone or patient ID</label>
+    <input id="q" name="q" value="{{ q }}" autofocus>
+  </div>
+  <button type="submit">Search</button>
+  <a class="btn secondary" href="{{ url_for('reception.new_patient') }}">Register new patient</a>
+</form>
+
+<div class="card section">
+  <h2>{{ 'Results' if q else 'Recently registered' }}</h2>
+  {% if rows %}
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Date of birth</th><th>Phone</th><th></th></tr>
+    {% for p in rows %}
+      <tr><td>{{ p['id'] }}</td><td>{{ p['full_name'] }}</td><td>{{ p['date_of_birth'] or '' }}</td>
+          <td>{{ p['phone'] or '' }}</td>
+          <td><a class="btn small" href="{{ url_for('reception.patient_detail', patient_id=p['id']) }}">Open</a></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p class="empty">No patients found.</p>
+  {% endif %}
+</div>
+{% endblock %}

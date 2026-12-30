@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Reschedule{% endblock %}
+{% block content %}
+<h1>Reschedule appointment</h1>
+<p class="hint">Current: {{ appt['appt_date'] }} at {{ appt['time_slot'] }} with {{ appt['doctor'] }}{% if appt['patient'] %} &middot; patient {{ appt['patient'] }}{% endif %}</p>
+
+<form method="get" class="card row">
+  <div>
+    <label for="date">New date</label>
+    <input id="date" name="date" type="date" value="{{ date_text }}" min="{{ min_date }}" max="{{ max_date }}" required>
+  </div>
+  <button type="submit">Show available slots</button>
+</form>
+
+{% if slots is not none %}
+<div class="card section">
+  <h2>{{ date_text }}</h2>
+  {% if slots %}
+    <form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="date" value="{{ date_text }}">
+      <div class="slots">
+        {% for s in slots %}
+          <label><input type="radio" name="slot" value="{{ s }}" required><span>{{ s }}</span></label>
+        {% endfor %}
+      </div>
+      <button type="submit">Confirm new time</button>
+    </form>
+  {% else %}
+    <p class="empty">No free slots on this date. Please try another date.</p>
+  {% endif %}
+</div>
+{% endif %}
+<p><a href="{{ back_url }}">&larr; Back</a></p>
+{% endblock %}

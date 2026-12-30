@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Patient history{% endblock %}
+{% block content %}
+<h1>{{ patient['full_name'] }}</h1>
+<p class="hint">Patient ID {{ patient['id'] }}
+  {% if age is not none %}&middot; {{ age }} years{% endif %}
+  &middot; {{ patient['gender'] or '' }} &middot; {{ patient['phone'] or '' }}</p>
+
+<div class="card">
+  <h2>Medical history</h2>
+  {% if records %}
+    {% for item in records %}
+      <div class="record">
+        <h3>{{ item.record['diagnosis'] }}</h3>
+        <div class="meta">{{ item.record['created_at'] }} &middot; {{ item.record['doctor'] }}
+          ({{ item.record['specialty'] }})</div>
+        {% if item.record['notes'] %}<p>{{ item.record['notes'] }}</p>{% endif %}
+        {% if item.prescriptions %}
+          <table class="rx">
+            <tr><th>Medicine</th><th>Dosage</th><th>Duration</th></tr>
+            {% for m in item.prescriptions %}
+              <tr><td>{{ m['medicine'] }}</td><td>{{ m['dosage'] }}</td><td>{{ m['duration'] }}</td></tr>
+            {% endfor %}
+          </table>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="empty">No medical records yet.</p>
+  {% endif %}
+</div>
+<p><a href="{{ url_for('doctor.patients') }}">&larr; Back to search</a></p>
+{% endblock %}

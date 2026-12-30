@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Welcome, {{ patient['full_name'] }}</h1>
+<p class="hint">Your patient ID: <strong>{{ patient['id'] }}</strong></p>
+<p class="actions">
+  <a class="btn" href="{{ url_for('appointments.book') }}">Book an appointment</a>
+  <a class="btn secondary" href="{{ url_for('appointments.my_appointments') }}">Manage appointments</a>
+  <a class="btn secondary" href="{{ url_for('patient.bills') }}">My bills</a>
+</p>
+
+<div class="grid">
+  <section class="card">
+    <h2>Upcoming appointments</h2>
+    {% if appointments %}
+      <table>
+        <tr><th>Date</th><th>Time</th><th>Doctor</th></tr>
+        {% for a in appointments %}
+          <tr><td>{{ a['appt_date'] }}</td><td>{{ a['time_slot'] }}</td>
+              <td>{{ a['doctor'] }} <small>({{ a['specialty'] }})</small></td></tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="empty">No upcoming appointments.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Recent prescriptions</h2>
+    {% if prescriptions %}
+      <table>
+        <tr><th>Medicine</th><th>Dosage</th><th>Duration</th></tr>
+        {% for p in prescriptions %}
+          <tr><td>{{ p['medicine'] }}</td><td>{{ p['dosage'] }}</td><td>{{ p['duration'] }}</td></tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="empty">No prescriptions yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Unpaid bills</h2>
+    {% if bills %}
+      <table>
+        <tr><th>Visit date</th><th>Doctor</th><th>Amount</th></tr>
+        {% for b in bills %}
+          <tr><td>{{ b['appt_date'] }}</td><td>{{ b['doctor'] }}</td>
+              <td>{{ '%.2f'|format(b['amount']) }}</td></tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="empty">You have no unpaid bills.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

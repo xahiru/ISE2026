@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Bills{% endblock %}
+{% block content %}
+<h1>Bills</h1>
+<p class="actions">
+  {% for key, label in [('unpaid', 'Unpaid'), ('paid', 'Paid'), ('all', 'All')] %}
+    <a class="btn {{ '' if status == key else 'secondary' }}" href="{{ url_for('reception.bills', status=key) }}">{{ label }}</a>
+  {% endfor %}
+</p>
+<div class="card">
+  {% if rows %}
+  <table>
+    <tr><th>Bill</th><th>Visit date</th><th>Patient</th><th>Doctor</th><th>Amount</th><th>Status</th><th></th></tr>
+    {% for b in rows %}
+      <tr><td>#{{ b['id'] }}</td><td>{{ b['appt_date'] }}</td><td>{{ b['patient'] }}</td><td>{{ b['doctor'] }}</td>
+          <td>{{ '%.2f'|format(b['amount']) }}</td>
+          <td><span class="badge {{ 'booked' if b['status'] == 'paid' else 'cancelled' }}">{{ b['status'] }}</span></td>
+          <td><a class="btn small" href="{{ url_for('reception.bill_detail', bill_id=b['id']) }}">Open</a></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p class="empty">No bills here.</p>
+  {% endif %}
+</div>
+{% endblock %}

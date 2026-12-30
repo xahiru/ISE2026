@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit doctor' if doctor else 'Add doctor' }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>{{ 'Edit doctor' if doctor else 'Add a doctor' }}</h1>
+  <form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="full_name">Full name</label>
+    <input id="full_name" name="full_name" value="{{ form.get('full_name', doctor['full_name'] if doctor else '') }}" required autofocus>
+    <label for="specialty">Specialty</label>
+    <input id="specialty" name="specialty" value="{{ form.get('specialty', doctor['specialty'] if doctor else '') }}" required>
+    <label for="consultation_fee">Consultation fee</label>
+    <input id="consultation_fee" name="consultation_fee"
+           value="{{ form.get('consultation_fee', ('%.2f'|format(doctor['consultation_fee'])) if doctor else '') }}" required>
+    {% if not doctor %}
+      <label for="username">Login username</label>
+      <input id="username" name="username" value="{{ form.get('username', '') }}" required>
+      <label for="password">Password (at least 8 characters)</label>
+      <input id="password" name="password" type="password" required>
+    {% endif %}
+    <button type="submit">{{ 'Save changes' if doctor else 'Add doctor' }}</button>
+  </form>
+  <p><a href="{{ url_for('admin.doctors') }}">&larr; Back to doctors</a></p>
+</div>
+{% endblock %}

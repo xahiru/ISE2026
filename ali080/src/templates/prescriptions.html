@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My prescriptions{% endblock %}
+{% block content %}
+<h1>My prescriptions</h1>
+<div class="card">
+  {% if rows %}
+  <table>
+    <tr><th>Date</th><th>Medicine</th><th>Dosage</th><th>Duration</th><th>Doctor</th></tr>
+    {% for r in rows %}
+      <tr><td>{{ r['created_at'][:10] }}</td><td>{{ r['medicine'] }}</td><td>{{ r['dosage'] }}</td>
+          <td>{{ r['duration'] }}</td><td>{{ r['doctor'] }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p class="empty">You have no prescriptions yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
