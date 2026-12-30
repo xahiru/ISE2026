@@ -1,0 +1,8 @@
+Navigation fix:
+The original project used a folder named 'pages'. Streamlit treats a root-level 'pages' folder as automatic multipage navigation, which duplicated the custom sidebar menu and showed blank pages when clicked.
+
+This corrected version renames 'pages' to 'views' and updates the import in app.py. Run from this folder with:
+python -m streamlit run app.py
+
+Your existing database is not included in this ZIP. If you already have database/hospital.db, copy it into the database folder in this corrected project to keep your saved demo records.
+Use fictional data only; this is an academic prototype.

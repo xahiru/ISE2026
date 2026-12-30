@@ -1,0 +1,8 @@
+New feature: Patient pre-registration before hospital visit.
+
+Patients can submit a request from the Login screen's 'Pre-Register Before Visit' tab, choose a doctor, expected date and preferred time, and enter their contact details and reason.
+The request appears in the Admin menu under 'Registration Requests'. Admin can approve or reject it.
+On approval, the system creates a patient record and a scheduled appointment automatically.
+
+Run: python -m streamlit run app.py
+Use fictional demo data only. This is an academic prototype, not a real hospital system.
