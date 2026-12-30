@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum BicycleStatus {
+  AVAILABLE
+  RENTED
+  MAINTENANCE
+  RETIRED
+}
+
+enum BicycleType {
+  classic
+  city
+  premium
+  compact
+}
+
+enum RentalStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  SIMULATED
+  STRIPE
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String   @db.VarChar(120)
+  email        String   @unique @db.VarChar(320)
+  passwordHash String   @db.VarChar(100)
+  role         UserRole @default(CUSTOMER)
+  rentals      Rental[]
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([role])
+}
+
+model Station {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String    @db.VarChar(120)
+  address   String    @db.VarChar(500)
+  latitude  Decimal?  @db.Decimal(9, 6)
+  longitude Decimal?  @db.Decimal(9, 6)
+  bicycles  Bicycle[]
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([name])
+}
+
+model Bicycle {
+  id           String        @id @default(uuid()) @db.Uuid
+  bicycleCode  String        @unique @db.VarChar(32)
+  bicycleType  BicycleType   @default(classic)
+  qrTokenHash  String        @unique @db.Char(64)
+  batteryLevel Int
+  status       BicycleStatus @default(AVAILABLE)
+  stationId    String        @db.Uuid
+  station      Station       @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  rentals      Rental[]
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@index([status, stationId])
+}
+
+model Rental {
+  id              String       @id @default(uuid()) @db.Uuid
+  userId          String       @db.Uuid
+  user            User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  bicycleId       String       @db.Uuid
+  bicycle         Bicycle      @relation(fields: [bicycleId], references: [id], onDelete: Restrict)
+  startTime       DateTime     @default(now()) @db.Timestamptz(3)
+  endTime         DateTime?    @db.Timestamptz(3)
+  durationMinutes Int?
+  totalFee        Decimal?     @db.Decimal(10, 2)
+  unlockFee       Decimal      @db.Decimal(10, 2)
+  pricePerMinute  Decimal      @db.Decimal(10, 4)
+  maximumDailyFee Decimal?     @db.Decimal(10, 2)
+  status          RentalStatus @default(ACTIVE)
+  payments        Payment[]
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@index([userId, status])
+  @@index([bicycleId, status])
+  @@index([startTime])
+}
+
+model Payment {
+  id                    String        @id @default(uuid()) @db.Uuid
+  rentalId              String        @db.Uuid
+  rental                Rental        @relation(fields: [rentalId], references: [id], onDelete: Restrict)
+  amount                Decimal       @db.Decimal(10, 2)
+  paymentMethod         PaymentMethod @default(SIMULATED)
+  paymentStatus         PaymentStatus @default(PENDING)
+  currency              String        @default("cny") @db.Char(3)
+  stripePaymentIntentId String?       @unique @db.VarChar(255)
+  paidAt                DateTime?     @db.Timestamptz(3)
+  createdAt             DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@index([rentalId, createdAt])
+  @@index([paymentStatus, createdAt])
+}
+
+model StripeWebhookEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  stripeEventId String   @unique @db.VarChar(255)
+  eventType     String   @db.VarChar(100)
+  processedAt   DateTime @default(now()) @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+model Pricing {
+  id              String   @id @default(uuid()) @db.Uuid
+  unlockFee       Decimal  @db.Decimal(10, 2)
+  pricePerMinute  Decimal  @db.Decimal(10, 4)
+  maximumDailyFee Decimal? @db.Decimal(10, 2)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([isActive, createdAt])
+}

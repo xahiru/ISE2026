@@ -1,0 +1,153 @@
+batch_id: "P6"
+completed_tasks: ["T038", "T039", "T040", "T041", "T042", "T043"]
+blocked_tasks: []
+required_endpoints:
+  - method: "GET"
+    path: "/api/v1/rentals/history"
+    source: "docs/api_contract.md"
+    status: "implemented"
+  - method: "GET"
+    path: "/api/v1/users/me"
+    source: "docs/api_contract.md"
+    status: "implemented"
+  - method: "PATCH"
+    path: "/api/v1/users/me"
+    source: "docs/api_contract.md"
+    status: "implemented"
+files_changed:
+  T038:
+    - file: "lib/features/rentals/presentation/pages/rental_history_page.dart"
+      change_type: "created"
+      description: "Adds backend-filtered, paginated rental history with loading, empty, retry, and refresh states"
+    - file: "lib/features/rentals/presentation/pages/rental_history_detail_page.dart"
+      change_type: "created"
+      description: "Shows backend rental details and payment status separately"
+    - file: "lib/app/router/app_router.dart"
+      change_type: "modified"
+      description: "Wires rental history tab and rental detail route"
+    - file: "lib/app/router/app_routes.dart"
+      change_type: "modified"
+      description: "Adds a route helper for rental details"
+    - file: "test/features/rental_remote_data_source_test.dart"
+      change_type: "modified"
+      description: "Verifies documented rental history pagination, filter, response fields, and endpoint"
+    - file: "test/features/rental_history_page_test.dart"
+      change_type: "created"
+      description: "Covers status filters, empty state, and independent rental/payment statuses"
+  T039:
+    - file: "lib/features/profile/domain/customer_profile.dart"
+      change_type: "created"
+      description: "Models only fields returned by the customer profile API"
+    - file: "lib/features/profile/domain/profile_repository.dart"
+      change_type: "created"
+      description: "Defines profile reads and documented name updates"
+    - file: "lib/features/profile/data/profile_remote_data_source.dart"
+      change_type: "created"
+      description: "Implements GET and name-only PATCH to the documented customer profile endpoint"
+    - file: "lib/features/profile/presentation/providers/profile_providers.dart"
+      change_type: "created"
+      description: "Provides the profile repository and API-backed profile state"
+    - file: "lib/features/profile/presentation/pages/profile_page.dart"
+      change_type: "created"
+      description: "Adds the designed profile, validated name editor, registration/account details, and confirmed logout"
+    - file: "lib/app/router/app_router.dart"
+      change_type: "modified"
+      description: "Routes the Profile tab to the API-backed profile feature"
+    - file: "test/features/profile_remote_data_source_test.dart"
+      change_type: "created"
+      description: "Verifies profile GET and name-only PATCH request contracts"
+    - file: "test/features/profile_page_test.dart"
+      change_type: "created"
+      description: "Verifies profile rendering and saving a customer name"
+  T040:
+    - file: "lib/features/rentals/presentation/pages/rental_history_page.dart"
+      change_type: "created"
+      description: "Uses responsive wrapping, semantic card labels, readable text, and labeled status chips"
+    - file: "lib/features/profile/presentation/pages/profile_page.dart"
+      change_type: "created"
+      description: "Uses scroll-safe, constrained layout, accessible controls, validation, and no fabricated avatar data"
+    - file: "test/widget_test.dart"
+      change_type: "modified"
+      description: "Verifies customer navigation reaches rental history and profile"
+  T041:
+    - file: "README.md"
+      change_type: "modified"
+      description: "Documents the Flutter/Dart versions, customer scope, profile limits, Stripe test mode, and validation commands"
+  T042:
+    - file: "test/features/profile_page_test.dart"
+      change_type: "created"
+      description: "Added focused behavior tests; full Flutter suite, formatter check, and analyzer pass"
+  T043:
+    - file: "tasks.md"
+      change_type: "modified"
+      description: "Marks Phase 6 tasks complete and records the user-requested package-build omission"
+    - file: "batch-report.yaml"
+      change_type: "modified"
+      description: "Records Phase 6 implementation, tests, limitations, and validation evidence"
+    - file: "checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Records Phase 6 task completion and validation traceability"
+upstream_artifacts_consumed:
+  T038:
+    - artifact: "docs/api_contract.md#Rentals"
+      used_for: "History response shape, status filters, pagination, timestamps, final fees, and embedded payment fields"
+    - artifact: "screensHtml/8._rental_history/code.html"
+      used_for: "History header, count, card layout, hierarchy, and status presentation"
+  T039:
+    - artifact: "docs/api_contract.md#Customer-profile"
+      used_for: "Documented customer fields and supported name/email update operations"
+    - artifact: "screensHtml/9._profile_management/code.html"
+      used_for: "Profile sections, name editing, email display, account details, and confirmed sign-out"
+  T040:
+    - artifact: "screensHtml/ebrs_design_system.md"
+      used_for: "Brand colors, spacing, cards, status contrast, target sizes, and mobile-first layout"
+evidence_mapping:
+  T038:
+    - upstream: "docs/api_contract.md#Rentals"
+      output: "lib/features/rentals/"
+      evidence: "Rental-history request contract and filter/pagination behavior are covered by tests"
+  T039:
+    - upstream: "docs/api_contract.md#Customer-profile"
+      output: "lib/features/profile/"
+      evidence: "GET and name-only PATCH contracts and profile editing are covered by tests"
+  T040:
+    - upstream: "screensHtml/ebrs_design_system.md"
+      output: "lib/features/rentals/presentation/pages/rental_history_page.dart"
+      evidence: "Responsive flow, semantic interactions, wrap-safe statuses, and touch controls implemented"
+  T041:
+    - upstream: "tasks.md#Phase-6"
+      output: "README.md"
+      evidence: "Local setup, API configuration, limits, and test/analyze commands documented"
+  T042:
+    - upstream: "tasks.md#Phase-6"
+      output: "test/"
+      evidence: "Flutter test suite and static analyzer pass; format check is clean"
+traceability:
+  - requirement: "Customer rental history, profile, accessibility, and handoff"
+    plan_item: "Phase-6"
+    task: "T038-T043"
+    files:
+      - "lib/features/rentals/"
+      - "lib/features/profile/"
+      - "lib/app/router/"
+      - "test/"
+      - "README.md"
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: "INFO"
+    message: "No Android/iOS package build or live backend request was run, per user instruction. Runtime behavior remains for the user to test."
+test_results:
+  T038-T043:
+    command: "flutter test"
+    passed: 39
+    failed: 0
+    skipped: 0
+    failures: []
+validation:
+  flutter_analyze: "passed"
+  dart_format_check: "passed; all changed Dart files formatted"
+  flutter_tests: "passed; 39 tests"
+  android_build: "not run; explicitly excluded by user"
+  ios_build: "not run; explicitly excluded by user"

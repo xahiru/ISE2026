@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+npm-debug.log*
+coverage/
+.DS_Store
+
+EBRS_Backend_AI_Agent_Brief.md
+tasks.md
+runtime-validation-report.md
