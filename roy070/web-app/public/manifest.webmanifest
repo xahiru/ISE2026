@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "FINN",
+  "short_name": "FINN",
+  "description": "FINN online banking demo.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090a09",
+  "theme_color": "#090a09",
+  "icons": [
+    {
+      "src": "/icons/finn.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

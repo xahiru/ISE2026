@@ -1,0 +1,16 @@
+**/.git
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/dist
+.env
+.env.*
+!.env.example
+service-account*.json
+firebase-service-account*.json
+secrets/
+data/
+logs/
+coverage.xml
+htmlcov/

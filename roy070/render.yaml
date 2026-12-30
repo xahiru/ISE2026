@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: finn-online-banking-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://online-banking-sydtem.web.app,https://online-banking-sydtem.firebaseapp.com
+      - key: FRONTEND_URL
+        value: https://online-banking-sydtem.web.app
+      - key: FIREBASE_PROJECT_ID
+        value: online-banking-sydtem
+      - key: FIREBASE_WEB_API_KEY
+        value: AIzaSyCHwbIPP34hM8HE5eUwZGCBqlYuRfRkMBI
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: CURRENCY
+        value: CNY
+      - key: AI_BASE_URL
+        value: https://integrate.api.nvidia.com/v1
+      - key: AI_MODEL
+        value: nvidia/nemotron-3.5-lightning-30b-a3b
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_TIMEOUT_SECONDS
+        value: "60"
+      - key: AI_MAX_OUTPUT_TOKENS
+        value: "1200"
+      - key: PERSONA_API_KEY
+        sync: false
+      - key: PERSONA_TEMPLATE_ID
+        value: itmpl_AzrvZVDNNmPieRL5yBDADYniRfaX3U
+      - key: PERSONA_WEBHOOK_SECRET
+        sync: false
+      - key: PERSONA_API_VERSION
+        value: 2025-10-27
