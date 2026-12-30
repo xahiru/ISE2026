@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance Staff | EBRMS</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="app-body">
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">E</div>
+            <div><strong>EBRMS</strong><small>Maintenance portal</small></div>
+        </div>
+        <nav class="nav">
+            <a href="#dashboard" class="nav-link active" data-view="dashboard" data-title="Dashboard" data-subtitle="Your maintenance overview"><span class="nav-icon">▦</span> Dashboard</a>
+            <a href="#tasks" class="nav-link" data-view="tasks" data-title="Maintenance Tasks" data-subtitle="Assigned open and in-progress tasks"><span class="nav-icon">⚙</span> Maintenance Tasks</a>
+            <a href="#report" class="nav-link" data-view="report" data-title="Report Problem" data-subtitle="Report a bicycle problem"><span class="nav-icon">!</span> Report Problem</a>
+            <a href="#history" class="nav-link" data-view="history" data-title="Maintenance History" data-subtitle="Your resolved tasks"><span class="nav-icon">▤</span> Maintenance History</a>
+            <a href="#profile" class="nav-link" data-view="profile" data-title="Profile" data-subtitle="Manage your account"><span class="nav-icon">◉</span> Profile</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn ghost full" type="button" data-logout>Logout</button>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <div>
+                <h1 id="page-title">Dashboard</h1>
+                <p id="page-subtitle">Your maintenance overview</p>
+            </div>
+            <div class="user-chip"><span id="user-name"></span><span class="badge" id="user-role"></span></div>
+        </header>
+
+        <main class="content">
+            <section id="view-dashboard" class="view active">
+                <div class="cards-grid">
+                    <div class="stat-card accent"><span class="stat-label">Open tasks</span><span class="stat-value" id="stat-open">0</span><span class="stat-hint">Waiting to start</span></div>
+                    <div class="stat-card"><span class="stat-label">In progress</span><span class="stat-value" id="stat-progress">0</span><span class="stat-hint">Currently being repaired</span></div>
+                    <div class="stat-card"><span class="stat-label">Resolved</span><span class="stat-value" id="stat-resolved">0</span><span class="stat-hint">Completed tasks</span></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div><h2>Quick action</h2><p>Report a problem and let the administrator assign it.</p></div><a class="btn" href="#report" data-view-link="report">Report Problem</a></div>
+                </div>
+            </section>
+
+            <section id="view-tasks" class="view">
+                <div class="card">
+                    <div class="card-header"><div><h2>My assigned tasks</h2><p>Start a task, then resolve it with notes.</p></div></div>
+                    <div id="tasks-container"></div>
+                </div>
+            </section>
+
+            <section id="view-report" class="view">
+                <div class="card">
+                    <div class="card-header"><div><h2>Report a bicycle problem</h2><p>The bicycle will be marked for maintenance if it is available.</p></div></div>
+                    <form id="report-form" class="form-grid">
+                        <div class="field"><label for="report-bicycle">Bicycle</label><select id="report-bicycle" required></select></div>
+                        <div class="field"><label for="report-description">Problem description</label><textarea id="report-description" required minlength="5" maxlength="1000"></textarea></div>
+                        <div class="field"><label for="report-priority">Priority</label><select id="report-priority"><option value="LOW">Low</option><option value="MEDIUM" selected>Medium</option><option value="HIGH">High</option></select></div>
+                        <button class="btn" type="submit">Submit report</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="view-history" class="view">
+                <div class="card">
+                    <div class="card-header"><div><h2>Maintenance history</h2><p>Your resolved tasks, newest first.</p></div></div>
+                    <div id="history-container"></div>
+                </div>
+            </section>
+
+            <section id="view-profile" class="view">
+                <div class="two-column">
+                    <div class="card">
+                        <div class="card-header"><div><h2>Profile details</h2><p>Update your name, phone, and email.</p></div></div>
+                        <form id="profile-form" class="form-grid">
+                            <div class="field"><label for="profile-username">Username</label><input id="profile-username" disabled></div>
+                            <div class="field"><label for="profile-full-name">Full name</label><input id="profile-full-name" required maxlength="100"></div>
+                            <div class="field"><label for="profile-phone">Phone</label><input id="profile-phone" required maxlength="20"></div>
+                            <div class="field"><label for="profile-email">Email</label><input id="profile-email" type="email" required maxlength="255"></div>
+                            <button class="btn" type="submit">Save profile</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><div><h2>Change password</h2><p>Use at least 8 characters.</p></div></div>
+                        <form id="password-form" class="form-grid">
+                            <div class="field"><label for="current-password">Current password</label><input id="current-password" type="password" required></div>
+                            <div class="field"><label for="new-password">New password</label><input id="new-password" type="password" required minlength="8" maxlength="72"></div>
+                            <button class="btn secondary" type="submit">Change password</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div id="toast-container"></div>
+<div id="modal-root"></div>
+<script src="/js/common.js"></script>
+<script src="/js/staff.js"></script>
+</body>
+</html>

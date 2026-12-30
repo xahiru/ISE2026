@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in | EBRMS</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="auth-body">
+<main class="auth-shell">
+    <section class="auth-hero">
+        <div>
+            <span class="auth-badge">Electric Bicycle Rental</span>
+            <h1>Move through the city, simply.</h1>
+            <p>Find an available bicycle, unlock it, ride, and return it to any station. One shared account for customers, administrators, and maintenance staff.</p>
+            <div class="auth-features">
+                <div class="auth-feature"><span>1</span> Find bicycles by station</div>
+                <div class="auth-feature"><span>2</span> Simulated QR unlock and payment</div>
+                <div class="auth-feature"><span>3</span> Track rentals, payments, and maintenance</div>
+            </div>
+        </div>
+        <p class="small">Electric Bicycle Rental Management System — EBRMS</p>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-brand">
+            <div class="brand-mark">E</div>
+            <div>
+                <strong style="display:block;color:var(--green-900);">EBRMS</strong>
+                <span class="small muted">Electric Bicycle Rental Management</span>
+            </div>
+        </div>
+
+        <div class="tabs" role="tablist">
+            <button type="button" class="tab active" id="tab-login">Login</button>
+            <button type="button" class="tab" id="tab-register">Register</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+            <div class="field">
+                <label for="login-username">Username</label>
+                <input id="login-username" name="username" autocomplete="username" required>
+            </div>
+            <div class="field">
+                <label for="login-password">Password</label>
+                <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn full" type="submit">Sign in</button>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+            <div class="field">
+                <label for="register-username">Username</label>
+                <input id="register-username" name="username" autocomplete="username" required minlength="4" maxlength="50">
+                <span class="hint">Letters, digits, and underscores only.</span>
+            </div>
+            <div class="field">
+                <label for="register-full-name">Full name</label>
+                <input id="register-full-name" name="fullName" autocomplete="name" required maxlength="100">
+            </div>
+            <div class="field">
+                <label for="register-email">Email</label>
+                <input id="register-email" name="email" type="email" autocomplete="email" required maxlength="255">
+            </div>
+            <div class="field">
+                <label for="register-phone">Phone</label>
+                <input id="register-phone" name="phone" autocomplete="tel" required maxlength="20">
+            </div>
+            <div class="field">
+                <label for="register-password">Password</label>
+                <input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72">
+                <span class="hint">At least 8 characters.</span>
+            </div>
+            <button class="btn full" type="submit">Create customer account</button>
+        </form>
+
+        <p id="auth-message" class="message"></p>
+        <p class="small muted">Administrator and maintenance-staff accounts are created by the administrator.</p>
+    </section>
+</main>
+
+<div id="toast-container"></div>
+<div id="modal-root"></div>
+<script src="/js/common.js"></script>
+<script src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+# Java / Maven build output
+target/
+build/
+out/
+*.class
+
+# IDE and editor files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# Local secrets and environment-specific configuration
+.env
+.env.*
+*.local.properties
+application-local.properties
+application-local.yml
+application-local.yaml
+mysql-credentials.txt
+*.pem
+*.key
+*.p12
+*.jks
+
+# Logs
+*.log
+logs/
+
+# OS files and metadata
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+._*
+.Spotlight-V100/
+.Trashes/
+
+# Temporary Office lock/owner files
+~$*
+
+# Temporary, swap, and backup files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# LaTeX auxiliary/build outputs (final PDF deliverables are kept)
+*.aux
+*.toc
+*.lof
+*.lot
+*.out
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.xdv

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer | EBRMS</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="app-body">
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">E</div>
+            <div><strong>EBRMS</strong><small>Customer portal</small></div>
+        </div>
+        <nav class="nav">
+            <a href="#dashboard" class="nav-link active" data-view="dashboard" data-title="Dashboard" data-subtitle="Your rental overview"><span class="nav-icon">▦</span> Dashboard</a>
+            <a href="#find" class="nav-link" data-view="find" data-title="Find Bicycle" data-subtitle="Available bicycles near you"><span class="nav-icon">⌕</span> Find Bicycle</a>
+            <a href="#rentals" class="nav-link" data-view="rentals" data-title="My Rentals" data-subtitle="Active and past rentals"><span class="nav-icon">▤</span> My Rentals</a>
+            <a href="#payments" class="nav-link" data-view="payments" data-title="Payment History" data-subtitle="Your simulated payments"><span class="nav-icon">¥</span> Payment History</a>
+            <a href="#profile" class="nav-link" data-view="profile" data-title="Profile" data-subtitle="Manage your account"><span class="nav-icon">◉</span> Profile</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn ghost full" type="button" data-logout>Logout</button>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <div>
+                <h1 id="page-title">Dashboard</h1>
+                <p id="page-subtitle">Your rental overview</p>
+            </div>
+            <div class="user-chip"><span id="user-name"></span><span class="badge" id="user-role"></span></div>
+        </header>
+
+        <main class="content">
+            <section id="view-dashboard" class="view active">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Welcome back</h2>
+                            <p>Find a bicycle, start a ride, and return it to any active station.</p>
+                        </div>
+                        <a class="btn" href="#find" data-view-link="find">Find Bicycle</a>
+                    </div>
+                </div>
+                <div class="cards-grid">
+                    <div class="stat-card accent">
+                        <span class="stat-label">Available bicycles</span>
+                        <span class="stat-value" id="stat-available">0</span>
+                        <span class="stat-hint">Ready to rent now</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Active rentals</span>
+                        <span class="stat-value" id="stat-active-rentals">0</span>
+                        <span class="stat-hint">Currently riding</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Payments</span>
+                        <span class="stat-value" id="stat-payments">0</span>
+                        <span class="stat-hint">Simulated payments</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Total paid</span>
+                        <span class="stat-value" id="stat-total-paid">0.00</span>
+                        <span class="stat-hint">RMB</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-find" class="view">
+                <div class="card">
+                    <div class="card-header">
+                        <div><h2>Available bicycles</h2><p>Filter by station, then unlock a bicycle.</p></div>
+                    </div>
+                    <div class="toolbar">
+                        <div class="field">
+                            <label for="station-filter">Station</label>
+                            <select id="station-filter"><option value="">All stations</option></select>
+                        </div>
+                        <button class="btn secondary" type="button" id="refresh-bikes">Refresh</button>
+                    </div>
+                    <div id="bike-list" class="bike-grid"></div>
+                </div>
+            </section>
+
+            <section id="view-rentals" class="view">
+                <div class="card">
+                    <div class="card-header">
+                        <div><h2>My rentals</h2><p>Active rentals can be returned to any active station.</p></div>
+                    </div>
+                    <div id="rentals-container"></div>
+                </div>
+            </section>
+
+            <section id="view-payments" class="view">
+                <div class="card">
+                    <div class="card-header">
+                        <div><h2>Payment history</h2><p>Payments are simulated and created when a rental is returned.</p></div>
+                    </div>
+                    <div id="payments-container"></div>
+                </div>
+            </section>
+
+            <section id="view-profile" class="view">
+                <div class="two-column">
+                    <div class="card">
+                        <div class="card-header"><div><h2>Profile details</h2><p>Update your name, phone, and email.</p></div></div>
+                        <form id="profile-form" class="form-grid">
+                            <div class="field"><label for="profile-username">Username</label><input id="profile-username" disabled></div>
+                            <div class="field"><label for="profile-full-name">Full name</label><input id="profile-full-name" required maxlength="100"></div>
+                            <div class="field"><label for="profile-phone">Phone</label><input id="profile-phone" required maxlength="20"></div>
+                            <div class="field"><label for="profile-email">Email</label><input id="profile-email" type="email" required maxlength="255"></div>
+                            <button class="btn" type="submit">Save profile</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><div><h2>Change password</h2><p>Use at least 8 characters.</p></div></div>
+                        <form id="password-form" class="form-grid">
+                            <div class="field"><label for="current-password">Current password</label><input id="current-password" type="password" required></div>
+                            <div class="field"><label for="new-password">New password</label><input id="new-password" type="password" required minlength="8" maxlength="72"></div>
+                            <button class="btn secondary" type="submit">Change password</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div id="toast-container"></div>
+<div id="modal-root"></div>
+<script src="/js/common.js"></script>
+<script src="/js/customer.js"></script>
+</body>
+</html>
