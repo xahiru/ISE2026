@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Register - YunRide{% endblock %}
+{% block content %}
+<h1>Create an account</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>I am a
+    <select name="role" id="role">
+      <option value="PASSENGER" {% if form.get('role','PASSENGER') == 'PASSENGER' %}selected{% endif %}>Passenger</option>
+      <option value="DRIVER" {% if form.get('role') == 'DRIVER' %}selected{% endif %}>Driver</option>
+    </select>
+  </label>
+  <label>Full name
+    <input type="text" name="name" maxlength="80" required value="{{ form.get('name','') }}">
+  </label>
+  <label>Phone number (11 digits)
+    <input type="text" name="phone" inputmode="numeric" pattern="[0-9]{11}" maxlength="11"
+           required value="{{ form.get('phone','') }}">
+  </label>
+  <label>Password (at least 8 characters)
+    <input type="password" name="password" minlength="8" required>
+  </label>
+  <div id="driver-fields">
+    <label>Vehicle plate
+      <input type="text" name="plate" maxlength="12" value="{{ form.get('plate','') }}">
+    </label>
+    <label>Vehicle model
+      <input type="text" name="model" maxlength="50" value="{{ form.get('model','') }}">
+    </label>
+  </div>
+  <button type="submit">Register</button>
+  <p>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</form>
+<script>
+  // Show vehicle fields only for drivers. The server checks the rules again anyway.
+  const roleSelect = document.getElementById('role');
+  const driverBox = document.getElementById('driver-fields');
+  function toggleDriverFields() {
+    driverBox.style.display = roleSelect.value === 'DRIVER' ? 'block' : 'none';
+  }
+  roleSelect.addEventListener('change', toggleDriverFields);
+  toggleDriverFields();
+</script>
+{% endblock %}

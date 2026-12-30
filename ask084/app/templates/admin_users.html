@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Users - YunRide{% endblock %}
+{% block content %}
+<h1>Users</h1>
+<form method="get" class="card">
+  <label>Search name or phone <input type="text" name="q" value="{{ q }}"></label>
+  <label>Role
+    <select name="role">
+      <option value="">All</option>
+      {% for r in ['PASSENGER','DRIVER','ADMIN'] %}<option value="{{ r }}" {% if role == r %}selected{% endif %}>{{ r }}</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit">Search</button>
+</form>
+<div class="card scroll" style="margin-top:12px">
+<table>
+  <tr><th>ID</th><th>Name</th><th>Phone</th><th>Role</th><th>Status</th><th></th></tr>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.phone }}</td><td>{{ u.role }}</td>
+    <td>{{ u.account_status }}</td>
+    <td>{% if u.role != 'ADMIN' %}
+      <form method="post" action="{{ url_for('admin.user_status', user_id=u.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if u.account_status == 'ACTIVE' %}
+          <input type="hidden" name="status" value="SUSPENDED"><button class="small danger" type="submit">Suspend</button>
+        {% else %}
+          <input type="hidden" name="status" value="ACTIVE"><button class="small" type="submit">Reactivate</button>
+        {% endif %}
+      </form>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="6">No users found.</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

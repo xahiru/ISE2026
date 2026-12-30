@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Fare settings - YunRide{% endblock %}
+{% block content %}
+<h1>Fare settings</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Base fee (¥) <input type="text" name="base_fee" inputmode="decimal" value="{{ history[0].base_fee }}" required></label>
+  <label>Rate per km (¥) <input type="text" name="rate_per_km" inputmode="decimal" value="{{ history[0].rate_per_km }}" required></label>
+  <button type="submit">Save new settings</button>
+  <p><small>New values apply only to rides requested after saving.</small></p>
+</form>
+<div class="card scroll" style="margin-top:12px">
+  <h2>History</h2>
+  <table>
+    <tr><th>When</th><th>Base fee</th><th>Rate/km</th><th>Changed by</th></tr>
+    {% for h in history %}
+    <tr><td>{{ h.updated_at.strftime('%Y-%m-%d %H:%M') }}</td><td>¥{{ h.base_fee }}</td>
+        <td>¥{{ h.rate_per_km }}</td><td>{{ h.updated_by or 'seed' }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

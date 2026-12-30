@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Welcome, {{ session['name'] }}</h1>
+
+{% if active %}
+<div class="card">
+  <h2>Your current ride</h2>
+  <p>Status: <strong>{{ active.status }}</strong></p>
+  <p><a class="btn" href="{{ url_for('passenger.ride', ride_id=active.id) }}">Open ride</a></p>
+</div>
+{% else %}
+<div class="card">
+  <p><a class="btn" href="{{ url_for('passenger.estimate') }}">Book a ride</a></p>
+</div>
+{% endif %}
+
+{% if unpaid %}
+<div class="card" style="margin-top:12px">
+  <h2>Rides waiting for payment</h2>
+  {% for u in unpaid %}
+    <p>#{{ u.id }} {{ u.pickup_name }} to {{ u.dest_name }}: ¥{{ u.final_fare }}
+       ({{ u.payment_status }}) <a href="{{ url_for('passenger.ride', ride_id=u.id) }}">Open</a></p>
+  {% endfor %}
+</div>
+{% endif %}
+<p><a href="{{ url_for('passenger.history') }}">View ride history</a></p>
+{% endblock %}

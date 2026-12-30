@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Administrator</h1>
+<div class="card">
+  <h2>Accounts</h2>
+  <ul>{% for row in n.users %}<li>{{ row.role }}: {{ row.n }}</li>{% endfor %}</ul>
+  <h2>Rides</h2>
+  <ul>{% for row in n.rides_by_status %}<li>{{ row.status }}: {{ row.n }}</li>{% else %}<li>No rides yet</li>{% endfor %}</ul>
+  <p>Drivers waiting for approval: <strong>{{ n.pending_drivers }}</strong>
+     · Failed payments: <strong>{{ n.failed_payments }}</strong></p>
+  <p><a href="{{ url_for('admin.users') }}">Users</a> · <a href="{{ url_for('admin.drivers') }}">Drivers</a> ·
+     <a href="{{ url_for('admin.trips') }}">Trips</a> · <a href="{{ url_for('admin.fares') }}">Fare settings</a></p>
+</div>
+{% endblock %}
