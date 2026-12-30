@@ -1,0 +1,35 @@
+/* Hospital Management System - shared external stylesheet.
+   Page-specific styling remains in each template to preserve the existing UI. */
+
+:root {
+    --hms-navy: #163a5f;
+    --hms-page-bg: #f4f6f9;
+    --hms-text: #243b55;
+    --hms-border: #dee2e6;
+}
+
+html {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+img {
+    max-width: 100%;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+.table {
+    vertical-align: middle;
+}
+
+:focus-visible {
+    outline: 2px solid #3978b8;
+    outline-offset: 2px;
+}
