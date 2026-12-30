@@ -1,0 +1,22 @@
+HOW TO ADD YOUR FOOD PHOTOS
+
+Put your photos in THIS folder (static/images) and name them exactly like this.
+The file can be .jpg, .jpeg, .png or .webp.
+
+  baghrir.jpg          Baghrir with Honey
+  msemen.jpg           Msemen and Butter
+  bissara.jpg          Bissara Fava Soup
+  harira.jpg           Harira Soup
+  pastilla.jpg         Chicken Pastilla
+  couscous.jpg         Vegetable Couscous
+  kefta-tagine.jpg     Kefta Tagine with Eggs
+  chicken-tagine.jpg   Chicken Tagine (also used in the big hero circle)
+  lamb-tagine.jpg      Lamb Tagine with Prunes
+
+If a photo is missing, the website shows an emoji for that dish. Nothing breaks.
+
+Tips:
+- Best are photos of YOUR OWN food, taken from above, in good light.
+- Free photo websites (Unsplash, Pexels) are OK, but read the license of each
+  photo, and give credit if the license asks for it.
+- Keep each photo under 500 KB, so the website opens fast.
